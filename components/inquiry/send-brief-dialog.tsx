@@ -18,9 +18,8 @@ import {
   hasSavedClientBrief,
   saveClientBrief,
 } from "@/lib/client-brief";
-import { createInquiryRemote } from "@/lib/inquiries";
+import { Turnstile } from "@/components/security/turnstile";
 import { LOCATIONS, SHOOT_CATEGORIES, EDIT_SPECIALTIES } from "@/lib/mock-data";
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { BriefType, CreatorCardModel } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -82,6 +81,9 @@ export function SendBriefDialog({
   const [saveForNext, setSaveForNext] = useState(true);
   const [usingSaved, setUsingSaved] = useState(false);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const [threadToken, setThreadToken] = useState<string | null>(null);
+  const [tsToken, setTsToken] = useState("");
+  const [consent, setConsent] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -153,6 +155,10 @@ export function SendBriefDialog({
       setError("Enter a valid WhatsApp number (10+ digits).");
       return;
     }
+    if (!consent) {
+      setError("Please tick the box to share your details with them.");
+      return;
+    }
     if (dateBusy) {
       setError("They’re booked on that date. Pick another date.");
       return;
@@ -181,16 +187,10 @@ export function SendBriefDialog({
 
     setSubmitting(true);
     try {
-      const supabase = getSupabaseBrowserClient();
-      let clientUserId: string | null = null;
-      if (supabase) {
-        const { data } = await supabase.auth.getUser();
-        clientUserId = data.user?.id ?? null;
-      }
-
-      const result = await createInquiryRemote(
-        supabase,
-        {
+      const res = await fetch("/api/briefs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
           creator_id: creator.id,
           creator_name: creator.full_name,
           client_name: clientName,
@@ -201,32 +201,20 @@ export function SendBriefDialog({
           location,
           category,
           budget: band ? band.label : budget,
+          budget_band: band?.id,
           message,
-        },
-        clientUserId
-      );
-
-      if (!result.inquiry || result.source !== "supabase") {
+          turnstile: tsToken,
+        }),
+      });
+      const result = (await res.json().catch(() => ({}))) as {
+        ok?: boolean; id?: string; thread_token?: string; error?: string;
+      };
+      if (!res.ok || !result.ok || !result.id) {
         setError(result.error || "Could not send brief. Please try again.");
         return;
       }
-
-      setSubmittedId(result.inquiry.id);
-
-      void fetch("/api/notify/brief", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          creator_id: creator.id,
-          creator_name: creator.full_name,
-          client_name: clientName.trim(),
-          category,
-          location,
-          event_date: eventDate,
-          message: message.trim(),
-          inquiry_id: result.inquiry.id,
-        }),
-      }).catch(() => undefined);
+      setSubmittedId(result.id);
+      setThreadToken(result.thread_token || null);
     } finally {
       setSubmitting(false);
     }
@@ -312,7 +300,13 @@ export function SendBriefDialog({
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
+              {threadToken && (
+                <Button asChild className="font-semibold">
+                  <a href={`/t/${threadToken}`}>Open the brief thread</a>
+                </Button>
+              )}
               <Button
+                variant={threadToken ? "outline" : "default"}
                 className="font-semibold"
                 onClick={() => onOpenChange(false)}
               >
@@ -573,6 +567,20 @@ export function SendBriefDialog({
               accept.
             </div>
 
+            <label className="flex cursor-pointer items-start gap-2.5 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                required
+                checked={consent}
+                onChange={(e) => setConsent(e.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-[hsl(var(--primary))]"
+              />
+              <span>
+                Share my name, WhatsApp and this brief with {firstName} only, to reply to this
+                request. <a href="/privacy" className="underline underline-offset-2">Privacy</a>
+              </span>
+            </label>
+            <Turnstile onToken={setTsToken} action="brief" />
             <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
               <Button
                 type="submit"
