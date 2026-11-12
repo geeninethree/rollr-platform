@@ -7,13 +7,24 @@ import type { User } from "@supabase/supabase-js";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { UserMenu } from "@/components/auth/user-menu";
 import { Logo } from "@/components/brand/logo";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
+import { duration, ease, spring } from "@/lib/motion";
 import { fetchMyInquiries, INQUIRIES_CHANGED } from "@/lib/inquiries";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 const publicLinks = [
-  { href: "/", label: "Photographers", match: (p: string) => p === "/" },
+  {
+    href: "/photographers",
+    label: "Photographers",
+    match: (p: string) => p.startsWith("/photographers"),
+  },
+  {
+    href: "/videographers",
+    label: "Videographers",
+    match: (p: string) => p.startsWith("/videographers"),
+  },
   {
     href: "/editors",
     label: "Editors",
@@ -70,6 +81,7 @@ export function Navbar() {
   const [profileName, setProfileName] = useState<string>("");
   const [profileRole, setProfileRole] = useState<string>("client");
   const creatorsRef = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
@@ -176,153 +188,122 @@ export function Navbar() {
   const hideAuthChrome =
     pathname.startsWith("/login") || pathname.startsWith("/signup");
 
-  return (
-    <header className="sticky top-0 z-50 pt-3 sm:pt-4">
-      <div className="page-shell">
-      <div className="chrome-float flex h-12 w-full items-center justify-between gap-2 rounded-full px-2.5 sm:h-14 sm:gap-3 sm:px-4">
-        <div className="flex min-w-0 items-center gap-2 sm:gap-4">
-          <Logo size="sm" />
+  const menuLinks = (user && isCreator ? creatorLinksSignedIn : creatorLinks);
 
-          <nav
-            className="hidden items-center gap-0.5 md:flex"
-            aria-label="Main"
-          >
+  return (
+    <header className="sticky top-0 z-50 border-b border-border bg-background/95">
+      <div className="page-shell flex h-12 items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-5">
+          <Logo size="sm" />
+          <nav className="hidden items-center md:flex" aria-label="Main">
             {publicLinks.map((link) => {
               const active = link.match(pathname);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
-                    "rounded-full px-3 py-1.5 text-[13px] font-medium whitespace-nowrap pressable transition-product",
-                    active
-                      ? "bg-primary text-primary-foreground"
-                      : "text-white/50 hover:bg-white/[0.06] hover:text-white"
+                    "relative px-3 py-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors duration-200",
+                    active ? "text-foreground" : "text-foreground/55 hover:text-foreground"
                   )}
                 >
                   {link.label}
+                  {active && (
+                    <motion.span
+                      layoutId={reduce ? undefined : "nav-underline"}
+                      transition={spring.snappy}
+                      className="absolute inset-x-3 bottom-0 h-[2px] bg-primary"
+                    />
+                  )}
                 </Link>
               );
             })}
-
             {showInbox && (
               <Link
                 href="/inbox"
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium whitespace-nowrap pressable transition-product",
-                  inboxActive
-                    ? "bg-primary text-primary-foreground"
-                    : "text-white/50 hover:bg-white/[0.06] hover:text-white"
+                  "inline-flex items-center gap-1.5 px-3 py-3.5 text-[13px] font-semibold",
+                  inboxActive ? "text-foreground" : "text-foreground/55 hover:text-foreground"
                 )}
               >
                 Inbox
                 {pending > 0 && (
-                  <span
-                    className={cn(
-                      "inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold",
-                      inboxActive
-                        ? "bg-primary-foreground/20 text-primary-foreground"
-                        : "bg-primary text-primary-foreground"
-                    )}
-                  >
+                  <span className="inline-flex h-4 min-w-4 items-center justify-center bg-grease px-1 font-mono text-[10px] text-foreground">
                     {pending}
                   </span>
                 )}
               </Link>
             )}
-
             <div className="relative" ref={creatorsRef}>
               <button
                 type="button"
                 onClick={() => setCreatorsOpen((v) => !v)}
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-medium pressable transition-product",
-                  creatorsActive || creatorsOpen
-                    ? "bg-white/[0.08] text-white"
-                    : "text-white/50 hover:bg-white/[0.06] hover:text-white"
+                  "inline-flex items-center gap-1 px-3 py-3.5 text-[13px] font-semibold transition-colors",
+                  creatorsActive || creatorsOpen ? "text-foreground" : "text-foreground/55 hover:text-foreground"
                 )}
                 aria-expanded={creatorsOpen}
                 aria-haspopup="menu"
               >
                 For creators
                 <ChevronDown
-                  className={cn(
-                    "h-3.5 w-3.5 opacity-70 transition-transform",
-                    creatorsOpen && "rotate-180"
-                  )}
+                  className={cn("h-3.5 w-3.5 opacity-70 transition-transform duration-200", creatorsOpen && "rotate-180")}
                 />
               </button>
-              {creatorsOpen && (
-                <div
-                  role="menu"
-                  className="absolute left-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121214]/95 py-1 shadow-2xl shadow-black/50 backdrop-blur-xl animate-rise"
-                >
-                  {(user && isCreator ? creatorLinksSignedIn : creatorLinks).map(
-                    (item) => (
+              <AnimatePresence>
+                {creatorsOpen && (
+                  <motion.div
+                    role="menu"
+                    initial={reduce ? false : { opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduce ? undefined : { opacity: 0, y: -4 }}
+                    transition={{ duration: duration.fast, ease: ease.out }}
+                    className="absolute left-0 top-full z-50 w-64 border border-border bg-card py-1"
+                  >
+                    {menuLinks.map((item) => (
                       <Link
                         key={item.href}
                         href={item.href}
                         role="menuitem"
-                        className={cn(
-                          "flex flex-col px-3 py-2.5 transition-colors hover:bg-white/[0.06]",
-                          (pathname.startsWith(item.href.split("#")[0]) ||
-                            pathname === item.href) &&
-                            "bg-white/[0.06]"
-                        )}
+                        className="flex flex-col px-3 py-2.5 transition-colors hover:bg-foreground/[0.05]"
                         onClick={() => setCreatorsOpen(false)}
                       >
-                        <span className="text-sm font-medium text-white">
-                          {item.label}
-                        </span>
-                        <span className="text-[11px] text-white/40">
-                          {item.desc}
-                        </span>
+                        <span className="text-sm font-semibold text-foreground">{item.label}</span>
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-foreground/45">{item.desc}</span>
                       </Link>
-                    )
-                  )}
-                  {user && (
-                    <>
-                      <div className="my-1 border-t border-white/[0.06]" />
-                      {clientLinks.map((item) => (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          role="menuitem"
-                          className="flex flex-col px-3 py-2.5 transition-colors hover:bg-white/[0.06]"
-                          onClick={() => setCreatorsOpen(false)}
-                        >
-                          <span className="text-sm font-medium text-white">
-                            {item.label}
-                          </span>
-                          <span className="text-[11px] text-white/40">
-                            {item.desc}
-                          </span>
-                        </Link>
-                      ))}
-                    </>
-                  )}
-                </div>
-              )}
+                    ))}
+                    {user && (
+                      <>
+                        <div className="my-1 border-t border-border" />
+                        {clientLinks.map((item) => (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            role="menuitem"
+                            className="flex flex-col px-3 py-2.5 transition-colors hover:bg-foreground/[0.05]"
+                            onClick={() => setCreatorsOpen(false)}
+                          >
+                            <span className="text-sm font-semibold text-foreground">{item.label}</span>
+                            <span className="font-mono text-[10px] uppercase tracking-wider text-foreground/45">{item.desc}</span>
+                          </Link>
+                        ))}
+                      </>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </nav>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           {!hideAuthChrome && (
             <>
               {user ? (
-                <UserMenu
-                  email={user.email || ""}
-                  fullName={profileName}
-                  role={profileRole}
-                />
+                <UserMenu email={user.email || ""} fullName={profileName} role={profileRole} />
               ) : (
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="sm"
-                  className="hidden text-white/55 hover:bg-white/[0.06] hover:text-white sm:inline-flex"
-                >
+                <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
                   <Link href="/login">Sign in</Link>
                 </Button>
               )}
@@ -330,135 +311,77 @@ export function Navbar() {
                 asChild
                 size="sm"
                 variant="outline"
-                className={cn(
-                  "h-9 font-semibold pressable",
-                  onList && "ring-2 ring-primary/30"
-                )}
+                className={cn(onList && "border-primary text-primary")}
               >
-                <Link href="/signup?role=creator&next=/studio">
-                  <span className="hidden sm:inline">List free</span>
-                  <span className="sm:hidden">List</span>
-                </Link>
+                <Link href="/start">List free</Link>
               </Button>
             </>
           )}
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.04] text-white/80 transition-colors hover:bg-white/[0.08] pressable md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center text-foreground/80 transition-transform active:scale-[0.94] md:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
-      </div>
 
-      {open && (
-        <nav
-          className="page-shell mt-2 pb-3 md:hidden animate-rise"
-          aria-label="Mobile"
-        >
-        <div className="chrome-float rounded-2xl py-2">
-          <ul className="flex flex-col gap-0.5 px-1">
-            {publicLinks.map((link) => {
-              const active = link.match(pathname);
-              return (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className={cn(
-                      "block rounded-full px-3 py-2.5 text-sm font-medium",
-                      active
-                        ? "bg-primary/15 text-primary"
-                        : "text-white/55 hover:bg-white/[0.06] hover:text-white"
+      <AnimatePresence>
+        {open && (
+          <motion.nav
+            aria-label="Mobile"
+            initial={reduce ? false : { opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? undefined : { opacity: 0, y: -6 }}
+            transition={{ duration: duration.fast, ease: ease.out }}
+            className="border-t border-border bg-background md:hidden"
+          >
+            <ul className="page-shell flex flex-col py-2">
+              <li>
+                <Link href="/job-board" className={MENU_ITEM}>Job board</Link>
+              </li>
+              {showInbox && (
+                <li>
+                  <Link href="/inbox" className={cn(MENU_ITEM, "flex items-center justify-between")}>
+                    Inbox
+                    {pending > 0 && (
+                      <span className="bg-grease px-1.5 font-mono text-[10px] text-foreground">{pending}</span>
                     )}
-                  >
-                    {link.label}
                   </Link>
                 </li>
-              );
-            })}
-            {showInbox && (
-              <li>
-                <Link
-                  href="/inbox"
-                  className={cn(
-                    "flex items-center justify-between rounded-full px-3 py-2.5 text-sm font-medium",
-                    inboxActive
-                      ? "bg-primary/15 text-primary"
-                      : "text-white/55 hover:bg-white/[0.06] hover:text-white"
-                  )}
-                >
-                  Inbox
-                  {pending > 0 && (
-                    <span className="rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">
-                      {pending}
-                    </span>
-                  )}
-                </Link>
-              </li>
-            )}
-            <li className="mt-2 border-t border-white/[0.06] pt-2">
-              <p className="px-3 pb-1 text-[10px] font-medium uppercase tracking-[0.14em] text-white/30">
-                For creators
-              </p>
-              {(user && isCreator ? creatorLinksSignedIn : creatorLinks).map(
-                (item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="block rounded-full px-3 py-2.5 text-sm font-medium text-white/55 hover:bg-white/[0.06] hover:text-white"
-                  >
-                    {item.label}
-                  </Link>
-                )
               )}
-              {user &&
-                clientLinks.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="block rounded-full px-3 py-2.5 text-sm font-medium text-white/55 hover:bg-white/[0.06] hover:text-white"
-                  >
+              <li className="mt-2 border-t border-border pt-2">
+                <p className="px-3 pb-1 font-mono text-[10px] uppercase tracking-[0.16em] text-foreground/40">For creators</p>
+                {menuLinks.map((item) => (
+                  <Link key={item.href} href={item.href} className={MENU_ITEM}>
                     {item.label}
                   </Link>
                 ))}
-            </li>
-            {!user && (
-              <li className="mt-2 grid grid-cols-2 gap-2 border-t border-white/[0.06] px-2 pt-2">
-                <Link
-                  href="/login"
-                  className="rounded-full border border-white/10 px-3 py-2.5 text-center text-sm font-medium text-white/80"
-                >
-                  Sign in
-                </Link>
-                <Link
-                  href="/signup"
-                  className="rounded-full bg-primary px-3 py-2.5 text-center text-sm font-medium text-primary-foreground"
-                >
-                  Sign up
-                </Link>
+                {user &&
+                  clientLinks.map((item) => (
+                    <Link key={item.href} href={item.href} className={MENU_ITEM}>
+                      {item.label}
+                    </Link>
+                  ))}
               </li>
-            )}
-            {user && (
-              <li className="mt-2 border-t border-white/[0.06] px-3 pt-2 text-sm text-white/40">
-                {profileName}
-              </li>
-            )}
-            <li className="mt-2 px-2 pb-1">
-              <Link
-                href="/signup?role=creator&next=/studio"
-                className="block rounded-full border border-primary/60 px-3 py-2.5 text-center text-sm font-semibold text-primary pressable"
-              >
-                List free
-              </Link>
-            </li>
-          </ul>
-          </div>
-        </nav>
-      )}
+              {!user && (
+                <li className="mt-2 grid grid-cols-2 gap-2 border-t border-border px-1 pt-3">
+                  <Button asChild variant="outline"><Link href="/login">Sign in</Link></Button>
+                  <Button asChild><Link href="/signup">Sign up</Link></Button>
+                </li>
+              )}
+              {user && (
+                <li className="mt-2 border-t border-border px-3 pt-2 text-sm text-foreground/45">{profileName}</li>
+              )}
+            </ul>
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
   );
 }
+
+const MENU_ITEM = "block px-3 py-2.5 text-sm font-medium text-foreground/65 hover:bg-foreground/[0.05] hover:text-foreground";

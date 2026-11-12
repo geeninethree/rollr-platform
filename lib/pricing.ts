@@ -339,3 +339,57 @@ export function formatFromPrice(price: number): string {
     maximumFractionDigits: 0,
   }).format(price)}`;
 }
+
+/**
+ * ONE price model: packages. Legacy columns (starting_price,
+ * edit_starting_price, category_prices) are read once and folded into
+ * packages so every screen reads the same "starts from" number.
+ */
+export function ensurePackages(input: {
+  pricing_packages?: PricingPackage[] | null;
+  categories: string[];
+  category_prices?: CategoryPrices | null;
+  starting_price?: number | null;
+  edit_starting_price?: number | null;
+  edit_specialties?: string[] | null;
+  service_modes: ("shoot" | "edit")[];
+}): PricingPackage[] {
+  const existing = (input.pricing_packages || []).filter((p) => p.name.trim());
+  const out = [...existing];
+  const hasShoot = out.some((p) => packageMatchesMode(p, "shoot"));
+  const hasEdit = out.some((p) => packageMatchesMode(p, "edit"));
+  if (input.service_modes.includes("shoot") && !hasShoot) {
+    const cp = input.category_prices || {};
+    if (Object.values(cp).some((n) => n > 0)) {
+      out.push(...packagesFromCategoryPrices(input.categories, cp, "shoot"));
+    } else if ((input.starting_price ?? 0) > 0) {
+      out.push(
+        newPricingPackage({
+          name: `${input.categories[0] ?? "Event"} coverage`,
+          price: input.starting_price!,
+          category: input.categories[0],
+          mode: "shoot",
+        })
+      );
+    }
+  }
+  if (input.service_modes.includes("edit") && !hasEdit && (input.edit_starting_price ?? 0) > 0) {
+    out.push(
+      newPricingPackage({
+        name: `${input.edit_specialties?.[0] ?? "Edit"} package`,
+        price: input.edit_starting_price!,
+        category: input.edit_specialties?.[0],
+        mode: "edit",
+      })
+    );
+  }
+  return out;
+}
+
+/** The single "starts from" number for a mode. 0 = on request. */
+export function startsFrom(
+  packages: PricingPackage[] | undefined | null,
+  mode: "shoot" | "edit"
+): number {
+  return minPackagePrice(packages, mode);
+}

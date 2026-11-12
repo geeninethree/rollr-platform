@@ -159,7 +159,7 @@ export default function InstallPage() {
             <Link href="/">Browse creators</Link>
           </Button>
           <Button asChild variant="outline">
-            <Link href="/signup?role=creator&next=/studio">List free</Link>
+            <Link href="/start">List free</Link>
           </Button>
           <Button asChild variant="ghost">
             <Link href="/guides/clients">Client guide</Link>

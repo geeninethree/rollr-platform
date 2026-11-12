@@ -1,5 +1,5 @@
-import { DirectoryView } from "@/components/discover/directory-view";
+import { HomeView } from "@/components/discover/home-view";
 
 export default function HomePage() {
-  return <DirectoryView mode="shoot" />;
+  return <HomeView />;
 }

@@ -1,21 +1,25 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
+import { Archivo, JetBrains_Mono } from "next/font/google";
+import { ViewTransitions } from "next-view-transitions";
 import { DemoBanner } from "@/components/layout/demo-banner";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
+import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
+import { ChromeGate } from "@/components/layout/chrome-gate";
 import "./globals.css";
 
-const geistSans = localFont({
-  src: "./fonts/GeistVF.woff",
-  variable: "--font-geist-sans",
-  weight: "100 900",
+// Archivo variable with the width axis (62–125) so one family covers
+// condensed display headlines and normal-width body copy.
+const archivo = Archivo({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-archivo",
   display: "swap",
 });
 
-const geistMono = localFont({
-  src: "./fonts/GeistMonoVF.woff",
-  variable: "--font-geist-mono",
-  weight: "100 900",
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
   display: "swap",
 });
 
@@ -26,11 +30,11 @@ const siteUrl =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "ROLLR — Mumbai photographers & editors",
+    default: "ROLLR — Mumbai photographers, videographers & editors",
     template: "%s · ROLLR",
   },
   description:
-    "Book Mumbai photographers and editors with 0% commission. List free in alpha · ₹299/mo when billing starts.",
+    "Book Mumbai photographers, videographers and editors with 0% commission. List free in alpha · ₹299/mo when billing starts.",
   applicationName: "ROLLR",
   keywords: [
     "Mumbai photographer",
@@ -54,7 +58,7 @@ export const metadata: Metadata = {
         url: "/og.svg",
         width: 1200,
         height: 630,
-        alt: "ROLLR — Mumbai photographers & editors",
+        alt: "ROLLR — Mumbai photographers, videographers & editors",
       },
     ],
   },
@@ -62,7 +66,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "ROLLR — Mumbai visual creators",
     description:
-      "Zero-commission directory for Mumbai shooters and editors.",
+      "Zero-commission directory for Mumbai photographers, videographers and editors.",
     images: ["/og.svg"],
   },
   icons: {
@@ -75,7 +79,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
+  themeColor: "#0b0b0a",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -87,19 +91,26 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark max-w-[100vw] overflow-x-hidden">
+    <ViewTransitions>
+    <html lang="en" className="dark max-w-[100vw] overflow-x-clip">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} bg-noise flex min-h-screen max-w-[100vw] flex-col overflow-x-hidden font-sans text-foreground antialiased`}
+        className={`${archivo.variable} ${jetbrains.variable} bg-noise flex min-h-screen max-w-[100vw] flex-col overflow-x-clip font-sans text-foreground antialiased`}
       >
         <div className="relative z-[1] flex min-h-screen min-w-0 flex-col">
           <DemoBanner />
-          <Navbar />
-          <main className="relative z-[1] min-w-0 flex-1 overflow-x-hidden">
+          <ChromeGate>
+            <Navbar />
+          </ChromeGate>
+          <main className="relative z-[1] min-w-0 flex-1 overflow-x-clip pb-tabbar md:pb-0">
             {children}
           </main>
-          <Footer />
+          <ChromeGate>
+            <Footer />
+            <MobileTabBar />
+          </ChromeGate>
         </div>
       </body>
     </html>
+    </ViewTransitions>
   );
 }

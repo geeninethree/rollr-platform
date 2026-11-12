@@ -1,6 +1,6 @@
 # ROLLR Platform
 
-Zero-commission directory for Mumbai event **shooters** and **editors**. Clients send a brief; creators open WhatsApp to the client only after accepting. Creator numbers stay private.
+Zero-commission directory for Mumbai **photographers**, **videographers** and **editors**. Clients send a brief; creators open WhatsApp to the client only after accepting. Creator numbers stay private.
 
 ## Stack
 

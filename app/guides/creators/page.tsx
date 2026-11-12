@@ -33,7 +33,7 @@ export default function CreatorGuidePage() {
       </p>
       <ol className="list-decimal space-y-2 pl-5">
         <li>
-          <Link href="/signup?role=creator&next=/studio" className="text-primary">
+          <Link href="/start" className="text-primary">
             Sign up as creator
           </Link>
         </li>
@@ -154,7 +154,7 @@ export default function CreatorGuidePage() {
 
       <div className="not-prose mt-6 flex flex-wrap gap-2">
         <Button asChild className="font-semibold">
-          <Link href="/signup?role=creator&next=/studio">
+          <Link href="/start">
             Sign up as creator
           </Link>
         </Button>

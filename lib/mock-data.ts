@@ -1,4 +1,5 @@
-import type { CreatorCardModel, JobBrief } from "@/lib/types";
+import type { CreatorCardModel, CreatorCV, JobBrief } from "@/lib/types";
+import { ensurePackages } from "@/lib/pricing";
 import {
   computeQualityScore,
   itemsFromUrls,
@@ -201,6 +202,7 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     review_count: 48,
     response_label: "Usually replies in under 2 hours",
     service_modes: ["shoot", "edit"],
+    shoot_media: ["photo", "video"],
     edit_tagline: "Wedding films & same-day teasers",
     edit_bio:
       "Full wedding film cuts, colour, and same-day teasers from multi-cam kits. Remote edit accepted with clear shot lists.",
@@ -238,6 +240,7 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     review_count: 36,
     response_label: "Usually replies the same day",
     service_modes: ["shoot", "edit"],
+    shoot_media: ["photo"],
     edit_tagline: "Event recaps & vertical reels",
     edit_bio:
       "Fast nightclub and concert recaps. Selects, light grade, and vertical cuts for Instagram the next morning.",
@@ -275,6 +278,7 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     review_count: 21,
     response_label: "Usually replies within a day",
     service_modes: ["shoot"],
+    shoot_media: ["photo"],
   },
   {
     id: "c4",
@@ -300,6 +304,7 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     review_count: 29,
     response_label: "Usually replies in under 3 hours",
     service_modes: ["shoot", "edit"],
+    shoot_media: ["photo"],
     edit_tagline: "Colour & fashion film polish",
     edit_bio:
       "Lookbook selects, grade, and short brand films. Comfortable taking client footage or finishing her own shoots.",
@@ -337,6 +342,7 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     review_count: 17,
     response_label: "Usually replies within a day",
     service_modes: ["shoot"],
+    shoot_media: ["photo", "video"],
   },
   {
     id: "c6",
@@ -362,6 +368,7 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     review_count: 24,
     response_label: "Usually replies the same day",
     service_modes: ["shoot", "edit"],
+    shoot_media: ["video"],
     edit_tagline: "Live cuts & multi-cam sync",
     edit_bio:
       "Multi-cam concert edits, social cuts, and festival docs. Works remote for bands and venues across Mumbai.",
@@ -399,6 +406,7 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     review_count: 41,
     response_label: "Usually replies in under 2 hours",
     service_modes: ["shoot", "edit"],
+    shoot_media: ["photo", "video"],
     edit_tagline: "Film-inspired wedding galleries",
     edit_bio:
       "Culling, film-inspired grade, and album-ready selects. Also finishes other photographers' wedding cards on request.",
@@ -436,6 +444,7 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     review_count: 19,
     response_label: "Usually replies within a day",
     service_modes: ["shoot"],
+    shoot_media: ["photo"],
   },
   // Edit-primary creators
   {
@@ -519,6 +528,90 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
   },
 ];
 
+
+/** Sample visual-CV data (demo only). */
+const MOCK_CV: Record<string, CreatorCV> = {
+  c1: {
+    since_year: 2017,
+    known_for: ["Wedding films", "Same-day teasers", "Candid portraits", "Destination weddings"],
+    chapters: [
+      {
+        id: "c1-ch1",
+        title: "Riya & Kabir",
+        venue: "Taj Lands End, Bandra",
+        date: "2026-02",
+        note: "Three-day Gujarati–Punjabi wedding. Teaser delivered on the night.",
+        images: [
+          img("photo-1519741497674-611481863552"),
+          img("photo-1606800052052-a08af7148866"),
+          img("photo-1465495976277-4387d4b0b4c6"),
+          img("photo-1520854221256-17451cc331bf"),
+          img("photo-1511285560929-80b456fea0bc"),
+        ],
+      },
+      {
+        id: "c1-ch2",
+        title: "Sana & Arjun",
+        venue: "Royal Opera House, South Mumbai",
+        date: "2025-12",
+        note: "Intimate evening reception, 120 guests.",
+        images: [
+          img("photo-1529636798458-92182e662485"),
+          img("photo-1583939003579-730e3918a45a"),
+          img("photo-1591604466107-ec97de577aff"),
+          img("photo-1469334031218-e382a71b716b"),
+        ],
+      },
+      {
+        id: "c1-ch3",
+        title: "Monsoon pre-wedding",
+        venue: "Marine Drive & Bandstand",
+        date: "2025-07",
+        images: [
+          img("photo-1515886657613-9f3515b0c78f"),
+          img("photo-1534528741775-53994a69daeb"),
+          img("photo-1509631179647-0177331693ae"),
+        ],
+      },
+    ],
+    timeline: [
+      { year: 2017, title: "Started assisting", detail: "Second photographer on 40+ Mumbai weddings" },
+      { year: 2019, title: "Went independent", detail: "First solo wedding film, Juhu" },
+      { year: 2022, title: "Destination work", detail: "Udaipur, Goa, Alibaug" },
+      { year: 2025, title: "200th wedding", detail: "Same-day teaser on every booking since" },
+    ],
+    gear: ["Sony FX3", "Sony A7 IV", "DJI RS 3", "Sigma 35mm f/1.4", "Rode Wireless Pro"],
+    clients: ["Taj Hotels", "Soho House", "WeddingSutra", "Vogue Weddings", "JW Marriott"],
+    delivery_promise: "Teaser in 48 hours. Full film and gallery in 3 weeks.",
+  },
+  c2: {
+    since_year: 2019,
+    known_for: ["Low-light", "Nightclub recaps", "Brand nights"],
+    timeline: [
+      { year: 2019, title: "Resident at a Bandra club" },
+      { year: 2023, title: "Festival season", detail: "NH7 side stages, brand activations" },
+    ],
+    clients: ["Bacardi", "Antisocial", "Kitty Su"],
+    delivery_promise: "Same-night selects. Full set in 48 hours.",
+  },
+};
+
+/** Deterministic sample busy days in the next ~6 weeks (demo only). */
+function demoBusyDates(id: string): string[] {
+  const seed = id.split("").reduce((a, ch) => a + ch.charCodeAt(0), 0);
+  const out: string[] = [];
+  const today = new Date();
+  for (let d = 1; d <= 42; d++) {
+    if ((d * 7 + seed) % 5 === 0 || (d + seed) % 11 === 0) {
+      const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() + d);
+      out.push(
+        `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`
+      );
+    }
+  }
+  return out;
+}
+
 function withPortfolio(c: CreatorSeed): CreatorCardModel {
   const shoot = itemsFromUrls(c.portfolio, "shoot", {
     category: c.categories[0],
@@ -558,6 +651,15 @@ function withPortfolio(c: CreatorSeed): CreatorCardModel {
     quality_score: 0,
     category_prices,
   };
+  base.pricing_packages = ensurePackages(base);
+  base.handle = c.handle ?? slug;
+  base.instagram_handle = c.instagram_handle ?? slug;
+  base.website_url = c.website_url ?? null;
+  base.event_gallery_url =
+    c.event_gallery_url ?? `https://${slug}.pixieset.com/full-event/`;
+  base.busy_dates = c.busy_dates ?? demoBusyDates(c.id);
+  base.published_at = "2026-10-01T00:00:00.000Z";
+  base.cv = MOCK_CV[c.id] ?? null;
   return { ...base, quality_score: computeQualityScore(base) };
 }
 
@@ -587,7 +689,7 @@ export const MOCK_JOBS: JobBrief[] = [
     id: "j2",
     title: "Wedding reception coverage — half day",
     description:
-      "Reception at a South Mumbai venue. One primary shooter preferred; second shooter optional for guest candids. Teaser reel is a plus.",
+      "Reception at a South Mumbai venue. One lead photographer preferred; second photographer optional for guest candids. Teaser reel is a plus.",
     location: "South Mumbai",
     event_date: "2026-09-14",
     category: "Wedding",

@@ -36,7 +36,7 @@ export function QualityChecklist({ creator, score }: QualityChecklistProps) {
       </div>
       <div className="h-1 overflow-hidden rounded-full bg-white/[0.06]">
         <div
-          className="h-full rounded-full bg-primary transition-all duration-500 ease-[var(--ease-out-expo)]"
+          className="h-full rounded-full bg-primary transition-all duration-500 ease-out-expo"
           style={{ width: `${Math.min(100, score)}%` }}
         />
       </div>

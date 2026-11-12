@@ -1,5 +1,6 @@
 "use client";
 
+import { FEATURE_FLAGS } from "@/lib/plans";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -489,7 +490,7 @@ export default function JobBoardPage() {
                           <p className="text-xs text-muted-foreground">
                             Pitching is for creators.{" "}
                             <Link
-                              href="/signup?role=creator&next=/studio"
+                              href="/start"
                               className="font-medium text-primary hover:underline"
                             >
                               Switch to creator
@@ -807,7 +808,8 @@ export default function JobBoardPage() {
         )}
 
         {/* Recruiter — secondary / collapsible */}
-        <div className="border-t border-border/60 pt-4">
+        {FEATURE_FLAGS.recruiterPlan && (
+<div className="border-t border-border/60 pt-4">
           <button
             type="button"
             onClick={() => setShowRecruiter((v) => !v)}
@@ -841,6 +843,7 @@ export default function JobBoardPage() {
             </div>
           )}
         </div>
+)}
       </div>
     </div>
   );

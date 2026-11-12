@@ -2,149 +2,89 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-}
-
+/*
+ * ROLLR — "Contact Sheet" (see DESIGN.md)
+ * Ink #0b0b0a · Paper #efebe3 · Amber #ffb000 (one action colour) · Grease red #e0301e (marks only)
+ * Hard corners (0–4px). No radial glows, no glass, no heavy shadows.
+ */
 @layer base {
   :root {
-    /*
-     * ROLLR Noir — Apple-dark structure + restrained film gold
-     * Gold = logo O, prices, stars, outline CTAs, focus rings
-     * Primary actions = white pills (not gold fill everywhere)
-     */
-    /* Experiment: charcoal stack + champagne gold (not flat pure black) */
-    --background: 240 6% 4%; /* deep charcoal */
-    --foreground: 40 10% 96%;
-    --card: 240 5% 9%;
-    --card-foreground: 40 10% 96%;
-    --popover: 240 5% 9%;
-    --popover-foreground: 40 10% 96%;
-    --primary: 42 55% 58%; /* champagne gold */
-    --primary-foreground: 240 10% 6%;
-    --secondary: 240 4% 13%;
-    --secondary-foreground: 40 10% 96%;
-    --muted: 240 4% 13%;
-    --muted-foreground: 240 5% 62%;
-    --accent: 240 4% 13%;
-    --accent-foreground: 40 10% 96%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 4% 16%;
-    --input: 240 4% 14%;
-    --ring: 42 55% 58%;
-    /* Elite radius ladder: sm 10 / md 16 / lg 20 / full */
-    --radius: 1rem;
-    --radius-sm: 0.625rem;
-    --radius-lg: 1.25rem;
+    --background: 60 4% 4%;          /* #0b0b0a ink */
+    --foreground: 39 26% 91%;        /* #efebe3 paper */
+    --card: 60 3% 7%;
+    --card-foreground: 39 26% 91%;
+    --popover: 60 3% 7%;
+    --popover-foreground: 39 26% 91%;
+    --primary: 41 100% 50%;          /* #ffb000 amber */
+    --primary-foreground: 60 4% 4%;
+    --secondary: 60 2% 11%;
+    --secondary-foreground: 39 26% 91%;
+    --muted: 60 2% 11%;
+    --muted-foreground: 39 8% 62%;
+    --accent: 60 2% 13%;
+    --accent-foreground: 39 26% 91%;
+    --destructive: 6 77% 50%;        /* #e0301e grease red */
+    --destructive-foreground: 39 26% 91%;
+    --border: 39 6% 18%;
+    --input: 39 6% 22%;
+    --ring: 41 100% 50%;
+    --radius: 2px;
+    --radius-sm: 2px;
+    --radius-lg: 4px;
 
-    /* Solid white CTA tokens */
-    --cta: 0 0% 98%;
-    --cta-foreground: 0 0% 4%;
+    --amber: 41 100% 50%;
+    --grease: 6 77% 50%;
 
-    /* Elevation surfaces (dark mode stack) */
-    --surface-0: 240 6% 4%;
-    --surface-1: 240 5% 7%;
-    --surface-2: 240 5% 9%;
-    --surface-3: 240 4% 12%;
-    --hairline: 0 0% 100% / 0.06;
-    --hairline-strong: 0 0% 100% / 0.1;
+    /* legacy aliases so older screens inherit the new palette */
+    --cta: 41 100% 50%;
+    --cta-foreground: 60 4% 4%;
+    --surface-0: 60 4% 4%;
+    --surface-1: 60 3% 6%;
+    --surface-2: 60 3% 7%;
+    --surface-3: 60 2% 10%;
+    --hairline: 39 26% 91% / 0.08;
+    --hairline-strong: 39 26% 91% / 0.16;
 
-    /* Type ramp */
+    --chart-1: 41 100% 50%;
+    --chart-2: 6 77% 50%;
+    --chart-3: 39 26% 91%;
+    --chart-4: 39 8% 62%;
+    --chart-5: 39 6% 30%;
+
     --text-overline: 0.6875rem;
-    --text-body: 0.875rem;
-    --text-body-lg: 0.9375rem;
-    --text-title: 1.125rem;
-    --text-display: clamp(1.85rem, 3.2vw, 2.75rem);
+    --text-body: 0.9375rem;
+    --text-display: clamp(2.25rem, 5vw, 4rem);
 
-    /* Motion */
+    /* Motion tokens — mirrored in lib/motion.ts and DESIGN.md */
     --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-    --duration-fast: 150ms;
-    --duration-med: 220ms;
+    --ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1);
+    --duration-fast: 200ms;
+    --duration-med: 300ms;
+    --duration-slow: 450ms;
   }
-
-  .dark {
-    --background: 240 6% 4%;
-    --foreground: 40 10% 96%;
-    --card: 240 5% 9%;
-    --card-foreground: 40 10% 96%;
-    --popover: 240 5% 9%;
-    --popover-foreground: 40 10% 96%;
-    --primary: 42 55% 58%;
-    --primary-foreground: 240 10% 6%;
-    --secondary: 240 4% 13%;
-    --secondary-foreground: 40 10% 96%;
-    --muted: 240 4% 13%;
-    --muted-foreground: 240 5% 62%;
-    --accent: 240 4% 13%;
-    --accent-foreground: 40 10% 96%;
-    --destructive: 0 62% 45%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 4% 16%;
-    --input: 240 4% 14%;
-    --ring: 42 55% 58%;
-  }
+  .dark { color-scheme: dark; }
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
+  * { @apply border-border; }
 
+  /* overflow-x: clip (not hidden) so position: sticky keeps working */
   html {
     scroll-behavior: smooth;
-    /* Hard stop horizontal bleed from media / grid min-content */
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100%;
-    /* Avoid iOS horizontal rubber-band revealing white */
     -webkit-text-size-adjust: 100%;
   }
 
   body {
-    @apply text-foreground antialiased;
-    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
-      "Segoe UI", sans-serif;
+    @apply bg-background font-sans text-foreground antialiased;
     font-size: var(--text-body);
-    line-height: 1.55;
-    letter-spacing: -0.01em;
-    overflow-x: hidden;
+    line-height: 1.5;
+    overflow-x: clip;
     max-width: 100%;
-    /* Depth instead of flat black — soft charcoal + gold haze */
-    background-color: hsl(240 6% 4%);
-    background-image:
-      radial-gradient(
-        ellipse 120% 70% at 50% -25%,
-        hsl(240 5% 14% / 0.95),
-        transparent 55%
-      ),
-      radial-gradient(
-        ellipse 55% 45% at 95% 5%,
-        hsl(42 50% 40% / 0.09),
-        transparent 50%
-      ),
-      radial-gradient(
-        ellipse 45% 40% at 5% 85%,
-        hsl(230 25% 16% / 0.4),
-        transparent 55%
-      ),
-      linear-gradient(
-        180deg,
-        hsl(240 6% 6%) 0%,
-        hsl(240 6% 4%) 45%,
-        hsl(240 8% 3%) 100%
-      );
-    /* fixed attachment causes mobile Safari paint/stretch glitches */
-    background-attachment: scroll;
   }
 
-  /* Never let raw media dictate page width */
-  img,
-  video,
-  canvas {
-    max-width: 100%;
-  }
+  img, video, canvas { max-width: 100%; }
 
   /*
    * next/image fill must stay clipped inside .media-frame.
@@ -179,224 +119,157 @@
     max-width: 100%;
   }
 
-  h1 {
-    font-size: var(--text-display);
-    line-height: 1.1;
-    letter-spacing: -0.025em;
-    font-weight: 600;
+  h1, h2, h3 {
+    font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+    font-stretch: 75%;
+    font-variation-settings: "wdth" 75;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 0.95;
+    text-transform: uppercase;
   }
+  h1 { font-size: var(--text-display); }
 
-  h2 {
-    letter-spacing: -0.02em;
-    font-weight: 600;
-  }
-
-  ::selection {
-    background: hsl(43 74% 49% / 0.3);
-    color: hsl(0 0% 98%);
-  }
+  ::selection { background: hsl(var(--amber)); color: hsl(var(--background)); }
 
   :focus-visible {
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
   }
 
-  input[type="date"] {
-    color-scheme: dark;
-  }
+  input[type="date"] { color-scheme: dark; }
 }
 
 @layer utilities {
-  /* Shared content width — keeps nav, grid, footer, CTAs aligned */
-  .page-shell {
-    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  .text-balance { text-wrap: balance; }
+  .page-shell { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+
+  /* Display type: Archivo at condensed width */
+  .font-condensed { font-stretch: 62%; font-variation-settings: "wdth" 62; }
+  .font-semi-condensed { font-stretch: 75%; font-variation-settings: "wdth" 75; }
+  .display-xl {
+    font-family: var(--font-archivo), ui-sans-serif, sans-serif;
+    font-stretch: 62%;
+    font-variation-settings: "wdth" 62;
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: 0.86;
+    letter-spacing: -0.01em;
   }
 
-  /* Warm noir atmosphere — charcoal + champagne gold haze */
-  .bg-grid-fade {
-    background-image:
-      radial-gradient(
-        ellipse 90% 55% at 50% -5%,
-        hsl(0 0% 18% / 0.55),
-        transparent 60%
-      ),
-      radial-gradient(
-        ellipse 45% 40% at 85% 25%,
-        hsl(42 55% 45% / 0.1),
-        transparent 55%
-      ),
-      radial-gradient(
-        ellipse 40% 35% at 10% 75%,
-        hsl(230 25% 20% / 0.28),
-        transparent 50%
-      );
-  }
+  /* Former glow utility — now flat ink (kept so old markup doesn't break) */
+  .bg-grid-fade { background-image: none; }
 
-  /* Surface panels — subtle gold edge */
   .surface-panel {
-    @apply relative overflow-hidden rounded-[var(--radius-lg)] border border-white/[0.07] bg-[hsl(var(--surface-2))];
-    box-shadow:
-      inset 0 1px 0 0 hsl(0 0% 100% / 0.045),
-      0 0 0 1px hsl(42 40% 40% / 0.04),
-      0 20px 50px -32px rgba(0, 0, 0, 0.85);
+    @apply relative overflow-hidden rounded-sm border border-border bg-card;
   }
+  .surface-panel-header { @apply border-b border-border px-5 py-4 sm:px-6; }
+  .surface-panel-body { @apply px-5 py-5 sm:px-6; }
+  .surface-elevated { @apply border border-border bg-card; }
+  .pro-frame { @apply border border-border bg-card; }
 
-  .surface-panel-header {
-    @apply border-b border-white/[0.05] px-5 py-4 sm:px-6;
-  }
-
-  .surface-panel-body {
-    @apply px-5 py-5 sm:px-6 sm:py-5;
-  }
-
-  /* Chips — gold when active (brand shine) */
+  /* Chips: mono, hard edge, amber when active */
   .chip {
-    @apply inline-flex items-center justify-center rounded-full border border-white/[0.1] bg-transparent px-3.5 py-1.5 text-xs font-medium text-white/55 transition-all;
-    transition-duration: var(--duration-fast);
-    transition-timing-function: var(--ease-out-expo);
+    @apply inline-flex items-center justify-center rounded-sm border border-border bg-transparent px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-foreground/60;
+    transition: color var(--duration-fast) var(--ease-out-expo), border-color var(--duration-fast) var(--ease-out-expo), background-color var(--duration-fast) var(--ease-out-expo);
   }
-  .chip:hover {
-    @apply border-primary/35 text-white/90;
-  }
-  .chip-active {
-    @apply border-primary/50 bg-primary text-primary-foreground shadow-sm shadow-primary/15;
-  }
+  .chip:hover { @apply border-foreground/40 text-foreground; }
+  .chip-active { @apply border-primary bg-primary text-primary-foreground; }
 
-  /* Floating chrome — soft gold rim */
-  .chrome-float {
-    @apply border border-white/[0.08] bg-black/75 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.85)] backdrop-blur-2xl;
-    box-shadow:
-      0 12px 40px -12px rgba(0, 0, 0, 0.85),
-      0 0 0 1px hsl(42 40% 50% / 0.06);
-  }
+  /* Former frosted chrome — now solid ink with a hairline */
+  .chrome-float { @apply border border-border bg-background; }
+  .nav-frost { @apply border-b border-border bg-background/95; }
 
-  .bg-noise {
-    position: relative;
-  }
-
-  /* Behind content only — never cover the UI (was z-40) */
+  /* Film grain: fixed, behind content, very low opacity */
+  .bg-noise { position: relative; }
   .bg-noise::before {
     content: "";
     pointer-events: none;
     position: fixed;
-    inset: 0;
+    inset: -50%;
     z-index: 0;
-    opacity: 0.02;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-
-  .surface-elevated {
-    @apply border border-border/80 bg-card shadow-sm backdrop-blur-sm;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
   .text-overline {
+    font-family: var(--font-jetbrains), ui-monospace, monospace;
     font-size: var(--text-overline);
-    font-weight: 600;
-    letter-spacing: 0.14em;
+    font-weight: 500;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
   }
+  .text-gold { color: hsl(var(--amber)); }
 
-  /* Gold price / money emphasis */
-  .text-gold {
-    color: hsl(var(--primary));
+  /* Frame number label, e.g. "14A" on a contact sheet */
+  .frame-no {
+    font-family: var(--font-jetbrains), ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: hsl(var(--amber));
   }
 
-  /* Quiet card — no heavy gold frame */
-  .pro-frame {
-    @apply border border-border/80 bg-card shadow-lg shadow-black/40;
-  }
-
-  .animate-rise {
-    animation: rise var(--duration-med) var(--ease-out-expo) both;
+  .animate-rise { animation: rise var(--duration-med) var(--ease-out-expo) both; }
+  .animate-rise-delay-1 { animation-delay: 40ms; }
+  .animate-rise-delay-2 { animation-delay: 80ms; }
+  .animate-rise-delay-3 { animation-delay: 120ms; }
+  .animate-rise-delay-4 { animation-delay: 160ms; }
+  .animate-rise-delay-5 { animation-delay: 200ms; }
+  .animate-rise-delay-6 { animation-delay: 240ms; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
   .transition-product {
-    transition-property: color, background-color, border-color, opacity, transform, box-shadow;
-    transition-duration: var(--duration-med);
+    transition-property: color, background-color, border-color, opacity, transform;
+    transition-duration: var(--duration-fast);
     transition-timing-function: var(--ease-out-expo);
   }
 
-  .animate-rise-delay-1 {
-    animation-delay: 40ms;
-  }
-  .animate-rise-delay-2 {
-    animation-delay: 80ms;
-  }
-  .animate-rise-delay-3 {
-    animation-delay: 120ms;
-  }
-  .animate-rise-delay-4 {
-    animation-delay: 160ms;
-  }
-  .animate-rise-delay-5 {
-    animation-delay: 200ms;
-  }
-  .animate-rise-delay-6 {
-    animation-delay: 240ms;
-  }
-
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes shimmer {
-    100% {
-      transform: translateX(100%);
-    }
-  }
-
-  .skeleton {
-    @apply relative overflow-hidden rounded-md bg-secondary;
-  }
-
+  @keyframes shimmer { 100% { transform: translateX(100%); } }
+  .skeleton { @apply relative overflow-hidden rounded-sm bg-secondary; }
   .skeleton::after {
     content: "";
     position: absolute;
     inset: 0;
     transform: translateX(-100%);
-    background: linear-gradient(
-      90deg,
-      transparent,
-      hsl(0 0% 100% / 0.04),
-      transparent
-    );
+    background: linear-gradient(90deg, transparent, hsl(39 26% 91% / 0.05), transparent);
     animation: shimmer 1.4s infinite;
   }
 
+  /* Press state: Apple-style 0.97 */
   .pressable {
-    @apply transition-transform active:scale-[0.98] motion-reduce:transform-none;
+    transition: transform var(--duration-fast) var(--ease-out-expo);
   }
+  .pressable:active { transform: scale(0.97); }
 
-  /* Frosted nav panel */
-  .nav-frost {
-    @apply border-b border-white/[0.06] bg-black/70 backdrop-blur-2xl
-      supports-[backdrop-filter]:bg-black/55;
-  }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+
+  /* Space for mobile bottom tab bar */
+  .pb-tabbar { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+}
+
+/* Shared-element morph (card photo -> profile hero) via View Transitions API */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+::view-transition-group(*) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-rise,
-  .animate-rise-delay-1,
-  .animate-rise-delay-2,
-  .animate-rise-delay-3,
-  .animate-rise-delay-4,
-  .animate-rise-delay-5,
-  .animate-rise-delay-6 {
+  .animate-rise, .animate-rise-delay-1, .animate-rise-delay-2, .animate-rise-delay-3,
+  .animate-rise-delay-4, .animate-rise-delay-5, .animate-rise-delay-6,
+  .animate-ticker, .skeleton::after {
     animation: none !important;
   }
-
-  .skeleton::after {
+  .pressable:active { transform: none; }
+  html { scroll-behavior: auto; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
     animation: none !important;
-  }
-
-  html {
-    scroll-behavior: auto;
   }
 }

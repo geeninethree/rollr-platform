@@ -1,4 +1,4 @@
-import { minCategoryPrice, minPackagePrice } from "@/lib/pricing";
+import { startsFrom } from "@/lib/pricing";
 import type { BriefType, CreatorCardModel, ServiceMode } from "@/lib/types";
 
 export function formatPriceInr(price: number) {
@@ -98,22 +98,14 @@ export function creatorToClientWhatsAppUrl(input: {
   return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
 }
 
+/** Starts-from for coverage (packages are the only price model). */
 export function shootPrice(creator: CreatorCardModel) {
-  const fromPkgs = minPackagePrice(creator.pricing_packages, "shoot");
-  if (fromPkgs > 0) return fromPkgs;
-  const fromCats = minCategoryPrice(creator.category_prices);
-  return fromCats > 0 ? fromCats : creator.starting_price;
+  return startsFrom(creator.pricing_packages, "shoot");
 }
 
+/** Starts-from for editing. */
 export function editPrice(creator: CreatorCardModel) {
-  const fromPkgs = minPackagePrice(creator.pricing_packages, "edit");
-  if (fromPkgs > 0) return fromPkgs;
-  if (creator.edit_starting_price && creator.edit_starting_price > 0) {
-    return creator.edit_starting_price;
-  }
-  const fromCats = minCategoryPrice(creator.category_prices);
-  if (fromCats > 0) return fromCats;
-  return creator.starting_price;
+  return startsFrom(creator.pricing_packages, "edit");
 }
 
 /** Lowest package floor across categories (or mode fallback). */
@@ -126,5 +118,5 @@ export function displayPriceForMode(
 
 export function priceLabelFrom(price: number) {
   if (!price || price <= 0) return "Price on request";
-  return `From ${formatPriceInr(price)}`;
+  return `Starts from ${formatPriceInr(price)}`;
 }

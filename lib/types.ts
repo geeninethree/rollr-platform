@@ -4,6 +4,9 @@ export type SubscriptionStatus = "inactive" | "active" | "past_due";
 /** What a creator offers on ROLLR */
 export type ServiceMode = "shoot" | "edit";
 
+/** What a creator shoots when service_modes includes "shoot". */
+export type ShootMedium = "photo" | "video";
+
 /** Client brief intent */
 export type BriefType = "shoot" | "edit" | "full_package";
 
@@ -84,6 +87,8 @@ export type CreatorCardModel = {
   review_count: number;
   response_label: string;
   service_modes: ServiceMode[];
+  /** Photo and/or video for shoot work. Missing = ["photo"]. */
+  shoot_media?: ShootMedium[];
   edit_tagline?: string;
   edit_bio?: string;
   edit_starting_price?: number;
@@ -110,6 +115,51 @@ export type CreatorCardModel = {
    * Not hourly — package floor for that job type.
    */
   category_prices: Record<string, number>;
+
+  /* ── Showcase page (/@handle) ─────────────────────────────── */
+  /** Short public handle for rollr.in/@handle. */
+  handle?: string;
+  /** Bare Instagram handle (no @). IG or website required to publish. */
+  instagram_handle?: string | null;
+  website_url?: string | null;
+  /** One full event gallery link (required to publish). */
+  event_gallery_url?: string | null;
+  /** ISO dates (YYYY-MM-DD) the creator marked as booked. Public: dates only. */
+  busy_dates?: string[];
+  /** Suggested payment split shown on the page and on bookings. */
+  payment_split?: import("@/lib/payment-split").SplitPart[] | null;
+  /** Portfolio rule the uploads were checked against. */
+  portfolio_rule_id?: string | null;
+  /** When the listing first went live (free-period clock). */
+  published_at?: string | null;
+  /** Optional visual-CV fields (never block publish). */
+  cv?: CreatorCV | null;
+};
+
+/** One event shown as a cinematic chapter on the showcase page. */
+export type WorkChapter = {
+  id: string;
+  title: string;
+  venue?: string;
+  /** YYYY-MM or YYYY-MM-DD */
+  date?: string;
+  images: string[];
+  note?: string;
+};
+
+export type TimelineEntry = { year: number; title: string; detail?: string };
+
+export type CreatorCV = {
+  /** Year they started working professionally. */
+  since_year?: number | null;
+  known_for?: string[];
+  chapters?: WorkChapter[];
+  timeline?: TimelineEntry[];
+  gear?: string[];
+  clients?: string[];
+  /** Delivery promise in plain words, e.g. "Sneak peeks in 48h, full gallery in 3 weeks". */
+  delivery_promise?: string | null;
+  faq?: { q: string; a: string }[];
 };
 
 export type JobBrief = {
@@ -136,6 +186,10 @@ export type SearchFilters = {
   under15k: boolean;
   alsoEdits: boolean;
   alsoShoots: boolean;
+  /** Only creators not marked busy on Sat or Sun this weekend. */
+  freeWeekend?: boolean;
+  /** Budget band id from lib/budget.ts; hides creators whose starts-from is above it. */
+  budgetBand?: string;
 };
 
 export type Inquiry = {

@@ -1,5 +1,6 @@
 "use client";
 
+import { FEATURE_FLAGS } from "@/lib/plans";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -565,7 +566,7 @@ export default function StudioPage() {
 
         <div className="h-1 overflow-hidden rounded-full bg-white/[0.06]">
           <div
-            className="h-full rounded-full bg-primary transition-all duration-500 ease-[var(--ease-out-expo)]"
+            className="h-full rounded-full bg-primary transition-all duration-500 ease-out-expo"
             style={{
               width: `${Math.round((completedCount / requiredSteps) * 100)}%`,
             }}
@@ -1472,7 +1473,7 @@ export default function StudioPage() {
               </CardContent>
             </Card>
 
-            {userId && <ReferralPanel userId={userId} />}
+            {FEATURE_FLAGS.referralCredits && userId && <ReferralPanel userId={userId} />}
 
             <p className="text-center text-[11px] leading-relaxed text-muted-foreground">
               Save anytime. Submit when all required steps are green — ROLLR

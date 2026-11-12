@@ -1,10 +1,11 @@
 import { CreatorCard } from "@/components/creators/creator-card";
 import { EmptyState } from "@/components/ui/empty-state";
-import type { CreatorCardModel, ServiceMode } from "@/lib/types";
+import type { CreatorCardModel, ServiceMode, ShootMedium } from "@/lib/types";
 
 type CreatorGridProps = {
   creators: CreatorCardModel[];
   surface?: ServiceMode;
+  medium?: ShootMedium;
   eventDate?: string;
   onClearFilters?: () => void;
   emptyTitle?: string;
@@ -14,6 +15,7 @@ type CreatorGridProps = {
 export function CreatorGrid({
   creators,
   surface = "shoot",
+  medium,
   eventDate,
   onClearFilters,
   emptyTitle = "No creators match",
@@ -28,7 +30,7 @@ export function CreatorGrid({
             <button
               type="button"
               onClick={onClearFilters}
-              className="text-sm font-medium text-white/50 transition-colors hover:text-white"
+              className="font-mono text-xs uppercase tracking-wider text-foreground/60 underline-offset-4 hover:text-foreground hover:underline"
             >
               Clear filters
             </button>
@@ -39,12 +41,13 @@ export function CreatorGrid({
   }
 
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-6">
+    <div className="grid min-w-0 grid-cols-1 gap-x-4 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-14">
       {creators.map((creator, i) => (
         <div key={creator.id} className="min-w-0">
           <CreatorCard
             creator={creator}
             surface={surface}
+            medium={medium}
             eventDate={eventDate}
             index={i}
           />

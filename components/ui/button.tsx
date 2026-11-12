@@ -4,32 +4,35 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
+/*
+ * Contact Sheet buttons (DESIGN.md §Components):
+ * - default  = the ONE primary action (amber fill). Max one per view.
+ * - secondary/outline = paper hairline outline.
+ * - ghost    = text only.
+ * `gold` is kept as an alias of default so older call sites don't break.
+ * Press state scales to 0.97 (Apple-style), transform-only.
+ */
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] motion-reduce:active:scale-100 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm text-sm font-semibold tracking-tight transition-[transform,background-color,border-color,color,opacity] duration-200 ease-out-expo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 active:scale-[0.97] motion-reduce:active:scale-100 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        /* Apple-style white primary CTA */
-        default:
-          "bg-[hsl(var(--cta))] text-[hsl(var(--cta-foreground))] shadow-sm hover:bg-white/90",
-        /* Gold fill — rare, brand moments */
-        gold:
-          "bg-primary text-primary-foreground shadow-sm shadow-primary/15 hover:bg-primary/90",
+        default: "bg-primary text-primary-foreground hover:bg-[#ffc233]",
+        gold: "bg-primary text-primary-foreground hover:bg-[#ffc233]",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
-        /* Gold outline — Send brief, secondary brand */
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:
-          "border border-primary/70 bg-transparent text-primary shadow-sm hover:bg-primary/10 hover:text-primary",
+          "border border-foreground/30 bg-transparent text-foreground hover:border-foreground hover:bg-foreground/[0.04]",
         secondary:
-          "border border-border bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
+          "border border-foreground/30 bg-transparent text-foreground hover:border-foreground hover:bg-foreground/[0.04]",
+        ghost: "text-foreground/75 hover:bg-foreground/[0.06] hover:text-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 rounded-full px-3 text-xs",
-        lg: "h-10 rounded-full px-8",
-        icon: "h-9 w-9",
+        default: "h-10 px-4",
+        sm: "h-8 px-3 text-xs",
+        lg: "h-12 px-6 text-[15px]",
+        icon: "h-10 w-10",
       },
     },
     defaultVariants: {

@@ -26,7 +26,7 @@ export function LogoMark({
   return (
     <span
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary ring-1 ring-white/10",
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-sm bg-primary text-primary-foreground",
         dim,
         className
       )}
@@ -34,7 +34,7 @@ export function LogoMark({
     >
       <span
         className={cn(
-          "relative font-semibold tracking-tight text-foreground",
+          "relative font-black text-primary-foreground",
           letter
         )}
       >
@@ -60,7 +60,7 @@ export function LogoWordmark({
   return (
     <span
       className={cn(
-        "inline-flex items-center font-semibold tracking-[0.12em] text-foreground",
+        "inline-flex items-center font-black uppercase tracking-[0.06em] text-foreground [font-stretch:75%]",
         word,
         className
       )}
@@ -111,14 +111,10 @@ export function Logo({
   showWordmark = true,
   size = "md",
 }: LogoProps) {
-  const pad =
-    size === "lg" ? "px-3.5 py-2" : size === "md" ? "px-3 py-1.5" : "px-2.5 py-1";
-
   const inner = (
     <span
       className={cn(
-        "group inline-flex items-center gap-0 rounded-full border border-white/[0.08] bg-card/90 shadow-sm shadow-black/40 transition-colors hover:border-primary/30",
-        pad,
+        "group inline-flex items-center gap-0",
         className
       )}
     >
@@ -134,7 +130,7 @@ export function Logo({
   return (
     <Link
       href={href}
-      className="shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {inner}
     </Link>

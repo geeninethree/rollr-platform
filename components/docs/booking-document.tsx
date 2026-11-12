@@ -1,3 +1,4 @@
+import { DEFAULT_SPLIT, splitInWords } from "@/lib/payment-split";
 import type { Booking } from "@/lib/bookings";
 import { formatBookingMoney } from "@/lib/bookings";
 import { PrintDocShell } from "@/components/docs/print-shell";
@@ -73,6 +74,15 @@ export function BookingDocument({ booking }: { booking: Booking }) {
             </dd>
           </div>
         </dl>
+      </div>
+
+      <div className="mt-8 border-t border-[#e8e4dc] pt-6">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6b6560]">
+          Payment plan
+        </p>
+        <p className="mt-2 text-sm leading-relaxed text-[#0a0a0b]">
+          {splitInWords(booking.total_amount, booking.payment_split?.length ? booking.payment_split : DEFAULT_SPLIT)}
+        </p>
       </div>
 
       {booking.terms && (

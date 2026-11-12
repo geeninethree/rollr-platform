@@ -28,6 +28,8 @@ export type Booking = {
   package_description?: string | null;
   deposit_amount: number;
   total_amount: number;
+  /** Suggested split (default 30/40/30), editable by the creator. */
+  payment_split?: import("@/lib/payment-split").SplitPart[] | null;
   currency: string;
   terms?: string | null;
   notes?: string | null;
@@ -83,6 +85,7 @@ function rowToBooking(row: Record<string, unknown>): Booking {
     package_description: (row.package_description as string) || null,
     deposit_amount: Number(row.deposit_amount || 0),
     total_amount: Number(row.total_amount || 0),
+    payment_split: Array.isArray(row.payment_split) ? (row.payment_split as Booking["payment_split"]) : null,
     currency: String(row.currency || "INR"),
     terms: (row.terms as string) || null,
     notes: (row.notes as string) || null,

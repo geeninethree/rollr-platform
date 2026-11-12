@@ -1,5 +1,6 @@
 "use client";
 
+import { FEATURE_FLAGS } from "@/lib/plans";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -333,7 +334,7 @@ export function AuthForm({
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      {mode === "signup" && refCode && (
+      {FEATURE_FLAGS.referralCredits && mode === "signup" && refCode && (
         <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-foreground">
           Invite code{" "}
           <span className="font-mono font-semibold text-primary">{refCode}</span>
@@ -361,14 +362,14 @@ export function AuthForm({
           </div>
           <div className="space-y-1.5">
             <p className="text-xs font-medium text-muted-foreground">I am a…</p>
-            <div className="grid grid-cols-3 gap-2">
+            <div className={cn("grid gap-2", FEATURE_FLAGS.recruiterPlan ? "grid-cols-3" : "grid-cols-2")}>
               {(
                 [
                   ["client", "Client"],
                   ["creator", "Creator"],
                   ["recruiter", "Recruiter"],
                 ] as const
-              ).map(([value, label]) => (
+              ).filter(([v]) => FEATURE_FLAGS.recruiterPlan || v !== "recruiter").map(([value, label]) => (
                 <button
                   key={value}
                   type="button"
@@ -385,8 +386,8 @@ export function AuthForm({
               ))}
             </div>
             <p className="text-[11px] text-muted-foreground">
-              Client: post 1 free open job. Creator: portfolio + pitch. Recruiter:
-              multi-job board (₹399/mo when live — join waitlist on signup).
+              Client: send briefs and post 1 free open job. Creator: list your
+              work and get briefs.
             </p>
           </div>
         </>

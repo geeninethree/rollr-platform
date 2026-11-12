@@ -10,16 +10,16 @@ const nextConfig = {
         protocol: "https",
         hostname: "i.pravatar.cc",
       },
-      {
-        protocol: "https",
-        hostname: "capqimmecknmnlhtsvtj.supabase.co",
-      },
       // Any Supabase project storage host
       {
         protocol: "https",
         hostname: "**.supabase.co",
       },
     ],
+  },
+  // Short showcase URLs: rollr.in/@handle → /c/handle (same page, no redirect).
+  async rewrites() {
+    return [{ source: "/@:handle", destination: "/c/:handle" }];
   },
   async headers() {
     return [

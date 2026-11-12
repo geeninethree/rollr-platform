@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { PaymentSplitEditor } from "@/components/bookings/payment-split-editor";
 import { useParams, useRouter } from "next/navigation";
 import { Copy, Loader2, Printer } from "lucide-react";
 import { BookingDocument } from "@/components/docs/booking-document";
@@ -149,6 +150,19 @@ export default function BookingDetailPage() {
             {shareUrl}
           </p>
         )}
+      </div>
+      <div className="page-shell pb-6 print:hidden">
+        <PaymentSplitEditor
+          total={booking.total_amount}
+          value={booking.payment_split}
+          onSave={async (parts) => {
+            const supabase = getSupabaseBrowserClient();
+            if (supabase) {
+              await supabase.from("booking_confirmations").update({ payment_split: parts }).eq("id", booking.id);
+            }
+            setBooking({ ...booking, payment_split: parts });
+          }}
+        />
       </div>
       <div className="page-shell pb-16 print:max-w-none print:p-0">
         <BookingDocument booking={booking} />

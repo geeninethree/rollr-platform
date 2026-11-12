@@ -5,11 +5,11 @@ import {
   mergeWorks,
 } from "@/lib/portfolio";
 import {
-  minCategoryPrice,
+  ensurePackages,
   minPackagePrice,
   normalizePackages,
-  packagesFromCategoryPrices,
 } from "@/lib/pricing";
+import { inferShootMedia } from "@/lib/categories";
 import type {
   CreatorCardModel,
   ListingStatus,
@@ -30,6 +30,16 @@ type Row = {
   sub_status: string | null;
   tagline: string | null;
   service_modes: string[] | null;
+  shoot_media?: string[] | null;
+  handle?: string | null;
+  instagram_handle?: string | null;
+  website_url?: string | null;
+  event_gallery_url?: string | null;
+  payment_split?: unknown;
+  portfolio_rule_id?: string | null;
+  published_at?: string | null;
+  cv?: unknown;
+  creator_busy_dates?: { day: string }[] | null;
   edit_starting_price: number | null;
   portfolio_url: string | null;
   instagram_url: string | null;
@@ -65,20 +75,18 @@ export function rowToCreatorCard(row: Row): CreatorCardModel {
     row.category_prices && typeof row.category_prices === "object"
       ? (row.category_prices as Record<string, number>)
       : {};
-  let pricing_packages = normalizePackages(row.pricing_packages);
-  if (pricing_packages.length === 0 && Object.keys(category_prices).length) {
-    pricing_packages = packagesFromCategoryPrices(
-      categories,
-      category_prices,
-      "shoot"
-    );
-  }
+  const pricing_packages = ensurePackages({
+    pricing_packages: normalizePackages(row.pricing_packages),
+    categories,
+    category_prices,
+    starting_price: row.starting_price,
+    edit_starting_price: row.edit_starting_price,
+    service_modes: modes.length ? modes : ["shoot"],
+  });
   const pricing_notes = row.pricing_notes || null;
 
   const fromPrice =
-    minPackagePrice(pricing_packages) ||
-    minCategoryPrice(category_prices) ||
-    Number(row.starting_price ?? 0);
+    minPackagePrice(pricing_packages) || 0;
 
   // If works empty, synthesize from cover so cards don't look broken
   let finalWorks = works;
@@ -120,6 +128,7 @@ export function rowToCreatorCard(row: Row): CreatorCardModel {
     review_count: Number(row.review_count ?? 0) || 0,
     response_label: "Message after brief accept",
     service_modes: modes.length ? modes : ["shoot"],
+    shoot_media: inferShootMedia(row.shoot_media, categories, row.tagline),
     edit_starting_price: Number(row.edit_starting_price ?? 0),
     edit_portfolio: editUrls,
     works: finalWorks.length ? finalWorks : mergeWorks(),
@@ -134,6 +143,18 @@ export function rowToCreatorCard(row: Row): CreatorCardModel {
     pricing_packages,
     pricing_notes,
   };
+
+  base.handle = row.handle || row.id;
+  base.instagram_handle = row.instagram_handle ?? null;
+  base.website_url = row.website_url ?? null;
+  base.event_gallery_url = row.event_gallery_url ?? null;
+  base.payment_split = Array.isArray(row.payment_split)
+    ? (row.payment_split as CreatorCardModel["payment_split"])
+    : null;
+  base.portfolio_rule_id = row.portfolio_rule_id ?? null;
+  base.published_at = row.published_at ?? null;
+  base.cv = row.cv && typeof row.cv === "object" ? (row.cv as CreatorCardModel["cv"]) : null;
+  base.busy_dates = (row.creator_busy_dates ?? []).map((d) => d.day);
 
   return { ...base, quality_score: computeQualityScore(base) };
 }
@@ -157,6 +178,16 @@ export async function fetchPublishedCreators(
       sub_status,
       tagline,
       service_modes,
+      shoot_media,
+      handle,
+      instagram_handle,
+      website_url,
+      event_gallery_url,
+      payment_split,
+      portfolio_rule_id,
+      published_at,
+      cv,
+      creator_busy_dates ( day ),
       edit_starting_price,
       portfolio_url,
       instagram_url,
@@ -201,6 +232,16 @@ export async function fetchPublishedCreators(
           sub_status,
           tagline,
           service_modes,
+          shoot_media,
+          handle,
+          instagram_handle,
+          website_url,
+          event_gallery_url,
+          payment_split,
+          portfolio_rule_id,
+          published_at,
+          cv,
+          creator_busy_dates ( day ),
           edit_starting_price,
           portfolio_url,
           instagram_url,
@@ -238,9 +279,17 @@ export async function fetchPublishedCreators(
   return { creators };
 }
 
+export async function fetchCreatorByHandle(
+  supabase: SupabaseClient,
+  handle: string
+) {
+  return fetchCreatorById(supabase, handle.toLowerCase(), "handle");
+}
+
 export async function fetchCreatorById(
   supabase: SupabaseClient,
-  id: string
+  id: string,
+  column: "id" | "handle" = "id"
 ): Promise<{ creator: CreatorCardModel | null; error?: string }> {
   const { data, error } = await supabase
     .from("creator_profiles")
@@ -257,6 +306,16 @@ export async function fetchCreatorById(
       sub_status,
       tagline,
       service_modes,
+      shoot_media,
+      handle,
+      instagram_handle,
+      website_url,
+      event_gallery_url,
+      payment_split,
+      portfolio_rule_id,
+      published_at,
+      cv,
+      creator_busy_dates ( day ),
       edit_starting_price,
       portfolio_url,
       instagram_url,
@@ -275,7 +334,7 @@ export async function fetchCreatorById(
       )
     `
     )
-    .eq("id", id)
+    .eq(column, id)
     .maybeSingle();
 
   if (error) {
@@ -295,6 +354,16 @@ export async function fetchCreatorById(
         sub_status,
         tagline,
         service_modes,
+        shoot_media,
+        handle,
+        instagram_handle,
+        website_url,
+        event_gallery_url,
+        payment_split,
+        portfolio_rule_id,
+        published_at,
+        cv,
+        creator_busy_dates ( day ),
         edit_starting_price,
         portfolio_url,
         instagram_url,

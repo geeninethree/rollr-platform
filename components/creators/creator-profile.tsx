@@ -30,16 +30,21 @@ import {
   priceLabelFrom,
 } from "@/lib/format";
 import { packagesForMode } from "@/lib/pricing";
-import { workCount } from "@/lib/portfolio";
+import { coverForMode, workCount } from "@/lib/portfolio";
+import { creatorPhotoTransitionName } from "@/components/creators/creator-card";
 import type { BriefType, CreatorCardModel, ServiceMode } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { motion } from "motion/react";
+import { spring } from "@/lib/motion";
 
 type CreatorProfileProps = {
   creator: CreatorCardModel;
   initialTab?: ServiceMode;
+  /** Which category page the client came from (for the back link). */
+  from?: "videographers";
 };
 
-export function CreatorProfile({ creator, initialTab }: CreatorProfileProps) {
+export function CreatorProfile({ creator, initialTab, from }: CreatorProfileProps) {
   const hybrid = isHybrid(creator);
   const canShoot = hasService(creator, "shoot");
   const canEdit = hasService(creator, "edit");
@@ -80,8 +85,14 @@ export function CreatorProfile({ creator, initialTab }: CreatorProfileProps) {
     return filtered.length > 0 ? filtered : all;
   }, [creator.pricing_packages, tab]);
 
+  const backHref =
+    tab === "edit" ? "/editors" : from === "videographers" ? "/videographers" : "/photographers";
+  const backLabel =
+    tab === "edit" ? "Editors" : from === "videographers" ? "Videographers" : "Photographers";
+  const heroSrc = coverForMode(creator, tab);
+
   return (
-    <div className="bg-grid-fade">
+    <div>
       <div className="page-shell py-6 sm:py-8">
         <Button
           asChild
@@ -89,17 +100,20 @@ export function CreatorProfile({ creator, initialTab }: CreatorProfileProps) {
           size="sm"
           className="-ml-2 mb-4 text-muted-foreground"
         >
-          <Link href={tab === "edit" ? "/editors" : "/"}>
+          <Link href={backHref}>
             <ArrowLeft className="h-4 w-4" />
-            Back to {tab === "edit" ? "Editors" : "Photographers"}
+            Back to {backLabel}
           </Link>
         </Button>
 
         {/* Cover — image only on mobile so nothing clips; identity sits below */}
-        <div className="relative mb-4 overflow-hidden rounded-2xl border border-border bg-card shadow-xl shadow-black/40 sm:mb-6">
-          <div className="media-frame relative h-[180px] w-full bg-secondary sm:h-[260px] lg:h-[300px]">
+        <div className="relative mb-4 overflow-hidden sm:mb-6">
+          <div
+            className="media-frame relative aspect-[4/5] max-h-[62svh] w-full bg-secondary sm:aspect-auto sm:h-[380px] lg:h-[460px]"
+            style={{ viewTransitionName: creatorPhotoTransitionName(creator.id) }}
+          >
             <CoverImage
-              src={creator.cover_url}
+              src={heroSrc}
               alt=""
               priority
               sizes="(max-width: 1280px) 100vw, 1152px"
@@ -115,7 +129,7 @@ export function CreatorProfile({ creator, initialTab }: CreatorProfileProps) {
             />
             <div className="absolute right-3 top-3 z-[2] flex flex-col items-end gap-1.5 sm:right-4 sm:top-4">
               {hybrid && (
-                <Badge className="border border-white/20 bg-black/50 text-white backdrop-blur-sm">
+                <Badge className="border border-white/20 bg-black/50 text-white">
                   Shoots + edits
                 </Badge>
               )}
@@ -126,7 +140,7 @@ export function CreatorProfile({ creator, initialTab }: CreatorProfileProps) {
             <div className="absolute inset-x-0 bottom-0 z-[2] hidden p-6 sm:block">
               <div className="flex items-end justify-between gap-4">
                 <div className="flex min-w-0 items-end gap-4">
-                  <div className="media-frame relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-white/20 shadow-lg">
+                  <div className="media-frame relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-white/20">
                     {creator.avatar_url ? (
                       <Image
                         src={creator.avatar_url}
@@ -142,7 +156,7 @@ export function CreatorProfile({ creator, initialTab }: CreatorProfileProps) {
                     )}
                   </div>
                   <div className="min-w-0 space-y-1">
-                    <h1 className="truncate text-2xl font-semibold tracking-tight text-white drop-shadow lg:text-3xl">
+                    <h1 className="truncate text-4xl text-white lg:text-6xl">
                       {creator.full_name}
                     </h1>
                     <p className="line-clamp-1 text-sm text-white/80">
@@ -206,7 +220,7 @@ export function CreatorProfile({ creator, initialTab }: CreatorProfileProps) {
         </div>
 
         {/* Mobile identity card — always fully visible, no clipping */}
-        <div className="mb-6 rounded-2xl border border-border bg-card p-4 sm:hidden">
+        <div className="mb-6 rounded-sm border border-border bg-card p-4 sm:hidden">
           <div className="flex gap-3">
             <div className="media-frame relative h-16 w-16 shrink-0 overflow-hidden rounded-full border border-border bg-secondary">
               {creator.avatar_url ? (
@@ -263,33 +277,34 @@ export function CreatorProfile({ creator, initialTab }: CreatorProfileProps) {
         <div className="grid min-w-0 gap-10 lg:grid-cols-[1fr_300px]">
           <div className="min-w-0 space-y-8">
             {canShoot && canEdit && (
-              <div className="inline-flex max-w-full rounded-full border border-primary/20 bg-primary/[0.06] p-0.5">
-                <button
-                  type="button"
-                  onClick={() => setTab("shoot")}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-product sm:px-4",
-                    tab === "shoot"
-                      ? "bg-primary text-primary-foreground"
-                      : "text-white/50 hover:text-white"
-                  )}
-                >
-                  <Video className="h-3.5 w-3.5" />
-                  Coverage
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTab("edit")}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-product sm:px-4",
-                    tab === "edit"
-                      ? "bg-primary text-primary-foreground"
-                      : "text-white/50 hover:text-white"
-                  )}
-                >
-                  <Clapperboard className="h-3.5 w-3.5" />
-                  Editing
-                </button>
+              <div className="inline-flex max-w-full border border-border">
+                {([
+                  ["shoot", "Coverage", Video],
+                  ["edit", "Editing", Clapperboard],
+                ] as const).map(([key, label, Icon]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setTab(key)}
+                    aria-pressed={tab === key}
+                    className={cn(
+                      "relative inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold transition-colors duration-200 active:scale-[0.97]",
+                      tab === key
+                        ? "text-primary-foreground"
+                        : "text-foreground/55 hover:text-foreground"
+                    )}
+                  >
+                    {tab === key && (
+                      <motion.span
+                        layoutId="profile-tab-highlight"
+                        transition={spring.snappy}
+                        className="absolute inset-0 bg-primary"
+                      />
+                    )}
+                    <Icon className="relative h-3.5 w-3.5" />
+                    <span className="relative">{label}</span>
+                  </button>
+                ))}
               </div>
             )}
 
@@ -298,14 +313,14 @@ export function CreatorProfile({ creator, initialTab }: CreatorProfileProps) {
                 <Badge
                   key={cat}
                   variant="secondary"
-                  className="rounded-full px-3"
+                  className="px-2.5"
                 >
                   {cat}
                 </Badge>
               ))}
               {tab === "edit" &&
                 creator.edit_softwares?.map((s) => (
-                  <Badge key={s} variant="outline" className="rounded-full">
+                  <Badge key={s} variant="outline">
                     {s}
                   </Badge>
                 ))}
@@ -344,7 +359,7 @@ export function CreatorProfile({ creator, initialTab }: CreatorProfileProps) {
           </div>
 
           <aside className="h-fit min-w-0 space-y-4 lg:sticky lg:top-24">
-            <div className="rounded-2xl border border-border bg-card p-5 shadow-lg shadow-black/25">
+            <div className="rounded-sm border border-border bg-card p-5">
               <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 Packages from
               </p>
@@ -448,7 +463,7 @@ export function CreatorProfile({ creator, initialTab }: CreatorProfileProps) {
               compact
             />
 
-            <div className="rounded-2xl border border-border/80 bg-card/60 p-4 text-xs text-muted-foreground">
+            <div className="rounded-sm border border-border/80 bg-card/60 p-4 text-xs text-muted-foreground">
               <p className="font-medium text-foreground">Services</p>
               <p className="mt-1 break-words">
                 {creator.service_modes
@@ -469,7 +484,7 @@ export function CreatorProfile({ creator, initialTab }: CreatorProfileProps) {
       {/* Mobile sticky hire — floating capsule matching nav chrome */}
       <div className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 lg:hidden">
         <div className="page-shell !px-0">
-          <div className="chrome-float mx-auto flex max-w-lg items-center gap-3 rounded-2xl p-2 pl-4">
+          <div className="mx-auto flex max-w-lg items-center gap-3 border border-border bg-background p-2 pl-4">
             <div className="min-w-0 flex-1">
               <p className="truncate text-[11px] text-white/40">From</p>
               <p className="truncate text-sm font-semibold text-gold">

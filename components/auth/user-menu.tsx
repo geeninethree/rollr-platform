@@ -1,5 +1,6 @@
 "use client";
 
+import { FEATURE_FLAGS } from "@/lib/plans";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -104,7 +105,7 @@ export function UserMenu({ email, fullName, role }: UserMenuProps) {
           )}
           {(role === "client" || role === "recruiter") && (
             <Link
-              href="/signup?role=creator&next=/studio"
+              href="/start"
               className="flex items-center gap-2 px-3 py-2.5 text-sm hover:bg-secondary"
               onClick={() => setOpen(false)}
             >
@@ -112,7 +113,7 @@ export function UserMenu({ email, fullName, role }: UserMenuProps) {
               List as creator
             </Link>
           )}
-          {(role === "client" || role === "creator") && (
+          {FEATURE_FLAGS.recruiterPlan && (role === "client" || role === "creator") && (
             <Link
               href="/signup?role=recruiter&next=/job-board"
               className="flex items-center gap-2 px-3 py-2.5 text-sm hover:bg-secondary"

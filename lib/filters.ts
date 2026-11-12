@@ -1,5 +1,13 @@
 import { displayPriceForMode } from "@/lib/format";
-import type { CreatorCardModel, SearchFilters, ServiceMode } from "@/lib/types";
+import { shootMediaOf } from "@/lib/categories";
+import { bandById, fitsBudget } from "@/lib/budget";
+import { freeThisWeekend, isBusy } from "@/lib/busy-dates";
+import type {
+  CreatorCardModel,
+  SearchFilters,
+  ServiceMode,
+  ShootMedium,
+} from "@/lib/types";
 
 export const EMPTY_FILTERS: SearchFilters = {
   query: "",
@@ -19,6 +27,8 @@ export function hasActiveFilters(filters: SearchFilters, mode: ServiceMode) {
     filters.categories.length > 0 ||
     filters.under15k ||
     Boolean(filters.eventDate) ||
+    Boolean(filters.freeWeekend) ||
+    Boolean(filters.budgetBand) ||
     (mode === "shoot" && filters.alsoEdits) ||
     (mode === "edit" && filters.alsoShoots)
   );
@@ -27,7 +37,8 @@ export function hasActiveFilters(filters: SearchFilters, mode: ServiceMode) {
 export function filterCreators(
   creators: CreatorCardModel[],
   filters: SearchFilters,
-  mode: ServiceMode
+  mode: ServiceMode,
+  medium?: ShootMedium
 ) {
   const q = filters.query.trim().toLowerCase();
 
@@ -36,6 +47,9 @@ export function filterCreators(
       return false;
     }
     if (!creator.service_modes.includes(mode)) return false;
+    if (mode === "shoot" && medium && !shootMediaOf(creator).includes(medium)) {
+      return false;
+    }
 
     if (mode === "shoot" && filters.alsoEdits) {
       if (!creator.service_modes.includes("edit")) return false;
@@ -86,6 +100,16 @@ export function filterCreators(
     if (filters.under15k && price > 15000) {
       return false;
     }
+    if (filters.budgetBand && !fitsBudget(price, bandById(filters.budgetBand))) {
+      return false;
+    }
+    // Busy dates: a searched date hides creators booked that day.
+    if (filters.eventDate && isBusy(creator.busy_dates, filters.eventDate)) {
+      return false;
+    }
+    if (filters.freeWeekend && !freeThisWeekend(creator.busy_dates)) {
+      return false;
+    }
 
     return true;
   });
@@ -97,6 +121,7 @@ export function filterCreators(
   });
 }
 
+/** Internal name kept; returns photographers + videographers (service_mode "shoot"). */
 export function shootersOnly(creators: CreatorCardModel[]) {
   return creators.filter((c) => c.service_modes.includes("shoot"));
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { FEATURE_FLAGS, PLAN_COPY } from "@/lib/plans";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -16,7 +17,6 @@ import {
   Video,
   X,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -67,7 +67,7 @@ const included = [
 ];
 
 const comparison = [
-  { feature: "Monthly price", rollr: "₹299", typical: "15–30% of each job" },
+  { feature: "Monthly price", rollr: `${PLAN_COPY.price} after 2 free weeks`, typical: "15–30% of each job" },
   { feature: "Commission on bookings", rollr: "0%", typical: "High" },
   { feature: "Client briefs", rollr: "Unlimited", typical: "Often capped or pay-per-lead" },
   { feature: "Contact control", rollr: "You accept first", typical: "Number often public" },
@@ -128,45 +128,27 @@ export default function ListProfilePage() {
       {/* Hero pricing */}
       <section className="border-b border-border/60">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-          <div className="mx-auto max-w-2xl text-center">
-            <Badge className="bg-primary/15 text-primary hover:bg-primary/15">
-              For creators
-            </Badge>
-            <h1 className="mt-4 text-balance text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
-              Unlimited briefs. Zero commission.{" "}
-              <span className="text-primary">₹299/mo.</span>
+          <div className="mx-auto max-w-2xl">
+            <p className="text-overline text-primary">For creators</p>
+            <h1 className="display-xl mt-3 text-6xl sm:text-8xl">
+              List your work. Keep 100% of the job.
             </h1>
-            <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Built for Mumbai photographers, videographers, and editors who want
-              direct clients — not marketplace tax.
+            <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-foreground/70">
+              For Mumbai photographers, videographers and editors. Clients send
+              you a brief; your number stays private until you accept.
             </p>
-
-            <div className="mx-auto mt-8 max-w-sm rounded-2xl border-2 border-primary/40 bg-card p-6 shadow-[0_0_40px_-12px_hsl(var(--primary)/0.4)]">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Creator membership
-              </p>
-              <p className="mt-2 flex items-baseline justify-center gap-1">
-                <span className="text-5xl font-semibold tracking-tight text-primary">
-                  ₹299
-                </span>
-                <span className="text-muted-foreground">/month</span>
-              </p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Cancel anytime · No booking fees · Unlimited briefs
-              </p>
-              <Button
-                asChild
-                size="lg"
-                className="mt-5 w-full font-semibold shadow-md shadow-primary/20"
-              >
-                <a href="#join">Register interest</a>
+            <p className="mt-6 text-2xl font-bold uppercase [font-stretch:75%]">
+              {PLAN_COPY.short}
+            </p>
+            <p className="mt-2 max-w-lg text-sm text-foreground/60">{PLAN_COPY.long}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button asChild size="lg">
+                <Link href="/start">List your work</Link>
               </Button>
-              <p className="mt-3 text-[11px] text-muted-foreground">
-                Payments not live yet — no charge today. We&apos;ll contact early
-                creators when billing opens.
-              </p>
+              <Button asChild size="lg" variant="ghost">
+                <a href="#included">What you get</a>
+              </Button>
             </div>
-
             <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
                 <Video className="h-3.5 w-3.5 text-primary" /> Photographers
@@ -185,8 +167,8 @@ export default function ListProfilePage() {
       {/* What's included */}
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="mb-8 max-w-xl">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            What you get for ₹299
+          <h2 id="included" className="scroll-mt-20 text-3xl">
+            What you get
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Everything you need to show up, get briefs, and close jobs on your own
@@ -425,7 +407,8 @@ export default function ListProfilePage() {
       </section>
 
       {/* Recruiter multi-job — job board product, not creator listing */}
-      <section
+      {FEATURE_FLAGS.recruiterPlan && (
+<section
         id="recruiter"
         className="border-t border-border/60 scroll-mt-20 bg-primary/5"
       >
@@ -439,7 +422,7 @@ export default function ListProfilePage() {
                 Recruiter · multi-job board · ₹399/mo
               </h2>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Creators list here for ₹299. Agencies and frequent hires post
+                Creators list here for {PLAN_COPY.price}. Agencies and frequent hires post
                 open jobs on the{" "}
                 <Link
                   href="/job-board"
@@ -466,6 +449,7 @@ export default function ListProfilePage() {
           </div>
         </div>
       </section>
+)}
 
       {/* Waitlist form */}
       <section id="join" className="border-t border-border/60 scroll-mt-20">
@@ -493,7 +477,7 @@ export default function ListProfilePage() {
                 <li>
                   <strong className="text-foreground">3.</strong> Or skip ahead:{" "}
                   <Link
-                    href="/signup?role=creator&next=/studio"
+                    href="/start"
                     className="font-medium text-primary hover:underline"
                   >
                     Sign up → Portfolio → Publish
@@ -531,7 +515,7 @@ export default function ListProfilePage() {
                       portfolio while you wait.
                     </p>
                     <Button asChild variant="outline" className="mt-2">
-                      <Link href="/signup?role=creator&next=/studio">
+                      <Link href="/start">
                         Sign up as creator
                       </Link>
                     </Button>
@@ -659,7 +643,7 @@ export default function ListProfilePage() {
                     >
                       {submitting
                         ? "Saving…"
-                        : "Register interest — ₹299/mo"}
+                        : "Register interest"}
                     </Button>
                     <p className="text-center text-[11px] text-muted-foreground">
                       No payment taken. By submitting you agree to our{" "}

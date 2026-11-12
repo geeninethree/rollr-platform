@@ -1,11 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
+import { motion } from "motion/react";
 import { BookmarkCheck, FileText, Lock, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Sheet } from "@/components/ui/sheet";
+import { spring } from "@/lib/motion";
+import { BUDGET_BANDS, bandById, fitsBudget } from "@/lib/budget";
+import { isBusy, shortDay } from "@/lib/busy-dates";
+import { displayPriceForMode, formatPriceInr } from "@/lib/format";
 import { briefTypeLabel, hasService, isHybrid } from "@/lib/format";
 import {
   clearSavedClientBrief,
@@ -57,7 +62,6 @@ export function SendBriefDialog({
   surface,
 }: SendBriefDialogProps) {
   const allowed = useMemo(() => allowedBriefTypes(creator), [creator]);
-  const [mounted, setMounted] = useState(false);
 
   const [briefType, setBriefType] = useState<BriefType>(
     defaultType(creator, defaultBriefType, surface)
@@ -73,16 +77,13 @@ export function SendBriefDialog({
       : (creator.categories[0] ?? "Wedding")
   );
   const [budget, setBudget] = useState("");
+  const [budgetBand, setBudgetBand] = useState("");
   const [message, setMessage] = useState("");
   const [saveForNext, setSaveForNext] = useState(true);
   const [usingSaved, setUsingSaved] = useState(false);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -124,21 +125,13 @@ export function SendBriefDialog({
     );
   }, [open, creator, defaultBriefType, presetEventDate, surface]);
 
-  useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !submitting) onOpenChange(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open, onOpenChange, submitting]);
-
-  if (!open || !mounted) return null;
+  const startsFromPrice = displayPriceForMode(
+    creator,
+    briefType === "edit" ? "edit" : "shoot"
+  );
+  const band = bandById(budgetBand);
+  const budgetMismatch = Boolean(band) && !fitsBudget(startsFromPrice, band);
+  const dateBusy = Boolean(eventDate) && isBusy(creator.busy_dates, eventDate);
 
   const categoryOptions =
     briefType === "edit"
@@ -158,6 +151,14 @@ export function SendBriefDialog({
     const digits = clientWhatsapp.replace(/\D/g, "");
     if (digits.length < 10) {
       setError("Enter a valid WhatsApp number (10+ digits).");
+      return;
+    }
+    if (dateBusy) {
+      setError("They’re booked on that date. Pick another date.");
+      return;
+    }
+    if (budgetMismatch) {
+      setError("This budget is below their starting price, so they won’t be sent this brief.");
       return;
     }
     if (message.trim().length > 4000) {
@@ -199,7 +200,7 @@ export function SendBriefDialog({
           event_date: eventDate,
           location,
           category,
-          budget,
+          budget: band ? band.label : budget,
           message,
         },
         clientUserId
@@ -245,55 +246,48 @@ export function SendBriefDialog({
     setSaveForNext(true);
   }
 
-  const dialog = (
-    <div
-      className="fixed inset-0 z-[200] flex items-end justify-center p-0 sm:items-center sm:p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="send-brief-title"
+  return (
+    <Sheet
+      open={open}
+      onClose={() => onOpenChange(false)}
+      dismissable={!submitting}
+      labelledBy="send-brief-title"
+      header={
+            <div className="flex items-start justify-between gap-3 border-b border-border px-4 pb-4 pt-3 sm:px-6 sm:pt-6">
+              <div>
+                <p className="text-overline text-primary">
+                  Hire on ROLLR
+                </p>
+                <h2
+                  id="send-brief-title"
+                  className="mt-1 text-2xl"
+                >
+                  {submittedId
+                    ? "Brief sent"
+                    : `Send brief to ${creator.full_name}`}
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {submittedId
+                    ? `If ${firstName} can take it, they'll WhatsApp you on the number you shared. You negotiate and pay them directly — 0% to ROLLR.`
+                    : "Share what you need and your WhatsApp. They only message you if they accept — no spam, no public phone list."}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => !submitting && onOpenChange(false)}
+                className="min-h-11 min-w-11 rounded-sm p-2 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                aria-label="Close dialog"
+                disabled={submitting}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+      }
     >
-      <button
-        type="button"
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-        aria-label="Close"
-        disabled={submitting}
-        onClick={() => !submitting && onOpenChange(false)}
-      />
-      <div className="relative z-10 flex max-h-[min(92vh,100dvh)] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-border bg-card shadow-2xl sm:rounded-2xl">
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6">
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-primary">
-              Hire on ROLLR
-            </p>
-            <h2
-              id="send-brief-title"
-              className="mt-1 text-lg font-semibold tracking-tight"
-            >
-              {submittedId
-                ? "Brief sent"
-                : `Send brief to ${creator.full_name}`}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {submittedId
-                ? `If ${firstName} can take it, they'll WhatsApp you on the number you shared. You negotiate and pay them directly — 0% to ROLLR.`
-                : "Share what you need and your WhatsApp. They only message you if they accept — no spam, no public phone list."}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => !submitting && onOpenChange(false)}
-            className="min-h-11 min-w-11 rounded-full p-2 text-muted-foreground hover:bg-secondary hover:text-foreground"
-            aria-label="Close dialog"
-            disabled={submitting}
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
         {submittedId ? (
           <div className="space-y-4 py-2">
-            <div className="flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/10 p-4">
+            <div className="flex items-start gap-3 rounded-sm border border-primary/30 bg-primary/10 p-4">
               <Lock className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
               <div className="space-y-2 text-sm">
                 <p className="font-medium text-foreground">
@@ -332,7 +326,7 @@ export function SendBriefDialog({
         ) : (
           <form onSubmit={(e) => void onSubmit(e)} className="space-y-4">
             {usingSaved && hasSavedClientBrief() && (
-              <div className="flex items-start justify-between gap-3 rounded-lg border border-border bg-background/50 px-3 py-2.5 text-xs">
+              <div className="flex items-start justify-between gap-3 rounded-sm border border-border bg-background/50 px-3 py-2.5 text-xs">
                 <div className="flex gap-2 text-muted-foreground">
                   <BookmarkCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
                   <p>
@@ -353,7 +347,7 @@ export function SendBriefDialog({
             )}
 
             <div className="space-y-2">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-overline text-muted-foreground">
                 Brief type
               </p>
               <div className="flex flex-wrap gap-2">
@@ -363,13 +357,20 @@ export function SendBriefDialog({
                     type="button"
                     onClick={() => setBriefType(t)}
                     className={cn(
-                      "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                      "relative rounded-sm border px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider transition-colors duration-200 active:scale-[0.97]",
                       briefType === t
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-secondary text-muted-foreground hover:text-foreground"
+                        ? "border-primary text-primary-foreground"
+                        : "border-border text-muted-foreground hover:text-foreground"
                     )}
                   >
-                    {briefTypeLabel(t)}
+                    {briefType === t && (
+                      <motion.span
+                        layoutId="brief-type-highlight"
+                        className="absolute inset-0 -z-0 bg-primary"
+                        transition={spring.snappy}
+                      />
+                    )}
+                    <span className="relative">{briefTypeLabel(t)}</span>
                   </button>
                 ))}
               </div>
@@ -441,6 +442,19 @@ export function SendBriefDialog({
                   onChange={(e) => setEventDate(e.target.value)}
                   className="bg-background/50"
                 />
+                {eventDate && (
+                  <p
+                    className={cn(
+                      "font-mono text-[10px] uppercase tracking-wider",
+                      dateBusy ? "text-grease" : "text-primary"
+                    )}
+                    aria-live="polite"
+                  >
+                    {dateBusy
+                      ? `Booked on ${shortDay(eventDate)}`
+                      : `● Free on ${shortDay(eventDate)}`}
+                  </p>
+                )}
               </div>
               <div className="space-y-1.5">
                 <label
@@ -453,7 +467,7 @@ export function SendBriefDialog({
                   id="location"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  className="flex h-9 w-full rounded-md border border-input bg-background/50 px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  className="flex h-11 w-full rounded-sm border sm:h-9 border-input bg-background/50 px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 >
                   {LOCATIONS.map((loc) => (
                     <option key={loc} value={loc}>
@@ -475,7 +489,7 @@ export function SendBriefDialog({
                   id="category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="flex h-9 w-full rounded-md border border-input bg-background/50 px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  className="flex h-11 w-full rounded-sm border sm:h-9 border-input bg-background/50 px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 >
                   {categoryOptions.map((c) => (
                     <option key={c} value={c}>
@@ -489,15 +503,26 @@ export function SendBriefDialog({
                   className="text-xs font-medium text-muted-foreground"
                   htmlFor="budget"
                 >
-                  Budget (optional)
+                  Budget
                 </label>
-                <Input
+                <select
                   id="budget"
-                  value={budget}
-                  onChange={(e) => setBudget(e.target.value)}
-                  placeholder="e.g. ₹15k–20k"
-                  className="bg-background/50"
-                />
+                  value={budgetBand}
+                  onChange={(e) => setBudgetBand(e.target.value)}
+                  className="flex h-11 w-full rounded-sm border border-input bg-background/50 px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring sm:h-9"
+                >
+                  <option value="">Not sure yet</option>
+                  {BUDGET_BANDS.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.label}
+                    </option>
+                  ))}
+                </select>
+                {budgetMismatch && (
+                  <p className="text-[11px] text-grease" aria-live="polite">
+                    Starts from {formatPriceInr(startsFromPrice)}, above this budget.
+                  </p>
+                )}
               </div>
               <div className="space-y-1.5 sm:col-span-2">
                 <label
@@ -513,12 +538,12 @@ export function SendBriefDialog({
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Hours, deliverables, venue, links to refs…"
-                  className="flex w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  className="flex w-full rounded-sm border border-input bg-background/50 px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 />
               </div>
             </div>
 
-            <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border bg-background/40 px-3 py-2.5 text-sm">
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-sm border border-border bg-background/40 px-3 py-2.5 text-sm">
               <input
                 type="checkbox"
                 checked={saveForNext}
@@ -542,7 +567,7 @@ export function SendBriefDialog({
               </p>
             )}
 
-            <div className="flex items-center gap-2 rounded-lg border border-border bg-background/40 px-3 py-2 text-[11px] text-muted-foreground">
+            <div className="flex items-center gap-2 rounded-sm border border-border bg-background/40 px-3 py-2 text-[11px] text-muted-foreground">
               <FileText className="h-3.5 w-3.5 shrink-0 text-primary" />
               No public phone numbers. WhatsApp opens for the creator only after
               accept.
@@ -552,7 +577,7 @@ export function SendBriefDialog({
               <Button
                 type="submit"
                 className="h-11 w-full font-semibold sm:h-9 sm:w-auto"
-                disabled={submitting}
+                disabled={submitting || dateBusy || budgetMismatch}
               >
                 {submitting ? "Sending…" : "Send brief"}
               </Button>
@@ -575,9 +600,6 @@ export function SendBriefDialog({
           </form>
         )}
         </div>
-      </div>
-    </div>
+    </Sheet>
   );
-
-  return createPortal(dialog, document.body);
 }
