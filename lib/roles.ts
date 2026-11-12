@@ -1,3 +1,4 @@
+import { fetchMyProfile } from "@/lib/my-profile";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { UserRole } from "@/lib/types";
 import { submitWaitlist } from "@/lib/waitlist";
@@ -62,11 +63,7 @@ export async function claimRecruiterPath(
     return { ok: false, error: "Not signed in." };
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name, email, role, recruiter_sub_status")
-    .eq("id", userId)
-    .maybeSingle();
+  const { data: profile } = { data: await fetchMyProfile(supabase, userId) };
 
   const email = (profile?.email || user.email || "").trim().toLowerCase();
   const fullName =

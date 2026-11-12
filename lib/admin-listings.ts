@@ -31,7 +31,7 @@ export async function fetchListingsByStatus(
       sub_regions,
       categories,
       created_at,
-      profiles ( full_name, email )
+      profiles ( full_name )
     `
     )
     .order("created_at", { ascending: false });
@@ -42,7 +42,17 @@ export async function fetchListingsByStatus(
 
   const { data, error } = await q;
   if (error) return { rows: [], error: error.message };
-  return { rows: (data || []) as unknown as AdminListingRow[] };
+  const rows = (data || []) as unknown as AdminListingRow[];
+  // Contact emails are not selectable directly (00023); admin-only RPC.
+  const ids = rows.map((r) => r.profile_id);
+  if (ids.length) {
+    const { data: emails } = await supabase.rpc("admin_profile_emails", { p_ids: ids });
+    const byId = new Map(((emails || []) as { id: string; email: string }[]).map((e) => [e.id, e.email]));
+    rows.forEach((r) => {
+      if (r.profiles) r.profiles.email = byId.get(r.profile_id) || "";
+    });
+  }
+  return { rows };
 }
 
 export async function setListingStatus(

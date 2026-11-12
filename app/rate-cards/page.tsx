@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchMyProfile } from "@/lib/my-profile";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -53,11 +54,7 @@ export default function RateCardsPage() {
       return;
     }
     setUserId(user.id);
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("full_name, email, phone")
-      .eq("id", user.id)
-      .maybeSingle();
+    const { data: profile } = { data: await fetchMyProfile(supabase, user.id) };
     setForm((f) => ({
       ...f,
       creator_name: f.creator_name || profile?.full_name || user.email?.split("@")[0] || "",

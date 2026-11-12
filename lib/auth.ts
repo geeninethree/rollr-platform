@@ -32,12 +32,13 @@ export async function getAuthProfile(): Promise<AuthProfile | null> {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, full_name, email, role, avatar_url")
+    .select("id, full_name, role, avatar_url")
     .eq("id", user.id)
     .maybeSingle();
 
   if (profile) {
-    return profile as AuthProfile;
+    // email is not a client-selectable column (00023); use the session's.
+    return { ...(profile as Omit<AuthProfile, "email">), email: user.email || "" } as AuthProfile;
   }
 
   // Trigger may lag; fall back to auth metadata

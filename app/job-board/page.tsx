@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchMyProfile } from "@/lib/my-profile";
 import { FEATURE_FLAGS } from "@/lib/plans";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -98,11 +99,7 @@ export default function JobBoardPage() {
     setUserEmail(auth.user?.email || "");
 
     if (uid) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("full_name, role, recruiter_sub_status, email")
-        .eq("id", uid)
-        .maybeSingle();
+      const { data: profile } = { data: await fetchMyProfile(supabase, uid) };
       setUserName(profile?.full_name || auth.user?.email?.split("@")[0] || "");
       setPosterName(profile?.full_name || "");
       if (profile?.email) setUserEmail(profile.email);

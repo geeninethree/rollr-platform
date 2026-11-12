@@ -94,7 +94,7 @@ export async function loadCreatorListing(
 ): Promise<{ draft: StudioDraft; listingId: string | null; error?: string }> {
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("full_name, email, avatar_url, role")
+    .select("full_name, avatar_url, role")
     .eq("id", userId)
     .maybeSingle();
 

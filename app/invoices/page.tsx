@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchMyProfile } from "@/lib/my-profile";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -89,11 +90,7 @@ function InvoicesInner() {
     }
     setUserId(user.id);
 
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("full_name, email, phone")
-      .eq("id", user.id)
-      .maybeSingle();
+    const { data: profile } = { data: await fetchMyProfile(supabase, user.id) };
 
     setForm((f) => ({
       ...f,
