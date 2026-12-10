@@ -17,5 +17,8 @@
 - Visible marks are a trade-off with presentation; size/opacity are config, not hard-coded.
 - Creators keep their originals; ROLLR never sells or licenses images.
 
-## Status in build-1
-UI copy, `noSave` image handling and onboarding messaging are in. The sharp pipeline itself is in the tech phase (not yet implemented).
+## Status
+Implemented (Step 2): `POST /api/upload` → `lib/media/process.ts` (sharp + heic-convert fallback, since sharp's prebuilt libheif can't decode HEVC) → `lib/storage-backend` (R2 default, Supabase fallback; private originals + public watermarked WebP). Avatars are resized/stripped but not watermarked. Studio and onboarding uploads use it.
+
+Env (R2): `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_BUCKET`, `R2_PRIVATE_BUCKET`, `R2_PUBLIC_BASE_URL`. Set `STORAGE_BACKEND=supabase` to force the fallback (needs migration 00025).
+Not done yet: 640px thumbnail, tiled mark, deleting old files when a photo is removed, bundling a font for the watermark on serverless hosts.

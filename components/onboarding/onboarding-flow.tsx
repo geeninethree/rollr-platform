@@ -129,15 +129,32 @@ export function OnboardingFlow({ initialStep, demo }: { initialStep?: number; de
 
   const onFiles = (files: FileList | null) => {
     if (!files || !rule) return;
-    // Demo/local preview only. Real path: upload → /api/portfolio/upload
-    // (HEIC→WebP + watermark with sharp, original kept private). See docs/WATERMARK.md.
+    // Show an instant local preview, then send each photo through the server pipeline
+    // (/api/upload: auto-rotate, strip GPS, watermark, WebP; original kept private).
+    // Signed-out visitors (401) just keep the preview, so the demo flow still works.
     const room = rule.max - d.uploads.length;
-    const add = Array.from(files).slice(0, Math.max(0, room)).map((f, i) => ({
+    const picked = Array.from(files).slice(0, Math.max(0, room));
+    const add = picked.map((f, i) => ({
       id: `${Date.now()}-${i}`,
       name: f.name,
       url: URL.createObjectURL(f),
     }));
     up({ uploads: [...d.uploads, ...add] });
+    picked.forEach((f, i) => {
+      if (!/^image\//.test(f.type) && !/\.(heic|heif)$/i.test(f.name)) return;
+      const form = new FormData();
+      form.append("file", f);
+      form.append("kind", "work");
+      fetch("/api/upload", { method: "POST", body: form })
+        .then((r) => r.json().catch(() => null))
+        .then((j: { ok?: boolean; url?: string } | null) => {
+          if (j?.ok && j.url) {
+            const url = j.url;
+            setD((p) => ({ ...p, uploads: p.uploads.map((u) => (u.id === add[i].id ? { ...u, url } : u)) }));
+          }
+        })
+        .catch(() => {});
+    });
   };
 
   if (!ready) return <div className="min-h-[100svh]" />;

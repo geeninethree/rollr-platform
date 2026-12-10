@@ -1,7 +1,17 @@
 /** @type {import('next').NextConfig} */
+const r2Host = (() => {
+  try {
+    return process.env.R2_PUBLIC_BASE_URL ? new URL(process.env.R2_PUBLIC_BASE_URL).hostname : null;
+  } catch {
+    return null;
+  }
+})();
+
 const nextConfig = {
   images: {
     remotePatterns: [
+      // Public (watermarked) uploads on Cloudflare R2
+      ...(r2Host ? [{ protocol: "https", hostname: r2Host }] : []),
       {
         protocol: "https",
         hostname: "images.unsplash.com",

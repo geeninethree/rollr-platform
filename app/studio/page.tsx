@@ -1077,7 +1077,7 @@ export default function StudioPage() {
                       <input
                         ref={workFileRef}
                         type="file"
-                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
                         multiple
                         className="hidden"
                         onChange={(e) => {
