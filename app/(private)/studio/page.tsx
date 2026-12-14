@@ -97,6 +97,7 @@ export default function StudioPage() {
   const [workUrl, setWorkUrl] = useState("");
   const [workRole, setWorkRole] = useState<"shoot" | "edit" | "both">("shoot");
   const [uploadingWorks, setUploadingWorks] = useState(false);
+  const [workUploadProgress, setWorkUploadProgress] = useState(0);
   const [uploadWorkError, setUploadWorkError] = useState<string | null>(null);
   const [publishingRateCard, setPublishingRateCard] = useState(false);
   const [rateCardMsg, setRateCardMsg] = useState<string | null>(null);
@@ -469,6 +470,7 @@ export default function StudioPage() {
       setUploadWorkError(connectionErrorMessage());
       return;
     }
+    setWorkUploadProgress(0);
     setUploadingWorks(true);
     const all = Array.from(files);
     const truncated = all.length > 12;
@@ -477,8 +479,12 @@ export default function StudioPage() {
     let featuredCount = next.filter((w) => w.is_featured).length;
     let ok = 0;
     let lastErr: string | null = null;
-    for (const file of batch) {
-      const result = await uploadCreatorImage(file, "work");
+    for (let index = 0; index < batch.length; index++) {
+      const file = batch[index];
+      setWorkUploadProgress(index / batch.length);
+      const result = await uploadCreatorImage(file, "work", {
+        onProgress: (fraction) => setWorkUploadProgress((index + fraction) / batch.length),
+      });
       if (result.error || !result.url) {
         lastErr = result.error || "Upload failed";
         continue;
@@ -500,7 +506,7 @@ export default function StudioPage() {
     setUploadingWorks(false);
 
     if (ok === 0) {
-      setUploadWorkError(lastErr || "Couldn’t upload images. Try smaller JPGs.");
+      setUploadWorkError(lastErr || "Couldn’t upload images. Try again.");
       return;
     }
     if (lastErr) {
@@ -1197,7 +1203,8 @@ export default function StudioPage() {
                         ) : (
                           <Plus className="h-4 w-4" />
                         )}
-                        {uploadingWorks ? "Uploading…" : "Upload images"}
+                        {uploadingWorks ? (workUploadProgress === 1 ? "Processing…" :
+                          <>Uploading <span className="font-mono">{Math.floor(workUploadProgress * 100)}%</span></>) : "Upload images"}
                       </Button>
                     </div>
                     {(!draft.portfolio_rule_id || ["edit", "video"].includes(draft.portfolio_rule_id)) && <div className="flex flex-col gap-2 sm:flex-row">

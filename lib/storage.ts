@@ -1,50 +1,36 @@
-import { LARGE_PHOTO_MESSAGE, MAX_PHOTO_BYTES } from "./media/upload-limits";
+import {
+  DIRECT_UPLOAD_BYTES, FAST_UPLOAD_TOO_LARGE_MESSAGE, LARGE_PHOTO_MESSAGE, MAX_PHOTO_BYTES, photoMime,
+} from "./media/upload-limits";
+import type { SignedUpload } from "./storage-backend";
 
 export type UploadKind = "avatar" | "cover" | "work";
 
-/** For browsers that decode a format in an image element but not in createImageBitmap. */
-async function loadImage(url: string): Promise<HTMLImageElement> {
-  const image = new Image();
-  image.src = url;
-  await image.decode();
-  return image;
-}
+const INVALID_PHOTO = "Choose a JPG, PNG, WebP or iPhone HEIC photo.";
+const UPLOAD_FAILED = "Couldn’t upload this photo. Try again.";
 
-async function prepareLargePhoto(file: File, kind: UploadKind): Promise<File | null> {
-  const url = URL.createObjectURL(file);
-  let bitmap: ImageBitmap | undefined;
-  try {
-    if (typeof createImageBitmap === "function") {
-      bitmap = await createImageBitmap(file).catch(() => undefined);
+function sendPhoto(
+  method: "POST" | "PUT",
+  url: string,
+  body: File | FormData,
+  headers: Record<string, string>,
+  progress?: (fraction: number) => void,
+): Promise<{ status: number; body: string }> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(method, url);
+    xhr.timeout = method === "PUT" ? 240_000 : 90_000;
+    for (const [name, value] of Object.entries(headers)) xhr.setRequestHeader(name, value);
+    if (progress) {
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable) progress(event.loaded / event.total);
+      };
     }
-    const image = bitmap ?? await loadImage(url);
-    const canvas = document.createElement("canvas");
-    const context = canvas.getContext("2d");
-    if (!context) return null;
-
-    const mime = /png|webp/i.test(file.type) || /\.(png|webp)$/i.test(file.name)
-      ? "image/webp"
-      : "image/jpeg";
-    const longEdge = Math.max(image.width, image.height);
-    const firstEdge = kind === "avatar" ? 1200 : 2000;
-    for (const edge of [firstEdge, 1000, 640]) {
-      const scale = Math.min(1, edge / longEdge);
-      canvas.width = Math.max(1, Math.round(image.width * scale));
-      canvas.height = Math.max(1, Math.round(image.height * scale));
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mime, 0.82));
-      if (blob?.size && blob.size <= MAX_PHOTO_BYTES) {
-        const ext = blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : "jpg";
-        return new File([blob], `photo.${ext}`, { type: blob.type });
-      }
-    }
-    return null;
-  } catch {
-    return null;
-  } finally {
-    bitmap?.close();
-    URL.revokeObjectURL(url);
-  }
+    xhr.onload = () => resolve({ status: xhr.status, body: xhr.responseText });
+    xhr.onerror = () => reject(new Error("Upload connection lost"));
+    xhr.onabort = xhr.onerror;
+    xhr.ontimeout = xhr.onerror;
+    xhr.send(body);
+  });
 }
 
 export async function uploadCreatorImage(
@@ -52,51 +38,65 @@ export async function uploadCreatorImage(
   kind: UploadKind,
   options?: { onboarding?: boolean; onProgress?: (fraction: number) => void },
 ): Promise<{ url: string; proof?: string; fingerprint?: string; error?: never } | { url?: never; error: string; signIn?: boolean }> {
-  if (!file.type.startsWith("image/") && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)) {
-    return { error: "Please choose a photo (JPG, PNG, WebP or iPhone HEIC)." };
-  }
+  const extension = file.name.split(".").pop()?.toLowerCase();
+  const typeByExtension = extension === "jpg" ? "image/jpeg" : `image/${extension}`;
+  const contentType = photoMime(file.type) ?? (
+    !file.type || file.type === "application/octet-stream" ? photoMime(typeByExtension) : null
+  );
+  if (!contentType) return { error: INVALID_PHOTO };
+  if (!file.size) return { error: "That file is empty." };
+  if (file.size > MAX_PHOTO_BYTES) return { error: LARGE_PHOTO_MESSAGE };
+
+  const progress = options?.onProgress;
+  const headers: Record<string, string> = options?.onboarding ? { "x-rollr-upload": "onboarding" } : {};
+  const jsonPost = (url: string, body: object) => fetch(url, {
+    method: "POST", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify(body),
+  });
+  const errorResult = async (response: Response, fallback = UPLOAD_FAILED) => {
+    const result = await response.json().catch(() => null);
+    return { error: typeof result?.error === "string" && result.error || fallback, signIn: response.status === 401 };
+  };
 
   try {
-    const photo = file.size <= MAX_PHOTO_BYTES ? file : await prepareLargePhoto(file, kind);
-    if (!photo) return { error: LARGE_PHOTO_MESSAGE };
+    const direct = file.size >= DIRECT_UPLOAD_BYTES;
+    let response: Response;
+    if (direct) {
+      const signed = await jsonPost("/api/upload/sign", { kind, contentType, size: file.size });
+      if (!signed.ok) return errorResult(signed, signed.status === 413 ? LARGE_PHOTO_MESSAGE : UPLOAD_FAILED);
+      const { uploadId, token, upload } = await signed.json() as { uploadId: string; token: string; upload: SignedUpload };
 
-    const form = new FormData();
-    form.append("file", photo);
-    form.append("kind", kind);
-    const headers = options?.onboarding ? { "x-rollr-upload": "onboarding" } : undefined;
-    const progress = options?.onProgress;
-    const response = progress
-      ? await new Promise<Response>((resolve, reject) => {
-          const xhr = new XMLHttpRequest();
-          xhr.open("POST", "/api/upload");
-          xhr.timeout = 90_000;
-          if (headers) xhr.setRequestHeader("x-rollr-upload", "onboarding");
-          xhr.upload.onprogress = (event) => {
-            if (event.lengthComputable) progress(Math.min(0.95, event.loaded / event.total));
-          };
-          xhr.onload = () => resolve(new Response(xhr.responseText, { status: xhr.status }));
-          xhr.onerror = () => reject(new Error("Upload connection lost"));
-          xhr.onabort = xhr.onerror;
-          xhr.ontimeout = xhr.onerror;
-          xhr.send(form);
-        })
-      : await fetch("/api/upload", { method: "POST", body: form, headers });
-    if (response.status === 413) return { error: LARGE_PHOTO_MESSAGE };
-
-    const result = await response.json().catch(() => undefined);
-    if (result === undefined) return { error: LARGE_PHOTO_MESSAGE, signIn: response.status === 401 };
-    if (response.ok && result?.ok && typeof result.url === "string" && result.url) {
-      options?.onProgress?.(1);
-      return typeof result.proof === "string" && typeof result.fingerprint === "string"
-        ? { url: result.url, proof: result.proof, fingerprint: result.fingerprint } : { url: result.url };
+      const put = () => sendPhoto("PUT", upload.url, file, upload.headers, progress).catch(() => null);
+      let sent = await put();
+      if (!sent || sent.status < 200 || sent.status >= 300) {
+        progress?.(0);
+        sent = await put();
+      }
+      if (sent?.status === 413) return { error: LARGE_PHOTO_MESSAGE };
+      if (sent && sent.status >= 200 && sent.status < 300) progress?.(1);
+      // A dropped response can hide a committed PUT. Finish checks the stored original.
+      response = await jsonPost("/api/upload/finish", { uploadId, token });
+    } else {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("kind", kind);
+      if (progress) {
+        const sent = await sendPhoto("POST", "/api/upload", form, headers, progress);
+        response = new Response(sent.body, { status: sent.status });
+      } else {
+        response = await fetch("/api/upload", { method: "POST", body: form, headers });
+      }
+      if (response.status === 413) return { error: FAST_UPLOAD_TOO_LARGE_MESSAGE };
     }
-    return {
-      error: typeof result?.error === "string" && result.error || "Couldn’t upload this photo. Try again.",
-      signIn: response.status === 401,
-    };
+
+    if (!response.ok) return errorResult(response);
+    const result = await response.json().catch(() => null);
+    if (!result?.ok || typeof result.url !== "string" || !result.url) return { error: UPLOAD_FAILED };
+    progress?.(1);
+    return typeof result.proof === "string" && typeof result.fingerprint === "string"
+      ? { url: result.url, proof: result.proof, fingerprint: result.fingerprint } : { url: result.url };
   } catch {
     return { error: "Check your connection and try uploading again." };
   }
 }
 
-export const UPLOAD_SIZE_HINT = "JPG, PNG, WebP or iPhone HEIC · about 4 MB";
+export const UPLOAD_SIZE_HINT = "JPG, PNG, WebP or iPhone HEIC · up to 40 MB";

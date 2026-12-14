@@ -31,6 +31,7 @@ export function ImageUploadField({
 }: ImageUploadFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [okMsg, setOkMsg] = useState<string | null>(null);
   const [showUrl, setShowUrl] = useState(false);
@@ -44,9 +45,10 @@ export function ImageUploadField({
       setError(connectionErrorMessage());
       return;
     }
+    setProgress(0);
     setUploading(true);
     try {
-      const result = await uploadCreatorImage(file, kind);
+      const result = await uploadCreatorImage(file, kind, { onProgress: setProgress });
       if (result.error) {
         setError(result.error);
         return;
@@ -118,7 +120,7 @@ export function ImageUploadField({
             {uploading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Uploading…
+                {progress === 1 ? "Processing…" : <>Uploading <span className="font-mono">{Math.floor(progress * 100)}%</span></>}
               </>
             ) : (
               <>
