@@ -94,6 +94,7 @@ export function CreatorCard({
   const area = creator.sub_regions.slice(0, 2).join(" · ") || creator.cities.join(", ");
 
   const start = () => {
+    if (reduce || frames.length < 2) return;
     setArmed(true);
     setActive(true);
   };
@@ -102,7 +103,7 @@ export function CreatorCard({
   return (
     <motion.div
       whileTap={reduce ? undefined : { scale: pressScale }}
-      className="min-w-0"
+      className="relative min-w-0"
     >
       <Link
         href={profileHref}
@@ -126,17 +127,14 @@ export function CreatorCard({
                 src={src}
                 alt={i === 0 ? `${creator.full_name} — portfolio frame` : ""}
                 fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1023px) 48vw, (max-width: 1280px) 32vw, 400px"
                 className={cn(
                   "object-cover transition-opacity duration-200 ease-out-expo",
                   i === frame ? "opacity-100" : "opacity-0"
                 )}
-                priority={index < 2 && i === 0}
+                priority={index === 0 && i === 0}
               />
             ) : null
-          )}
-          {creator.handle && (
-            <HeartButton handle={creator.handle} name={creator.full_name} className="absolute right-2 top-2 z-[3]" />
           )}
           {/* film-edge frame counter */}
           {frames.length > 1 && (
@@ -180,6 +178,9 @@ export function CreatorCard({
             : " · New"}
         </p>
       </Link>
+      {creator.handle && (
+        <HeartButton handle={creator.handle} name={creator.full_name} className="absolute right-2 top-2 z-[3]" />
+      )}
     </motion.div>
   );
 }

@@ -18,20 +18,20 @@ const STEPS = [
   {
     k: "01",
     title: "Pick who you need.",
-    body: "Photographers, videographers, editors. Three equal doors, one Mumbai directory.",
+    body: "Browse portfolios from photographers, videographers and editors.",
     circle: 5,
   },
   {
     k: "02",
     title: "Say it like a sentence.",
-    body: "“I need a wedding photographer in Bandra.” The filters do the rest.",
+    body: "Choose the kind of work, the area and your budget.",
     circle: 2,
   },
   {
     k: "03",
     title: "Send a brief. Get a WhatsApp.",
-    body: "They read your brief first. Numbers stay private until they accept. 0% commission, you pay them directly.",
-    circle: 9,
+    body: "If they can take the job, they’ll contact you on WhatsApp. You pay them directly.",
+    circle: 8,
   },
 ] as const;
 
@@ -78,10 +78,7 @@ export function ContactSheetStory({ frames }: { frames: string[] }) {
   const scale = useTransform(scrollYProgress, [0, 1], [1.04, 0.96]);
   const y = useTransform(scrollYProgress, [0, 1], [24, -12]);
 
-  const sheet = frames.slice(0, 12);
-  while (sheet.length < 12 && frames.length) {
-    sheet.push(frames[sheet.length % frames.length]);
-  }
+  const sheet = Array.from({ length: 9 }, (_, index) => frames.length ? frames[index % frames.length] : undefined);
   const cur = STEPS[step];
 
   return (
@@ -142,15 +139,14 @@ export function ContactSheetStory({ frames }: { frames: string[] }) {
           </div>
 
           <motion.div
-            style={reduce ? { rotate: -3 } : { rotate, scale, y }}
-            className="relative origin-center bg-[#151513] p-2 sm:p-3"
+            style={reduce ? undefined : { rotate, scale, y }}
+            className="relative origin-center bg-card p-2 sm:p-3"
           >
             {/* film edge */}
             <div className="mb-2 flex justify-between font-mono text-[9px] uppercase tracking-[0.2em] text-primary/80">
-              <span>ROLLR · MUMBAI</span>
-              <span>KODAK 400TX</span>
+              <span>ROLLR</span>
             </div>
-            <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
               {sheet.map((src, i) => {
                 const circled = i === cur.circle;
                 return (
@@ -161,13 +157,13 @@ export function ContactSheetStory({ frames }: { frames: string[] }) {
                         !circled && step === 2 ? "opacity-50" : "opacity-100"
                       )}
                     >
-                      <Image
+                      {src && <Image
                         src={src}
                         alt=""
                         fill
-                        sizes="(max-width: 1024px) 25vw, 15vw"
+                        sizes="(max-width: 1023px) 30vw, 18vw"
                         className="object-cover grayscale-[20%]"
-                      />
+                      />}
                     </div>
                     <span className="mt-0.5 block font-mono text-[8px] text-primary/80 sm:text-[9px]">
                       {frameLabel(i)}

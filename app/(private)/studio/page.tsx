@@ -1,6 +1,7 @@
 "use client";
 
 import { FEATURE_FLAGS } from "@/lib/plans";
+import { DEMO_DATA } from "@/lib/demo";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -28,7 +29,8 @@ import {
   loadCreatorListing,
   saveCreatorListing,
 } from "@/lib/creator-listing";
-import { LOCATIONS, SHOOT_CATEGORIES } from "@/lib/mock-data";
+import { SHOOT_CATEGORIES } from "@/lib/categories";
+import { LOCATIONS } from "@/lib/cities";
 import {
   formatFromPrice,
   getPriceGuide,
@@ -53,8 +55,6 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   draftToCreator,
   emptyStudioDraft,
-  PREVIEW_AVATAR,
-  PREVIEW_COVER,
   withSyncedPricing,
   type StudioDraft,
 } from "@/lib/studio";
@@ -88,7 +88,7 @@ export default function StudioPage() {
   const [step, setStep] = useState<StudioStepId>("about");
   const [userId, setUserId] = useState<string | null>(null);
   const [listingId, setListingId] = useState<string | null>(null);
-  const [workUrl, setWorkUrl] = useState(PRESET_WORKS[0]);
+  const [workUrl, setWorkUrl] = useState("");
   const [workRole, setWorkRole] = useState<"shoot" | "edit" | "both">("shoot");
   const [uploadingWorks, setUploadingWorks] = useState(false);
   const [uploadWorkError, setUploadWorkError] = useState<string | null>(null);
@@ -146,12 +146,13 @@ export default function StudioPage() {
   }, [load]);
 
   useEffect(() => {
+    if (!mounted) return;
     try {
       sessionStorage.setItem(STORAGE_STEP_KEY, step);
     } catch {
       /* ignore */
     }
-  }, [step]);
+  }, [mounted, step]);
 
   const creator = useMemo(() => draftToCreator(draft), [draft]);
   const currentMeta = STUDIO_STEPS.find((s) => s.id === step)!;
@@ -179,7 +180,7 @@ export default function StudioPage() {
     setStep(id);
     setStatusMsg(null);
     requestAnimationFrame(() => {
-      stepTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      stepTopRef.current?.scrollIntoView({ block: "start" });
     });
   }
 
@@ -1127,11 +1128,12 @@ export default function StudioPage() {
                         {uploadWorkError}
                       </p>
                     )}
-                    <div className="flex flex-wrap gap-1.5">
-                      {PRESET_WORKS.map((u) => (
+                    {DEMO_DATA && <div className="flex flex-wrap gap-1.5">
+                      {PRESET_WORKS.map((u, index) => (
                         <button
                           key={u}
                           type="button"
+                          aria-label={`Use sample photo ${index + 1}`}
                           onClick={() => setWorkUrl(u)}
                           className="relative h-12 w-12 overflow-hidden rounded-md border border-border"
                         >
@@ -1144,7 +1146,7 @@ export default function StudioPage() {
                           />
                         </button>
                       ))}
-                    </div>
+                    </div>}
                     <ul className="space-y-2">
                       {draft.works.length === 0 && (
                         <li className="text-sm text-muted-foreground">
@@ -1431,8 +1433,8 @@ export default function StudioPage() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-secondary">
-                  <Image
-                    src={draft.cover_url || PREVIEW_COVER}
+                  {draft.cover_url && <Image
+                    src={draft.cover_url}
                     alt=""
                     fill
                     className="object-cover"
@@ -1440,12 +1442,12 @@ export default function StudioPage() {
                     unoptimized={(draft.cover_url || "").includes(
                       "supabase.co"
                     )}
-                  />
+                  />}
                 </div>
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-secondary">
-                    <Image
-                      src={draft.avatar_url || PREVIEW_AVATAR}
+                    {draft.avatar_url && <Image
+                      src={draft.avatar_url}
                       alt=""
                       fill
                       className="object-cover"
@@ -1453,7 +1455,7 @@ export default function StudioPage() {
                       unoptimized={(draft.avatar_url || "").includes(
                         "supabase.co"
                       )}
-                    />
+                    />}
                   </div>
                   <div className="min-w-0">
                     <p className="truncate font-semibold">

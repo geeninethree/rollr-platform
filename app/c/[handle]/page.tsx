@@ -3,13 +3,13 @@ import type { Metadata } from "next";
 import { Showcase } from "@/components/showcase/showcase";
 import { DIRECTORY_CATEGORIES, matchesCategory } from "@/lib/categories";
 import { displayPriceForMode, formatPriceInr, hasService } from "@/lib/format";
-import { loadShowcase, showcasePath, siteOrigin } from "@/lib/showcase";
+import { loadShowcase, loadShowcaseCreator, showcasePath, siteOrigin } from "@/lib/showcase";
 import { showcaseSchema } from "@/lib/showcase-schema";
 
 type Props = { params: { handle: string } };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { creator } = await loadShowcase(params.handle);
+  const { creator } = await loadShowcaseCreator(params.handle);
   if (!creator) return { title: "Not found", robots: { index: false, follow: false } };
   const mode = hasService(creator, "shoot") ? "shoot" : "edit";
   const price = displayPriceForMode(creator, mode);

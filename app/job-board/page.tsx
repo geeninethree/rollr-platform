@@ -36,7 +36,8 @@ import {
   type Job,
   type JobPitch,
 } from "@/lib/jobs";
-import { LOCATIONS, SHOOT_CATEGORIES } from "@/lib/mock-data";
+import { SHOOT_CATEGORIES } from "@/lib/categories";
+import { LOCATIONS } from "@/lib/cities";
 import { claimRecruiterPath } from "@/lib/roles";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { BriefType } from "@/lib/types";

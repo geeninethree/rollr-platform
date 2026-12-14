@@ -47,15 +47,15 @@ export function faqFor(c: CreatorCardModel) {
   return [
     {
       q: `How do I book ${first}?`,
-      a: "Send a brief with your date and what you need. If they can take it, they WhatsApp you directly. Your number is only shared once they accept.",
+      a: "Send a brief with your date and what you need. If they can take it, they’ll contact you on WhatsApp.",
     },
     {
       q: "Does ROLLR take a cut?",
       a: "No. 0% commission. You agree the final price and pay the creator directly.",
     },
     {
-      q: "Do they travel outside Mumbai?",
-      a: `${first} works across ${c.sub_regions.slice(0, 3).join(", ") || "Mumbai"}. Mention outstation dates in your brief; travel is quoted separately.`,
+      q: "Do they travel for work?",
+      a: `${first} works in ${c.sub_regions.slice(0, 3).join(", ") || c.cities.join(", ")}. Add the location to your brief for a travel quote.`,
     },
     {
       q: "How are reviews verified?",

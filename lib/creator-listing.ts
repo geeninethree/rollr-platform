@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { CITIES } from "@/lib/cities";
 import {
   computeQualityScore,
   meetsPublishRequirements,
@@ -243,7 +244,7 @@ export async function saveCreatorListing(
     profile_id: userId,
     bio: draft.bio.trim() || null,
     starting_price: fromPrice || 0,
-    cities: ["Mumbai"],
+    cities: [CITIES[0].name],
     sub_regions: draft.sub_regions,
     categories: draft.categories,
     tagline: draft.tagline.trim() || null,

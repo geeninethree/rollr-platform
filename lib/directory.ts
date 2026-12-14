@@ -13,6 +13,7 @@ import {
 import { inferShootMedia } from "@/lib/categories";
 import type {
   CreatorCardModel,
+  CreatorCV,
   ListingStatus,
   PortfolioItem,
   ServiceMode,
@@ -55,14 +56,68 @@ type Row = {
   review_count?: number | null;
   profiles: {
     full_name: string;
-    email?: string;
     avatar_url: string | null;
   } | null;
 };
 
+function isObject(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function objectList(raw: unknown) {
+  return Array.isArray(raw) ? raw.filter(isObject) : [];
+}
+
+function text(value: unknown) {
+  return typeof value === "string" ? value : undefined;
+}
+
+function strings(raw: unknown): string[] {
+  return Array.isArray(raw) ? raw.filter((value): value is string => typeof value === "string") : [];
+}
+
 function parseWorks(raw: unknown): PortfolioItem[] {
-  if (Array.isArray(raw)) return raw as PortfolioItem[];
-  return [];
+  return objectList(raw).flatMap((work, index) => {
+    if (typeof work.url !== "string" || !work.url) return [];
+    return [{
+      id: text(work.id) ?? `work-${index}`,
+      url: work.url,
+      media_type: work.media_type === "video" ? "video" : "image",
+      video_url: text(work.video_url),
+      title: text(work.title),
+      caption: text(work.caption),
+      category: text(work.category),
+      role: work.role === "edit" || work.role === "both" ? work.role : "shoot",
+      is_featured: work.is_featured === true,
+      sort_order: typeof work.sort_order === "number" ? work.sort_order : index,
+    }];
+  });
+}
+
+function parseCv(raw: unknown): CreatorCV | null {
+  if (!isObject(raw)) return null;
+  return {
+    since_year: typeof raw.since_year === "number" ? raw.since_year : null,
+    known_for: strings(raw.known_for),
+    gear: strings(raw.gear),
+    clients: strings(raw.clients),
+    delivery_promise: text(raw.delivery_promise),
+    chapters: objectList(raw.chapters).flatMap((chapter, index) => {
+      const images = strings(chapter.images).filter(Boolean);
+      return images.length ? [{
+        id: text(chapter.id) ?? `chapter-${index}`,
+        title: text(chapter.title) ?? "Selected work",
+        images,
+        venue: text(chapter.venue),
+        date: text(chapter.date),
+        note: text(chapter.note),
+      }] : [];
+    }),
+    timeline: objectList(raw.timeline).flatMap(({ year, title, detail }) =>
+      typeof year === "number" && typeof title === "string" ? [{ year, title, detail: text(detail) }] : []),
+    faq: objectList(raw.faq).flatMap(({ q, a }) =>
+      typeof q === "string" && typeof a === "string" ? [{ q, a }] : []),
+  };
 }
 
 export function rowToCreatorCard(row: Row): CreatorCardModel {
@@ -109,8 +164,6 @@ export function rowToCreatorCard(row: Row): CreatorCardModel {
     id: row.id,
     profile_id: row.profile_id,
     full_name: profile?.full_name || "Creator",
-    // Never pull profile emails into public directory payloads
-    email: "",
     avatar_url: profile?.avatar_url || null,
     bio: row.bio,
     starting_price: fromPrice,
@@ -122,7 +175,7 @@ export function rowToCreatorCard(row: Row): CreatorCardModel {
     cover_url:
       row.cover_url ||
       finalWorks[0]?.url ||
-      "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80",
+      "",
     portfolio: shootUrls.length ? shootUrls : finalWorks.map((w) => w.url),
     tagline: row.tagline || "Visual creator",
     rating: Number(row.rating_avg ?? 0) || 0,
@@ -149,12 +202,11 @@ export function rowToCreatorCard(row: Row): CreatorCardModel {
   base.instagram_handle = row.instagram_handle ?? null;
   base.website_url = row.website_url ?? null;
   base.event_gallery_url = row.event_gallery_url ?? null;
-  base.payment_split = Array.isArray(row.payment_split)
-    ? (row.payment_split as CreatorCardModel["payment_split"])
-    : null;
+  base.payment_split = objectList(row.payment_split).flatMap(({ label, percent, when }) =>
+    typeof label === "string" && typeof percent === "number" && typeof when === "string" ? [{ label, percent, when }] : []);
   base.portfolio_rule_id = row.portfolio_rule_id ?? null;
   base.published_at = row.published_at ?? null;
-  base.cv = row.cv && typeof row.cv === "object" ? (row.cv as CreatorCardModel["cv"]) : null;
+  base.cv = parseCv(row.cv);
   base.busy_dates = (row.creator_busy_dates ?? []).map((d) => d.day);
 
   return { ...base, quality_score: computeQualityScore(base) };

@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { categoryBySlug, type CategorySlug } from "@/lib/categories";
 import { cityNames } from "@/lib/cities";
 import { EMPTY_FILTERS, filterCreators } from "@/lib/filters";
+import { PLAN_COPY } from "@/lib/plans";
 import type { CreatorCardModel, SearchFilters } from "@/lib/types";
 
 /** One category's Contact Sheet: sentence search + photo-led grid. */
@@ -59,15 +60,15 @@ export function CategoryView({
 
         {live.length === 0 && !error ? (
           <EmptyState
-            title={`${category.label} onboarding`}
-            body="We review every portfolio before it goes live. List free in alpha · ₹299/mo when billing starts."
+            title={`No ${category.label.toLowerCase()} listed yet`}
+            body={`We review every portfolio before it goes live. ${PLAN_COPY.short}`}
             primary={{
               label: "List your work",
               href: "/start",
             }}
             secondary={{ label: "Pricing", href: "/list" }}
           />
-        ) : (
+        ) : !error && (
           <CreatorGrid
             creators={creators}
             surface={category.mode}

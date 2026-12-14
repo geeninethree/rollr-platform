@@ -2,13 +2,14 @@
 
 import type { ShootMedium } from "@/lib/types";
 
-/** Draft saved on every change (this device). Synced to Supabase after sign-in. */
+/** Draft saved on this device. */
 export type OnboardingDraft = {
   role?: "photographer" | "videographer" | "editor";
   ruleId?: string;
   name?: string;
   areas: string[];
   uploads: { id: string; url: string; name: string }[];
+  clips?: string[];
   filmLink?: string;
   galleryLink?: string;
   instagram?: string;
@@ -28,10 +29,10 @@ const KEY = "rollr.onboarding.v1";
 
 export const EMPTY_DRAFT: OnboardingDraft = { areas: [], uploads: [], busy: [], knownFor: [], step: 0 };
 
-export function loadDraft(): OnboardingDraft {
+export function loadDraft(demo = false): OnboardingDraft {
   if (typeof window === "undefined") return EMPTY_DRAFT;
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(demo ? `${KEY}.demo` : KEY);
     if (!raw) return EMPTY_DRAFT;
     const d = JSON.parse(raw);
     // object URLs don't survive reloads; real uploads are server URLs
@@ -41,11 +42,12 @@ export function loadDraft(): OnboardingDraft {
   }
 }
 
-export function saveDraft(d: OnboardingDraft) {
+export function saveDraft(d: OnboardingDraft, demo = false): boolean {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...d, savedAt: new Date().toISOString() }));
+    localStorage.setItem(demo ? `${KEY}.demo` : KEY, JSON.stringify({ ...d, savedAt: new Date().toISOString() }));
+    return true;
   } catch {
-    /* storage full / private mode: keep going in memory */
+    return false;
   }
 }
 

@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "motion/react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { spring } from "@/lib/motion";
+import { useModalFocus } from "@/components/ui/use-modal-focus";
 
 export type LightboxState = { group: string; images: string[]; index: number } | null;
 
@@ -25,7 +26,9 @@ export function Lightbox({
 }) {
   const reduce = useReducedMotion();
   const [mounted, setMounted] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
   useEffect(() => setMounted(true), []);
+  useModalFocus(panel, mounted && Boolean(state), onClose);
 
   const go = useCallback(
     (d: number) => {
@@ -38,18 +41,14 @@ export function Lightbox({
   useEffect(() => {
     if (!state) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight") go(1);
-      if (e.key === "ArrowLeft") go(-1);
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        go(e.key === "ArrowRight" ? 1 : -1);
+      }
     };
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [state, onClose, go]);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [state, go]);
 
   if (!mounted) return null;
 
@@ -64,17 +63,20 @@ export function Lightbox({
       {state && (
         <motion.div
           key="lb"
+          ref={panel}
+          tabIndex={-1}
           className="fixed inset-0 z-[300] flex items-center justify-center"
           role="dialog"
           aria-modal="true"
           aria-label="Photo viewer"
         >
-          <motion.button
-            aria-label="Close"
+          <motion.div
+            aria-hidden="true"
             className="absolute inset-0 bg-black/95"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={reduce ? { duration: 0 } : undefined}
             onClick={onClose}
           />
           <motion.div
@@ -107,19 +109,21 @@ export function Lightbox({
               </motion.div>
             </AnimatePresence>
           </motion.div>
-          <div className="pointer-events-none absolute inset-x-0 bottom-6 flex items-center justify-center gap-4 font-mono text-[11px] uppercase tracking-widest text-paper/70">
+          <div aria-live="polite" className="pointer-events-none absolute inset-x-0 bottom-6 flex items-center justify-center gap-4 font-mono text-[11px] uppercase tracking-widest text-paper/70">
             {String(state.index + 1).padStart(2, "0")} / {String(state.images.length).padStart(2, "0")}
             <span className="hidden sm:inline">· swipe or ← →</span>
           </div>
           <button onClick={onClose} aria-label="Close viewer" className="absolute right-4 top-4 p-3 text-paper/80 hover:text-paper">
             <X className="h-6 w-6" />
           </button>
-          <button onClick={() => go(-1)} aria-label="Previous" className="absolute left-2 top-1/2 hidden -translate-y-1/2 p-3 text-paper/70 hover:text-paper sm:block">
-            <ChevronLeft className="h-8 w-8" />
-          </button>
-          <button onClick={() => go(1)} aria-label="Next" className="absolute right-2 top-1/2 hidden -translate-y-1/2 p-3 text-paper/70 hover:text-paper sm:block">
-            <ChevronRight className="h-8 w-8" />
-          </button>
+          {state.images.length > 1 && <>
+            <button onClick={() => go(-1)} aria-label="Previous photo" className="absolute bottom-2 left-2 flex h-11 w-11 items-center justify-center text-paper/80 hover:text-paper sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2">
+              <ChevronLeft className="h-6 w-6" />
+            </button>
+            <button onClick={() => go(1)} aria-label="Next photo" className="absolute bottom-2 right-2 flex h-11 w-11 items-center justify-center text-paper/80 hover:text-paper sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2">
+              <ChevronRight className="h-6 w-6" />
+            </button>
+          </>}
         </motion.div>
       )}
     </AnimatePresence>,

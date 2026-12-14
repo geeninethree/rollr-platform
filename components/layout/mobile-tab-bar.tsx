@@ -39,8 +39,8 @@ export function MobileTabBar() {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-full flex-col items-center justify-center gap-1 text-[10px] font-semibold uppercase tracking-wider transition-[color,transform] duration-200 active:scale-[0.94]",
-                  active ? "text-primary" : "text-foreground/50"
+                  "flex h-full flex-col items-center justify-center gap-1 text-[10px] font-semibold uppercase tracking-wider transition-colors duration-200 motion-safe:active:scale-[0.97]",
+                  active ? "text-primary" : "text-paper-dim"
                 )}
               >
                 {active && (

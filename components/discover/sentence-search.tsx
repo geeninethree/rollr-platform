@@ -9,7 +9,8 @@ import { BUDGET_BANDS, bandById } from "@/lib/budget";
 import { thisWeekend, shortDay } from "@/lib/busy-dates";
 import { motion } from "motion/react";
 import { spring } from "@/lib/motion";
-import { EDIT_SPECIALTIES, LOCATIONS, SHOOT_CATEGORIES } from "@/lib/mock-data";
+import { EDIT_SPECIALTIES, SHOOT_CATEGORIES } from "@/lib/categories";
+import { LOCATIONS } from "@/lib/cities";
 import type { SearchFilters } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -101,7 +102,7 @@ export function SentenceSearch({
         e.preventDefault();
         document
           .getElementById("directory-results")
-          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+          ?.scrollIntoView({ block: "start" });
       }}
       className="space-y-5"
     >

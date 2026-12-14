@@ -32,7 +32,7 @@ export function CategoryTabs() {
               scroll={false}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative flex items-center gap-2 whitespace-nowrap px-4 py-2.5 text-sm font-semibold transition-colors duration-200 active:scale-[0.97] sm:px-5",
+                "relative flex min-h-11 items-center gap-2 whitespace-nowrap px-3 py-2.5 text-sm font-semibold transition-colors duration-200 motion-safe:active:scale-[0.97] sm:px-5",
                 active
                   ? "text-primary-foreground"
                   : "text-foreground/60 hover:text-foreground"
@@ -90,7 +90,7 @@ export function CategoryChooser({
               href={c.href}
               onMouseEnter={() => setHover(c.slug)}
               onFocus={() => setHover(c.slug)}
-              className="group relative block focus-visible:outline-none"
+              className="group relative block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <div className="relative flex items-stretch gap-0 border border-border bg-card sm:block">
                 <div className="media-frame relative aspect-square w-28 shrink-0 bg-secondary sm:aspect-[4/3] sm:w-full">

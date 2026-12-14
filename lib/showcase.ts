@@ -13,7 +13,6 @@ const DEMO_REVIEWS: Omit<VerifiedReview, "creator_id">[] = [
     id: "r1",
     inquiry_id: "demo-inq-1",
     client_name: "Riya S.",
-    client_email: null,
     rating: 5,
     body: "Calm on the day, invisible during the pheras, and the teaser was on our phones before the last guest left.",
     is_success_story: true,
@@ -26,7 +25,6 @@ const DEMO_REVIEWS: Omit<VerifiedReview, "creator_id">[] = [
     id: "r2",
     inquiry_id: "demo-inq-2",
     client_name: "Karan M.",
-    client_email: null,
     rating: 5,
     body: "Booked through ROLLR for our reception. Delivered a week early.",
     is_success_story: false,
@@ -37,37 +35,35 @@ const DEMO_REVIEWS: Omit<VerifiedReview, "creator_id">[] = [
   },
 ];
 
-/** Loads a creator for the public showcase (/@handle). Cached per request. */
-export const loadShowcase = cache(async (handle: string) => {
+/** Public creator data shared by the page, metadata and image routes. */
+export const loadShowcaseCreator = cache(async (handle: string): Promise<{ creator: CreatorCardModel | null; isDemo: boolean }> => {
   const h = handle.toLowerCase().replace(/^@/, "");
   const supabase = getSupabasePublicClient();
-  let creator: CreatorCardModel | null = null;
-  let reviews: VerifiedReview[] = [];
   if (supabase) {
-    const res = await fetchCreatorByHandle(supabase, h);
-    creator = res.creator;
-    if (creator) {
-      const raw = await fetchPublishedReviews(supabase, creator.id, 12);
-      // Verified = tied to an accepted ROLLR brief (token flow). Others hidden.
-      reviews = raw
-        .filter((r) => Boolean(r.inquiry_id))
-        .map((r) => ({ ...r, verified: true }));
-    }
+    const { creator } = await fetchCreatorByHandle(supabase, h);
+    if (creator) return { creator, isDemo: false };
   }
-  if (!creator && DEMO_DATA) {
+  if (DEMO_DATA) {
     const sample = MOCK_CREATORS.find((c) => c.handle === h || c.id === h);
-    if (sample) {
-      return {
-        creator: sample,
-        reviews: sample.review_count > 0
-          ? DEMO_REVIEWS.map((review) => ({ ...review, creator_id: sample.id }))
-          : [],
-        isDemo: true,
-      };
+    if (sample) return { creator: sample, isDemo: true };
+  }
+  return { creator: null, isDemo: false };
+});
+
+export async function loadShowcase(handle: string) {
+  const { creator, isDemo } = await loadShowcaseCreator(handle);
+  let reviews: VerifiedReview[] = [];
+  if (creator && isDemo && creator.review_count > 0) {
+    reviews = DEMO_REVIEWS.map((review) => ({ ...review, creator_id: creator.id }));
+  } else if (creator && !isDemo) {
+    const supabase = getSupabasePublicClient();
+    if (supabase) {
+      const raw = await fetchPublishedReviews(supabase, creator.id, 12);
+      reviews = raw.filter((review) => Boolean(review.inquiry_id)).map((review) => ({ ...review, verified: true }));
     }
   }
-  return { creator, reviews, isDemo: false };
-});
+  return { creator, reviews, isDemo };
+}
 
 export { siteOrigin } from "@/lib/site";
 

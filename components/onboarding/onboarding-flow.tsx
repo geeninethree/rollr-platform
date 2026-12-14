@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, Camera, Check, Clapperboard, Lock, Plus, Scissors, X } from "lucide-react";
 import { BusyCalendar } from "@/components/availability/busy-calendar";
-import { LOCATIONS } from "@/lib/mock-data";
+import { LOCATIONS } from "@/lib/cities";
 import { EMPTY_DRAFT, loadDraft, saveDraft, type OnboardingDraft } from "@/lib/onboarding";
 import { PLAN_COPY } from "@/lib/plans";
 import { ruleById, ruleProgress, rulesForRole } from "@/lib/portfolio-rules";
@@ -56,7 +56,7 @@ const DEMO_SEED: Partial<OnboardingDraft> = {
 };
 
 function Big({ children }: { children: React.ReactNode }) {
-  return <h1 className="display-xl text-[2.9rem] leading-[0.9] sm:text-7xl">{children}</h1>;
+  return <h1 id="onboarding-question" tabIndex={-1} className="display-xl text-[2.9rem] leading-[0.9] sm:text-7xl">{children}</h1>;
 }
 function Hint({ children }: { children: React.ReactNode }) {
   return <p className="mt-3 max-w-md text-[15px] leading-relaxed text-foreground/65">{children}</p>;
@@ -79,82 +79,93 @@ export function OnboardingFlow({ initialStep, demo }: { initialStep?: number; de
   const [ready, setReady] = useState(false);
   const [dir, setDir] = useState(1);
   const [saved, setSaved] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<{ message: string; signIn?: boolean } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const focusQuestion = useCallback((section: HTMLElement | null) => {
+    section?.querySelector<HTMLElement>("h1")?.focus();
+  }, []);
 
   useEffect(() => {
-    const loaded = loadDraft();
-    const seeded = demo ? { ...loaded, ...DEMO_SEED } : loaded;
-    setD({ ...seeded, step: initialStep ?? seeded.step ?? 0 });
+    const loaded = loadDraft(demo);
+    const seeded = demo && !loaded.savedAt ? { ...loaded, ...DEMO_SEED } : loaded;
+    const requested = initialStep ?? seeded.step;
+    let step = Number.isInteger(requested) ? Math.max(0, Math.min(STEPS.length - 1, requested)) : 0;
+    if (step > 0 && !seeded.role) step = 0;
+    if (step > 1 && !ruleById(seeded.ruleId)) step = 1;
+    setD({ ...seeded, step });
     setReady(true);
   }, [initialStep, demo]);
 
   // Autosave on every change (debounced), with a quiet "Saved" tick.
   useEffect(() => {
     if (!ready) return;
+    let hide: ReturnType<typeof setTimeout> | undefined;
     const t = setTimeout(() => {
-      saveDraft(d);
-      setSaved(true);
-      setTimeout(() => setSaved(false), 1200);
+      setSaved(saveDraft(d, demo));
+      hide = setTimeout(() => setSaved(false), 1200);
     }, 300);
-    return () => clearTimeout(t);
-  }, [d, ready]);
+    return () => {
+      clearTimeout(t);
+      clearTimeout(hide);
+    };
+  }, [d, demo, ready]);
 
   const up = useCallback((patch: Partial<OnboardingDraft>) => setD((p) => ({ ...p, ...patch })), []);
   const step = STEPS[Math.min(d.step, STEPS.length - 1)];
   const rule = ruleById(d.ruleId);
-  const progress = ruleProgress(rule ?? { min: 0, linkMin: undefined } as never, d.uploads.length, d.filmLink && parseWebsite(d.filmLink) ? 1 : 0);
+  const clipLinks = (d.clips ?? []).map(parseWebsite).filter(Boolean);
+  const workCount = rule?.kind === "clip" ? new Set(clipLinks).size : d.uploads.length;
+  const progress = rule ? ruleProgress(rule, workCount, d.filmLink && parseWebsite(d.filmLink) ? 1 : 0) : null;
   const ig = parseInstagram(d.instagram);
   const site = parseWebsite(d.website);
   const wa = normaliseWhatsApp(d.whatsapp || "");
 
-  const canNext = useMemo(() => {
+  const canNext = (() => {
     switch (step.id) {
       case "role": return Boolean(d.role);
       case "specialty": return Boolean(rule);
       case "name": return (d.name?.trim().length ?? 0) >= 2;
       case "area": return d.areas.length > 0;
-      case "work": return progress.done;
+      case "work": return !uploading && Boolean(progress?.done);
       case "gallery": return Boolean(parseGalleryLink(d.galleryLink));
       case "presence": return Boolean(ig || site);
       case "price": return (d.price ?? 0) >= 500;
       case "whatsapp": return wa.length >= 12;
       default: return true;
     }
-  }, [step.id, d, rule, progress.done, ig, site, wa]);
+  })();
 
   const go = (delta: number) => {
     setDir(delta);
     up({ step: Math.max(0, Math.min(STEPS.length - 1, d.step + delta)) });
   };
 
-  const onFiles = (files: FileList | null) => {
-    if (!files || !rule) return;
-    // Show an instant local preview, then send each photo through the server pipeline
-    // (/api/upload: auto-rotate, strip GPS, watermark, WebP; original kept private).
-    // Signed-out visitors (401) just keep the preview, so the demo flow still works.
+  const onFiles = async (files: FileList | null) => {
+    if (!files || !rule || uploading) return;
     const room = rule.max - d.uploads.length;
     const picked = Array.from(files).slice(0, Math.max(0, room));
-    const add = picked.map((f, i) => ({
-      id: `${Date.now()}-${i}`,
-      name: f.name,
-      url: URL.createObjectURL(f),
-    }));
-    up({ uploads: [...d.uploads, ...add] });
-    picked.forEach((f, i) => {
-      if (!/^image\//.test(f.type) && !/\.(heic|heif)$/i.test(f.name)) return;
-      const form = new FormData();
-      form.append("file", f);
-      form.append("kind", "work");
-      fetch("/api/upload", { method: "POST", body: form })
-        .then((r) => r.json().catch(() => null))
-        .then((j: { ok?: boolean; url?: string } | null) => {
-          if (j?.ok && j.url) {
-            const url = j.url;
-            setD((p) => ({ ...p, uploads: p.uploads.map((u) => (u.id === add[i].id ? { ...u, url } : u)) }));
-          }
-        })
-        .catch(() => {});
-    });
+    setUploadError(null);
+    setUploading(true);
+    try {
+      for (const file of picked) {
+        const form = new FormData();
+        form.append("file", file);
+        form.append("kind", "work");
+        const res = await fetch("/api/upload", { method: "POST", body: form });
+        const result: { ok?: boolean; url?: string; error?: string } | null = await res.json().catch(() => null);
+        if (!res.ok || !result?.ok || !result.url) {
+          setUploadError({ message: result?.error || "Could not upload this photo. Try again.", signIn: res.status === 401 });
+          break;
+        }
+        const upload = { id: crypto.randomUUID(), name: file.name, url: result.url };
+        setD((prev) => ({ ...prev, uploads: [...prev.uploads, upload] }));
+      }
+    } catch {
+      setUploadError({ message: "Could not upload. Check your connection and try again." });
+    } finally {
+      setUploading(false);
+    }
   };
 
   if (!ready) return <div className="min-h-[100svh]" />;
@@ -166,12 +177,12 @@ export function OnboardingFlow({ initialStep, demo }: { initialStep?: number; de
     <div className="flex min-h-[100svh] flex-col">
       {/* Progress: a thin bar only */}
       <div className="fixed inset-x-0 top-0 z-50 h-[3px] bg-foreground/10">
-        <motion.div className="h-full origin-left bg-primary" animate={{ scaleX: Math.min(1, pct / 100) }} transition={spring.sheet} style={{ width: "100%" }} />
+        <motion.div className="h-full origin-left bg-primary" animate={{ scaleX: Math.min(1, pct / 100) }} transition={reduce ? { duration: 0 } : spring.sheet} style={{ width: "100%" }} />
       </div>
 
       <div className="flex items-center justify-between px-4 pt-5 sm:px-8">
         {d.step > 0 && step.id !== "done" ? (
-          <button type="button" onClick={() => go(-1)} className="-ml-2 inline-flex h-11 w-11 items-center justify-center text-foreground/60 active:scale-[0.94]" aria-label="Back">
+          <button type="button" onClick={() => go(-1)} disabled={uploading} className="-ml-2 inline-flex h-11 w-11 items-center justify-center text-foreground/60 motion-safe:active:scale-[0.94]" aria-label="Back">
             <ArrowLeft className="h-5 w-5" />
           </button>
         ) : (
@@ -182,17 +193,21 @@ export function OnboardingFlow({ initialStep, demo }: { initialStep?: number; de
         </span>
       </div>
 
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 pb-36 pt-8 sm:px-8 sm:pt-16">
+      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 pb-36 pt-8 sm:px-8 sm:pt-16">
         <AnimatePresence mode="wait" custom={dir} initial={false}>
           <motion.section
             key={step.id}
+            ref={focusQuestion}
             custom={dir}
             initial={reduce ? { opacity: 0 } : { opacity: 0, x: 40 * dir, filter: "blur(6px)" }}
             animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, x: -40 * dir, filter: "blur(6px)" }}
-            transition={reduce ? { duration: 0.15 } : spring.sheet}
+            transition={reduce ? { duration: 0 } : spring.sheet}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && canNext && (e.target as HTMLElement).tagName === "INPUT") go(1);
+              if (e.key === "Enter" && !e.nativeEvent.isComposing && canNext && e.target instanceof HTMLInputElement && e.target.type !== "file") {
+                e.preventDefault();
+                go(1);
+              }
             }}
           >
             {step.id === "role" && (
@@ -204,13 +219,13 @@ export function OnboardingFlow({ initialStep, demo }: { initialStep?: number; de
                     <button
                       key={r.id}
                       type="button"
-                      onClick={() => { up({ role: r.id, ruleId: undefined, uploads: [] }); setDir(1); setTimeout(() => setD((p) => ({ ...p, step: 1 })), 180); }}
+                      onClick={() => { setDir(1); up(d.role === r.id ? { step: 1 } : { role: r.id, ruleId: undefined, uploads: [], clips: [], filmLink: "", step: 1 }); }}
                       className={cn(
                         "relative flex h-20 items-center gap-4 border px-5 text-left text-xl font-bold uppercase transition-colors [font-stretch:75%] active:scale-[0.98]",
                         d.role === r.id ? "border-primary text-primary-foreground" : "border-border hover:border-foreground/50"
                       )}
                     >
-                      {d.role === r.id && <motion.span layoutId="role-pick" transition={spring.snappy} className="absolute inset-0 bg-primary" />}
+                      {d.role === r.id && <motion.span layoutId={reduce ? undefined : "role-pick"} transition={spring.snappy} className="absolute inset-0 bg-primary" />}
                       <r.icon className="relative h-6 w-6" />
                       <span className="relative">{r.label}</span>
                     </button>
@@ -221,20 +236,20 @@ export function OnboardingFlow({ initialStep, demo }: { initialStep?: number; de
 
             {step.id === "specialty" && d.role && (
               <>
-                <Big>What do you shoot most?</Big>
+                <Big>What kind of work do you do most?</Big>
                 <Hint>This sets what clients see first, and what we ask you to upload.</Hint>
                 <div className="mt-8 grid gap-2">
                   {rulesForRole(d.role).map((r) => (
                     <button
                       key={r.id}
                       type="button"
-                      onClick={() => { up({ ruleId: r.id }); setDir(1); setTimeout(() => setD((p) => ({ ...p, step: 2 })), 180); }}
+                      onClick={() => { setDir(1); up({ ruleId: r.id, step: 2 }); }}
                       className={cn(
                         "relative flex min-h-16 items-center justify-between gap-3 border px-5 py-3 text-left transition-colors active:scale-[0.98]",
                         d.ruleId === r.id ? "border-primary text-primary-foreground" : "border-border hover:border-foreground/50"
                       )}
                     >
-                      {d.ruleId === r.id && <motion.span layoutId="rule-pick" transition={spring.snappy} className="absolute inset-0 bg-primary" />}
+                      {d.ruleId === r.id && <motion.span layoutId={reduce ? undefined : "rule-pick"} transition={spring.snappy} className="absolute inset-0 bg-primary" />}
                       <span className="relative text-lg font-bold uppercase [font-stretch:75%]">{r.label}</span>
                       <span className="relative font-mono text-[10px] uppercase tracking-wider opacity-70">{r.min} {r.kind === "photo" ? "photos" : r.kind === "clip" ? "clips" : "pieces"}</span>
                     </button>
@@ -247,7 +262,7 @@ export function OnboardingFlow({ initialStep, demo }: { initialStep?: number; de
               <>
                 <Big>What should clients call you?</Big>
                 <Hint>Your name or your studio name.</Hint>
-                <BigInput autoFocus value={d.name ?? ""} onChange={(e) => up({ name: e.target.value })} placeholder="Aarav Mehta" autoComplete="name" />
+                <BigInput aria-labelledby="onboarding-question" value={d.name ?? ""} onChange={(e) => up({ name: e.target.value })} autoComplete="name" />
               </>
             )}
 
@@ -262,6 +277,7 @@ export function OnboardingFlow({ initialStep, demo }: { initialStep?: number; de
                       <button
                         key={l}
                         type="button"
+                        aria-pressed={on}
                         onClick={() => up({ areas: on ? d.areas.filter((a) => a !== l) : d.areas.length < 3 ? [...d.areas, l] : d.areas })}
                         className={cn("min-h-11 border px-4 text-[15px] transition-colors active:scale-[0.97]", on ? "border-primary bg-primary font-semibold text-primary-foreground" : "border-border text-foreground/75 hover:border-foreground/50")}
                       >
@@ -273,45 +289,62 @@ export function OnboardingFlow({ initialStep, demo }: { initialStep?: number; de
               </>
             )}
 
-            {step.id === "work" && rule && (
+            {step.id === "work" && rule && progress && (
               <>
                 <Big>{rule.instruction}</Big>
                 <Hint>
                   {rule.singleEvent ? "All from one event, so clients see how you cover a whole day. " : ""}
-                  We add a small ROLLR watermark to every public image. Your originals stay private.
+                  {rule.kind === "clip" ? "Use links clients can open, such as YouTube or Vimeo." : "We add a small ROLLR watermark to every public image. Your originals stay private."}
                 </Hint>
                 <div className="mt-6 flex items-baseline gap-3">
                   <motion.span key={d.uploads.length} initial={reduce ? false : { y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={spring.snappy} className={cn("display-xl text-7xl", progress.have >= rule.min ? "text-primary" : "text-foreground")}>
-                    {Math.min(d.uploads.length, 99)}
+                    {Math.min(workCount, 99)}
                   </motion.span>
                   <span className="display-xl text-4xl text-foreground/35">/ {rule.min}</span>
                   {progress.have >= rule.min && <Check className="h-7 w-7 text-primary" />}
                 </div>
+                {rule.kind === "clip" ? (
+                  <div className="mt-6 space-y-3">
+                    {Array.from({ length: Math.min(rule.max, Math.max(rule.min, (d.clips?.length ?? 0) + 1)) }, (_, index) => (
+                      <div key={index}>
+                        <label htmlFor={`clip-${index}`} className="font-mono text-[11px] uppercase text-paper-dim">Clip {index + 1}</label>
+                        <BigInput id={`clip-${index}`} className="mt-1 text-lg sm:text-xl" inputMode="url" value={d.clips?.[index] ?? ""} onChange={(e) => {
+                          const clips = Array.from({ length: Math.max(d.clips?.length ?? 0, index + 1) }, (_, i) => d.clips?.[i] ?? "");
+                          clips[index] = e.target.value;
+                          up({ clips });
+                        }} />
+                      </div>
+                    ))}
+                  </div>
+                ) : <>
                 <div className="mt-6 grid grid-cols-4 gap-1.5 sm:grid-cols-5">
                   {d.uploads.map((u, i) => (
-                    <motion.div key={u.id} layout initial={reduce ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={spring.snappy} className="media-frame relative aspect-square bg-secondary">
+                    <motion.div key={u.id} layout={!reduce} initial={reduce ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={spring.snappy} className="media-frame relative aspect-square bg-secondary">
                       <Image src={u.url} alt={u.name} fill sizes="120px" className="object-cover" unoptimized={u.url.startsWith("blob:")} />
                       <span className="absolute bottom-0.5 left-1 font-mono text-[8px] text-amber">{String(i + 1).padStart(2, "0")}A</span>
-                      <button type="button" aria-label={`Remove ${u.name}`} onClick={() => up({ uploads: d.uploads.filter((x) => x.id !== u.id) })} className="absolute right-0 top-0 flex h-7 w-7 items-center justify-center bg-black/60 text-paper">
+                      <button type="button" aria-label={`Remove ${u.name}`} onClick={() => setD((p) => ({ ...p, uploads: p.uploads.filter((x) => x.id !== u.id) }))} className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center bg-black/60 text-paper sm:h-8 sm:w-8">
                         <X className="h-3.5 w-3.5" />
                       </button>
                     </motion.div>
                   ))}
                   {d.uploads.length < rule.max && (
-                    <button type="button" onClick={() => fileRef.current?.click()} className="flex aspect-square flex-col items-center justify-center gap-1 border border-dashed border-foreground/30 text-foreground/60 hover:border-primary hover:text-primary active:scale-[0.97]">
+                    <button type="button" disabled={uploading} onClick={() => fileRef.current?.click()} className="flex aspect-square flex-col items-center justify-center gap-1 border border-dashed border-foreground/30 text-foreground/60 hover:border-primary hover:text-primary motion-safe:active:scale-[0.97]">
                       <Plus className="h-6 w-6" />
                       <span className="font-mono text-[9px] uppercase">Add</span>
                     </button>
                   )}
                 </div>
-                <input ref={fileRef} type="file" accept={rule.kind === "clip" ? "video/*,image/*" : "image/*,.heic,.heif"} multiple hidden onChange={(e) => onFiles(e.target.files)} />
+                <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,.heic,.heif" multiple hidden onChange={(e) => { void onFiles(e.target.files); e.target.value = ""; }} />
+                {uploading && <p className="mt-3 text-sm" role="status">Uploading photos…</p>}
+                {uploadError && <p className="mt-3 text-sm text-paper" role="alert">{uploadError.message}{uploadError.signIn && <> <Link href="/login?next=%2Fstart" className="text-primary underline">Sign in to upload</Link></>}</p>}
+                <p className="mt-4 font-mono text-[10px] uppercase tracking-wider text-paper-dim">JPG, PNG, WebP or HEIC · up to {rule.max}</p>
+                </>}
                 {rule.linkMin && (
                   <div className="mt-8">
                     <label htmlFor="film" className="font-mono text-[11px] uppercase tracking-wider text-foreground/55">And {rule.linkMin.label}</label>
                     <BigInput id="film" className="mt-2 text-xl sm:text-xl" value={d.filmLink ?? ""} onChange={(e) => up({ filmLink: e.target.value })} placeholder="youtube.com/watch?v=… or vimeo.com/…" inputMode="url" />
                   </div>
                 )}
-                <p className="mt-4 font-mono text-[10px] uppercase tracking-wider text-foreground/40">JPG, PNG or iPhone HEIC · up to {rule.max}</p>
               </>
             )}
 
@@ -319,7 +352,7 @@ export function OnboardingFlow({ initialStep, demo }: { initialStep?: number; de
               <>
                 <Big>Link one full event.</Big>
                 <Hint>A complete gallery or film from start to finish (Pixieset, Google Drive, Pic-Time, YouTube). Clients trust a whole day more than ten best shots. Required to go live.</Hint>
-                <BigInput autoFocus value={d.galleryLink ?? ""} onChange={(e) => up({ galleryLink: e.target.value })} placeholder="yourname.pixieset.com/riya-kabir" inputMode="url" />
+                <BigInput aria-labelledby="onboarding-question" value={d.galleryLink ?? ""} onChange={(e) => up({ galleryLink: e.target.value })} placeholder="yourname.pixieset.com/gallery" inputMode="url" />
                 {d.galleryLink && !parseGalleryLink(d.galleryLink) && <p className="mt-2 text-sm text-grease">That doesn’t look like a link yet.</p>}
               </>
             )}
@@ -343,12 +376,12 @@ export function OnboardingFlow({ initialStep, demo }: { initialStep?: number; de
                 <div className="mt-8 flex items-baseline gap-2 border-b-2 border-foreground/25 focus-within:border-primary">
                   <span className="text-4xl font-bold text-foreground/50">₹</span>
                   <input
-                    autoFocus
+                    aria-labelledby="onboarding-question"
                     inputMode="numeric"
                     value={d.price ? d.price.toLocaleString("en-IN") : ""}
                     onChange={(e) => up({ price: Number(e.target.value.replace(/\D/g, "")) || undefined })}
                     placeholder={guide.suggested.toLocaleString("en-IN")}
-                    className="h-20 w-full bg-transparent text-5xl font-bold outline-none placeholder:text-foreground/20"
+                    className="h-20 min-w-0 w-full bg-transparent font-mono text-4xl font-bold outline-none placeholder:text-foreground/40 sm:text-5xl"
                   />
                 </div>
                 <p className="mt-3 font-mono text-[11px] uppercase tracking-wider text-foreground/45">You can add full packages later.</p>
@@ -361,10 +394,10 @@ export function OnboardingFlow({ initialStep, demo }: { initialStep?: number; de
                 <div className="mt-4 flex items-start gap-3 border border-primary/50 p-4">
                   <Lock className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                   <p className="text-[15px] leading-relaxed">
-                    <strong>Clients never see this.</strong> Briefs come to you first. You decide who gets your number by accepting.
+                    <strong>Your number stays private.</strong> Briefs come to you first.
                   </p>
                 </div>
-                <BigInput autoFocus type="tel" inputMode="tel" autoComplete="tel" value={d.whatsapp ?? ""} onChange={(e) => up({ whatsapp: e.target.value })} placeholder="+91 98xxx xxxxx" />
+                <BigInput aria-labelledby="onboarding-question" type="tel" inputMode="tel" autoComplete="tel" value={d.whatsapp ?? ""} onChange={(e) => up({ whatsapp: e.target.value })} placeholder="+91 98xxx xxxxx" />
               </>
             )}
 
@@ -391,7 +424,7 @@ export function OnboardingFlow({ initialStep, demo }: { initialStep?: number; de
 
             {step.id === "done" && (
               <>
-                <Big>You’re ready to go live.</Big>
+                <Big>Preview your page.</Big>
                 <Hint>{PLAN_COPY.short} {PLAN_COPY.long.replace(PLAN_COPY.short, "")}</Hint>
                 <div className="mt-8 border border-border">
                   {d.uploads[0] && (
@@ -408,18 +441,18 @@ export function OnboardingFlow({ initialStep, demo }: { initialStep?: number; de
                   </div>
                 </div>
                 <ul className="mt-6 space-y-2 text-[14px] text-foreground/70">
-                  <li>✓ {d.uploads.length} pieces, watermarked</li>
+                  <li>✓ <span className="font-mono">{workCount}</span> portfolio pieces</li>
                   <li>✓ One full event linked</li>
                   <li>✓ WhatsApp kept private</li>
                 </ul>
                 <p className="mt-6 text-sm text-foreground/55">
-                  Want to fine-tune packages, add chapters or more work? <Link href="/studio" className="text-primary underline-offset-4 hover:underline">Open Studio</Link>.
+                  Finish your listing in Studio and send it for review. This preview is saved on this device.
                 </p>
               </>
             )}
           </motion.section>
         </AnimatePresence>
-      </main>
+      </div>
 
       {/* Bottom action bar: big tap targets */}
       {step.id !== "role" && step.id !== "specialty" && (
@@ -430,17 +463,19 @@ export function OnboardingFlow({ initialStep, demo }: { initialStep?: number; de
                 Skip
               </button>
             )}
-            <motion.button
+            {step.id === "done" ? (
+              <Link href="/studio" className="flex h-14 flex-1 items-center justify-center bg-primary text-lg font-bold text-primary-foreground">Open Studio</Link>
+            ) : <motion.button
               type="button"
               disabled={!canNext}
-              onClick={() => (step.id === "done" ? undefined : go(1))}
+              onClick={() => go(1)}
               whileTap={canNext && !reduce ? { scale: 0.97 } : undefined}
               animate={{ opacity: canNext ? 1 : 0.35 }}
-              transition={{ duration: duration.fast, ease: ease.out }}
+              transition={{ duration: reduce ? 0 : duration.fast, ease: ease.out }}
               className="h-14 flex-1 bg-primary text-lg font-bold text-primary-foreground"
             >
-              {step.id === "done" ? "Publish my page" : step.id === "work" && rule && !progress.done ? `${Math.max(0, rule.min - d.uploads.length)} more to go` : "Continue"}
-            </motion.button>
+              {step.id === "work" && uploading ? "Uploading…" : step.id === "work" && rule && workCount < rule.min ? `${rule.min - workCount} more to go` : "Continue"}
+            </motion.button>}
           </div>
         </div>
       )}

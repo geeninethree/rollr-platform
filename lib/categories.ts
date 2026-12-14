@@ -88,3 +88,26 @@ export function matchesCategory(c: CreatorCardModel, cat: CategoryDef) {
   if (cat.medium) return shootMediaOf(c).includes(cat.medium);
   return true;
 }
+
+export const SHOOT_CATEGORIES = [
+  "Wedding",
+  "Personal Events",
+  "Nightclub",
+  "Corporate",
+  "Fashion",
+  "Real Estate",
+  "Concert",
+  "Product",
+  "Podcasts",
+  "Custom",
+] as const;
+
+export const EDIT_SPECIALTIES = [
+  "Wedding film",
+  "Reels / vertical",
+  "Colour grade",
+  "Corporate highlight",
+  "Same-day teaser",
+  "Multi-cam edit",
+  "Product polish",
+] as const;

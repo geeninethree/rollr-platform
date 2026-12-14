@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
   AnimatePresence,
@@ -11,6 +11,7 @@ import {
 } from "motion/react";
 import { duration, ease, spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { useModalFocus } from "@/components/ui/use-modal-focus";
 
 function useIsMobile(query = "(max-width: 639px)") {
   const [mobile, setMobile] = useState(false);
@@ -52,22 +53,11 @@ export function Sheet({
   const mobile = useIsMobile();
   const reduce = useReducedMotion();
   const controls = useDragControls();
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setMounted(true), []);
 
-  useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && dismissable) onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open, dismissable, onClose]);
+  useModalFocus(panelRef, mounted && open, () => { if (dismissable) onClose(); });
 
   if (!mounted) return null;
 
@@ -91,24 +81,26 @@ export function Sheet({
       {open ? (
         <div
           className="fixed inset-0 z-[200] flex items-end justify-center sm:items-center sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={labelledBy}
         >
-          <motion.button
-            type="button"
-            aria-label="Close"
+          <motion.div
+            data-modal-backdrop
+            aria-hidden="true"
             className="absolute inset-0 bg-black/75"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: duration.base, ease: ease.out }}
+            transition={{ duration: reduce ? 0 : duration.base, ease: ease.out }}
             onClick={() => dismissable && onClose()}
           />
           <motion.div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={labelledBy}
+            tabIndex={-1}
             {...panelMotion}
             transition={reduce ? { duration: 0 } : spring.sheet}
-            drag={mobile && !reduce ? "y" : false}
+            drag={mobile && !reduce && dismissable ? "y" : false}
             dragControls={controls}
             dragListener={false}
             dragConstraints={{ top: 0, bottom: 0 }}
@@ -121,7 +113,9 @@ export function Sheet({
           >
             <div
               className="shrink-0 cursor-grab touch-none active:cursor-grabbing sm:cursor-auto sm:touch-auto"
-              onPointerDown={(e) => mobile && controls.start(e)}
+              onPointerDown={(e) => {
+                if (mobile && !reduce && dismissable && !(e.target as HTMLElement).closest("button, a")) controls.start(e);
+              }}
             >
               <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-foreground/25 sm:hidden" aria-hidden />
               {header}

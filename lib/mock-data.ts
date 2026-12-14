@@ -15,174 +15,11 @@ type CreatorSeed = Omit<
   "works" | "links" | "listing_status" | "quality_score" | "category_prices"
 >;
 
-/**
- * Mumbai / MMR areas — individual suburbs for search + portfolio.
- * (No East/West pairs; northern line explicit.)
- */
-export const LOCATIONS = [
-  // South & island
-  "South Mumbai",
-  "Colaba",
-  "Fort / CST",
-  "Worli / Lower Parel",
-  "Dadar / Matunga",
-  // Western line
-  "Bandra / Khar",
-  "Santacruz / Vile Parle",
-  "Juhu",
-  "Andheri",
-  "Goregaon",
-  "Malad",
-  "Kandivali",
-  "Borivali",
-  "Dahisar",
-  // Northern / extended west
-  "Mira Road",
-  "Bhayandar",
-  "Mira–Bhayandar",
-  "Vasai",
-  "Virar",
-  "Vasai–Virar",
-  // Central / east
-  "Kurla / Chembur",
-  "Ghatkopar",
-  "Mulund",
-  "Ghatkopar / Mulund",
-  "Powai / BKC",
-  "Powai",
-  "BKC",
-  // Thane belt
-  "Thane",
-  "Kalyan",
-  "Dombivli",
-  "Kalyan–Dombivli",
-  // Navi
-  "Navi Mumbai",
-  "Vashi",
-  "Nerul",
-  "Kharghar",
-  "Panvel",
-  // Destinations
-  "Alibaug / Lonavala",
-  "Remote / Online",
-  "All Mumbai / Travel OK",
-] as const;
-
-/** Typeahead aliases → canonical location label */
-export const LOCATION_ALIASES: Record<string, string> = {
-  kandivali: "Kandivali",
-  kandivli: "Kandivali",
-  borivali: "Borivali",
-  borivli: "Borivali",
-  goregaon: "Goregaon",
-  malad: "Malad",
-  dahisar: "Dahisar",
-  mira: "Mira Road",
-  "mira road": "Mira Road",
-  bhayandar: "Bhayandar",
-  bhayander: "Bhayandar",
-  andheri: "Andheri",
-  juhu: "Juhu",
-  bandra: "Bandra / Khar",
-  khar: "Bandra / Khar",
-  santacruz: "Santacruz / Vile Parle",
-  "vile parle": "Santacruz / Vile Parle",
-  parle: "Santacruz / Vile Parle",
-  ghatkopar: "Ghatkopar",
-  mulund: "Mulund",
-  powai: "Powai",
-  bkc: "BKC",
-  thane: "Thane",
-  kalyan: "Kalyan",
-  dombivli: "Dombivli",
-  dombivali: "Dombivli",
-  vashi: "Vashi",
-  nerul: "Nerul",
-  kharghar: "Kharghar",
-  panvel: "Panvel",
-  navi: "Navi Mumbai",
-  "navi mumbai": "Navi Mumbai",
-  vasai: "Vasai",
-  virar: "Virar",
-  worli: "Worli / Lower Parel",
-  "lower parel": "Worli / Lower Parel",
-  dadar: "Dadar / Matunga",
-  matunga: "Dadar / Matunga",
-  chembur: "Kurla / Chembur",
-  kurla: "Kurla / Chembur",
-  colaba: "Colaba",
-  alibaug: "Alibaug / Lonavala",
-  lonavala: "Alibaug / Lonavala",
-};
-
-/** Resolve free-text to best location labels for suggestions */
-export function matchLocations(query: string, limit = 8): string[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return [...LOCATIONS].slice(0, 8);
-
-  const scored = new Map<string, number>();
-
-  const aliasHit = LOCATION_ALIASES[q];
-  if (aliasHit) scored.set(aliasHit, 100);
-
-  for (const [alias, canon] of Object.entries(LOCATION_ALIASES)) {
-    if (alias.startsWith(q) || alias.includes(q)) {
-      scored.set(canon, Math.max(scored.get(canon) ?? 0, 80 - alias.length));
-    }
-  }
-
-  for (const loc of LOCATIONS) {
-    const l = loc.toLowerCase();
-    if (l === q) scored.set(loc, 100);
-    else if (l.startsWith(q)) scored.set(loc, Math.max(scored.get(loc) ?? 0, 70));
-    else if (l.includes(q)) scored.set(loc, Math.max(scored.get(loc) ?? 0, 50));
-    else {
-      // token match: "kandivali" in "Western..." no; "goregaon" in label
-      const tokens = l.split(/[\s/–—,-]+/);
-      if (tokens.some((t) => t.startsWith(q) || q.startsWith(t))) {
-        scored.set(loc, Math.max(scored.get(loc) ?? 0, 60));
-      }
-    }
-  }
-
-  return Array.from(scored.entries())
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .map(([label]) => label)
-    .slice(0, limit);
-}
-
-export const SHOOT_CATEGORIES = [
-  "Wedding",
-  "Personal Events",
-  "Nightclub",
-  "Corporate",
-  "Fashion",
-  "Real Estate",
-  "Concert",
-  "Product",
-  "Podcasts",
-  "Custom",
-] as const;
-
-export const EDIT_SPECIALTIES = [
-  "Wedding film",
-  "Reels / vertical",
-  "Colour grade",
-  "Corporate highlight",
-  "Same-day teaser",
-  "Multi-cam edit",
-  "Product polish",
-] as const;
-
-/** @deprecated use SHOOT_CATEGORIES — kept for imports */
-export const CATEGORIES = SHOOT_CATEGORIES;
-
 const MOCK_CREATORS_RAW: CreatorSeed[] = [
   {
     id: "c1",
     profile_id: "p1",
     full_name: "Aarav Mehta",
-    email: "aarav@example.com",
     avatar_url: img("photo-1507003211169-0a1dd7228f2d", 200),
     tagline: "Cinematic wedding films",
     bio: "Wedding and destination films with clean cinematic edits. Same-day teaser reels for Bandra, Juhu, and South Mumbai venues.",
@@ -220,7 +57,6 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     id: "c2",
     profile_id: "p2",
     full_name: "Priya Shah",
-    email: "priya@example.com",
     avatar_url: img("photo-1494790108377-be9c29b29330", 200),
     tagline: "Nightclub & event stills",
     bio: "Low-light specialist for clubs and late nights across Bandra–Andheri. Fast selects for guestlist and brand recaps.",
@@ -258,7 +94,6 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     id: "c3",
     profile_id: "p3",
     full_name: "Rohan Desai",
-    email: "rohan@example.com",
     avatar_url: img("photo-1472099645785-5658abf4ff4e", 200),
     tagline: "Corporate multi-cam coverage",
     bio: "Conference and summit coverage with multi-cam setups. Clean highlight reels for keynotes, panels, and brand stages.",
@@ -284,7 +119,6 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     id: "c4",
     profile_id: "p4",
     full_name: "Ananya Iyer",
-    email: "ananya@example.com",
     avatar_url: img("photo-1438761681033-6461ffad8d80", 200),
     tagline: "Fashion lookbooks & brand film",
     bio: "Soft editorial lighting for lookbooks and short brand films. Strong colour direction for Mumbai labels and agencies.",
@@ -322,7 +156,6 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     id: "c5",
     profile_id: "p5",
     full_name: "Kabir Khan",
-    email: "kabir@example.com",
     avatar_url: img("photo-1500648767791-00dcc994a43e", 200),
     tagline: "Property walkthroughs & reels",
     bio: "Luxury listing reels and stills for brokers and developers. Gimbal walkthroughs tailored for Instagram and portals.",
@@ -348,7 +181,6 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     id: "c6",
     profile_id: "p6",
     full_name: "Meher Patel",
-    email: "meher@example.com",
     avatar_url: img("photo-1544005313-94ddf0286df2", 200),
     tagline: "Live music & festival docs",
     bio: "Stage and crowd coverage for gigs and festivals. Fast social galleries when you need posts the same night.",
@@ -386,7 +218,6 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     id: "c7",
     profile_id: "p7",
     full_name: "Ishaan Rao",
-    email: "ishaan@example.com",
     avatar_url: img("photo-1519085360753-af0119f7cbe7", 200),
     tagline: "Intimate wedding photography",
     bio: "Quiet, film-inspired wedding photography for couples who want candids over stiff poses. South Mumbai and Bandra specialist.",
@@ -424,7 +255,6 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     id: "c8",
     profile_id: "p8",
     full_name: "Sana Qureshi",
-    email: "sana@example.com",
     avatar_url: img("photo-1534528741775-53994a69daeb", 200),
     tagline: "Product & F&B content",
     bio: "Still and motion for F&B brands, menus, and product drops. Colour-true work for Instagram, menus, and e-commerce.",
@@ -451,7 +281,6 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     id: "c9",
     profile_id: "p9",
     full_name: "Dev Kapoor",
-    email: "dev@example.com",
     avatar_url: img("photo-1506794778202-cad84cf45f1d", 200),
     tagline: "Post house — wedding & corporate",
     bio: "Dedicated post specialist. Bring footage; leave with a graded film, reels, and delivery masters.",
@@ -493,7 +322,6 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     id: "c10",
     profile_id: "p10",
     full_name: "Naina Joshi",
-    email: "naina@example.com",
     avatar_url: img("photo-1487412720507-e7ab37603c6f", 200),
     tagline: "Reels editor for creators & F&B",
     bio: "Vertical-first editor for Mumbai F&B and personal brands. Hooks, captions, and platform-ready exports.",

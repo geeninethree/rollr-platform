@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
 import type { PortfolioItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useModalFocus } from "@/components/ui/use-modal-focus";
 
 type PortfolioLightboxProps = {
   items: PortfolioItem[];
@@ -24,29 +25,27 @@ export function PortfolioLightbox({
   creatorName,
 }: PortfolioLightboxProps) {
   const item = items[index];
+  const panel = useRef<HTMLDivElement>(null);
+  useModalFocus(panel, open && Boolean(item), onClose);
 
   useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    if (!open || !item) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
       if (e.key === "ArrowRight") onIndexChange((index + 1) % items.length);
       if (e.key === "ArrowLeft")
         onIndexChange((index - 1 + items.length) % items.length);
     };
     window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open, index, items.length, onClose, onIndexChange]);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, item, index, items.length, onIndexChange]);
 
   if (!open || !item) return null;
 
   return (
     <div
-      className="fixed inset-0 z-[200] flex flex-col bg-black/92 backdrop-blur-sm"
+      ref={panel}
+      tabIndex={-1}
+      className="fixed inset-0 z-[200] flex flex-col bg-ink"
       role="dialog"
       aria-modal="true"
       aria-label="Portfolio viewer"
@@ -76,7 +75,7 @@ export function PortfolioLightbox({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-2 text-zinc-300 hover:bg-white/10 hover:text-white"
+            className="flex h-11 w-11 items-center justify-center rounded-md text-paper-dim hover:bg-white/10 hover:text-paper"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -88,7 +87,7 @@ export function PortfolioLightbox({
         {items.length > 1 && (
           <button
             type="button"
-            className="absolute left-1 z-10 rounded-full bg-white/10 p-2 text-white hover:bg-white/20 sm:left-4"
+            className="absolute left-1 z-10 flex h-11 w-11 items-center justify-center rounded-md bg-white/10 text-paper hover:bg-white/20 sm:left-4"
             aria-label="Previous"
             onClick={() =>
               onIndexChange((index - 1 + items.length) % items.length)
@@ -119,7 +118,7 @@ export function PortfolioLightbox({
         {items.length > 1 && (
           <button
             type="button"
-            className="absolute right-1 z-10 rounded-full bg-white/10 p-2 text-white hover:bg-white/20 sm:right-4"
+            className="absolute right-1 z-10 flex h-11 w-11 items-center justify-center rounded-md bg-white/10 text-paper hover:bg-white/20 sm:right-4"
             aria-label="Next"
             onClick={() => onIndexChange((index + 1) % items.length)}
           >

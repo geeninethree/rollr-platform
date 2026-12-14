@@ -2,11 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { decodeShortlist } from "@/lib/shortlist-codec";
-import { loadShowcase, siteOrigin } from "@/lib/showcase";
+import { loadShowcaseCreator, showcasePath, siteOrigin } from "@/lib/showcase";
 import { isBusy, shortDay } from "@/lib/busy-dates";
 import { displayPriceForMode, formatPriceInr, hasService } from "@/lib/format";
 import { coverForMode } from "@/lib/portfolio";
-import type { CreatorCardModel } from "@/lib/types";
 
 type Props = { params: { payload: string } };
 
@@ -17,28 +16,30 @@ export const metadata: Metadata = {
 
 export default async function ShortlistPage({ params }: Props) {
   const { handles, date } = decodeShortlist(params.payload);
-  const loaded = await Promise.all(handles.map((h) => loadShowcase(h)));
-  const creators = loaded.map((l) => l.creator).filter(Boolean) as CreatorCardModel[];
-  const url = `${siteOrigin()}/s/${params.payload}`;
+  const loaded = await Promise.all(handles.map(loadShowcaseCreator));
+  const creators = loaded.flatMap(({ creator }) => creator ? [creator] : []);
+  const url = `${siteOrigin()}/s/${encodeURIComponent(params.payload)}`;
   const text = `Our shortlist on ROLLR${date ? ` for ${shortDay(date)}` : ""} — which one do you like?\n${url}`;
 
   return (
     <div className="page-shell pb-28 pt-10">
       <Link href="/" className="font-mono text-[11px] uppercase tracking-[0.2em] text-foreground/60">ROLLR</Link>
       <p className="frame-no mt-8">SHORTLIST · {creators.length}</p>
-      <h1 className="display-xl mt-2 text-6xl sm:text-8xl">Which one do we book?</h1>
+      <h1 className="display-xl mt-2 text-5xl sm:text-8xl">Which one do we book?</h1>
       {date && <p className="mt-3 font-mono text-sm text-primary">For {shortDay(date)}</p>}
+      {!creators.length && <p className="mt-6 text-paper-dim">There are no available creators on this shortlist. <Link href="/photographers" className="text-primary underline">Browse photographers</Link></p>}
 
       <ul className="mt-10 grid gap-x-4 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         {creators.map((c, i) => {
           const mode = hasService(c, "shoot") ? "shoot" : "edit";
           const price = displayPriceForMode(c, mode);
           const busy = date ? isBusy(c.busy_dates, date) : false;
+          const cover = coverForMode(c, mode);
           return (
             <li key={c.id}>
-              <Link href={`/@${c.handle}`} className="group block">
+              <Link href={showcasePath(c.handle ?? c.id)} className="group block">
                 <div className="media-frame relative aspect-[4/5] bg-secondary">
-                  <Image src={coverForMode(c, mode)} alt="" fill sizes="(max-width: 640px) 100vw, 33vw" className="object-cover" draggable={false} />
+                  {cover && <Image src={cover} alt="" fill sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1023px) 48vw, 33vw" className="object-cover" draggable={false} />}
                 </div>
                 <div className="mt-3 flex items-baseline justify-between">
                   <span className="frame-no">{String(i + 1).padStart(2, "0")}A</span>
@@ -57,7 +58,7 @@ export default async function ShortlistPage({ params }: Props) {
         })}
       </ul>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
+      {creators.length > 0 && <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
         <div className="mx-auto flex max-w-md gap-3">
           <a
             href={`https://wa.me/?text=${encodeURIComponent(text)}`}
@@ -68,7 +69,7 @@ export default async function ShortlistPage({ params }: Props) {
             Send on WhatsApp
           </a>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

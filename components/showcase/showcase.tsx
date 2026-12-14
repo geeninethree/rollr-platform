@@ -264,6 +264,7 @@ export function Showcase({
       ? "Editor"
       : [media.includes("photo") && "Photographer", media.includes("video") && "Videographer"].filter(Boolean).join(" & ") +
         (creator.service_modes.includes("edit") ? " · edits too" : "");
+  const area = creator.sub_regions.slice(0, 2).join(" · ") || creator.cities.join(", ");
   const ig = parseInstagram(creator.instagram_handle ?? creator.links.instagram_url);
   const site = parseWebsite(creator.website_url ?? creator.links.portfolio_url);
   const split = splitFor(creator);
@@ -301,11 +302,11 @@ export function Showcase({
     <div className="relative">
       {/* Minimal chrome: tiny mark + share */}
       <div className="fixed inset-x-0 top-0 z-40 flex items-center justify-between px-4 py-3 mix-blend-difference sm:px-8">
-        <Link href="/" className="font-mono text-[11px] uppercase tracking-[0.2em] text-paper">ROLLR</Link>
+        <Link href="/" className="inline-flex min-h-11 items-center font-mono text-[11px] uppercase tracking-[0.2em] text-paper">ROLLR</Link>
         <button
           type="button"
           onClick={() => setShareOpen(true)}
-          className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-paper active:scale-[0.97]"
+          className="inline-flex min-h-11 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-paper motion-safe:active:scale-[0.97]"
         >
           <Share2 className="h-3.5 w-3.5" /> Share
         </button>
@@ -322,7 +323,7 @@ export function Showcase({
               style={{ ...(reduce ? {} : { scale: heroImgScale }), viewTransitionName: creatorPhotoTransitionName(creator.id) }}
               className="absolute inset-0"
             >
-              <Image src={hero} alt={`${creator.full_name} — featured work`} fill priority sizes="100vw" className="select-none object-cover" {...noSave} />
+              {hero && <Image src={hero} alt={`${creator.full_name} — featured work`} fill priority sizes="100vw" className="select-none object-cover" {...noSave} />}
             </motion.div>
             <motion.div style={reduce ? { opacity: 0.5 } : { opacity: dim }} className="absolute inset-0 bg-black" />
             <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 to-transparent" />
@@ -338,7 +339,7 @@ export function Showcase({
               transition={{ duration: duration.slow, ease: ease.out, delay: 0.1 }}
               className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary"
             >
-              {role} · {creator.sub_regions.slice(0, 2).join(" · ") || "Mumbai"}
+              {role}{area && ` · ${area}`}
               {years ? ` · ${years} yrs` : ""}
             </motion.p>
             <h1 className="display-xl mt-2 text-[17vw] leading-[0.82] text-paper sm:text-[12vw] lg:text-[10.5vw]">
@@ -502,7 +503,7 @@ export function Showcase({
             ))}
           </ul>
           {creator.pricing_notes && <p className="mt-4 max-w-xl text-sm text-foreground/60">{creator.pricing_notes}</p>}
-          <p className="mt-4 text-sm text-foreground/55">Starting prices for Mumbai. Final quote after your brief. 0% commission: you pay {creator.full_name.split(" ")[0]} directly.</p>
+          <p className="mt-4 text-sm text-foreground/70">You’ll get a final quote after your brief. You pay {creator.full_name.split(" ")[0]} directly.</p>
         </section>
 
         {/* ── 7. Availability strip ─────────────────────── */}
@@ -618,7 +619,7 @@ export function Showcase({
       <MobileStickyCta progress={hp} price={price} onClick={() => openBrief()} label={ctaLabel} reduce={Boolean(reduce)} />
 
       <SendBriefDialog creator={creator} open={briefOpen} onOpenChange={setBriefOpen} presetEventDate={briefDate} surface={mode} />
-      <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} url={url} handle={creator.handle ?? creator.id} name={creator.full_name} line={`${role}, ${creator.sub_regions[0] ?? "Mumbai"}`} />
+      <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} url={url} handle={creator.handle ?? creator.id} name={creator.full_name} line={[role, area].filter(Boolean).join(", ")} />
       <Lightbox state={lb} onClose={() => setLb(null)} onIndex={(i) => setLb((s) => (s ? { ...s, index: i } : s))} />
     </div>
   );

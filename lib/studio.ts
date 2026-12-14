@@ -21,6 +21,7 @@ import type {
   PortfolioItem,
   ServiceMode,
 } from "@/lib/types";
+import { CITIES } from "@/lib/cities";
 
 export type StudioDraft = {
   full_name: string;
@@ -48,12 +49,6 @@ export type StudioDraft = {
   listing_status: ListingStatus;
   updated_at: string;
 };
-
-/** Preview-only placeholders — not treated as real uploads in quality checks */
-export const PREVIEW_AVATAR =
-  "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80";
-export const PREVIEW_COVER =
-  "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80";
 
 export function emptyStudioDraft(): StudioDraft {
   const categories = ["Wedding"];
@@ -158,12 +153,11 @@ export function draftToCreator(draft: StudioDraft): CreatorCardModel {
     id: "studio-draft",
     profile_id: "studio-draft",
     full_name: draft.full_name || "Your name",
-    email: "you@studio.local",
     // Keep empty when missing so quality checklist requires a real upload
     avatar_url: draft.avatar_url || "",
     bio: draft.bio || null,
     starting_price: fromPrice,
-    cities: ["Mumbai"],
+    cities: [CITIES[0].name],
     sub_regions: draft.sub_regions,
     categories: draft.categories,
     is_featured: draft.listing_status === "published",
