@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
+import { cityNames } from "@/lib/cities";
 
 const links = [
   { href: "/photographers", label: "Photographers" },
@@ -22,7 +23,7 @@ export function Footer() {
         <div className="flex items-center gap-4">
           <Logo size="sm" />
           <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-foreground/45">
-            Mumbai · 0% commission
+            {cityNames} · 0% commission
           </span>
         </div>
         <nav aria-label="Footer">

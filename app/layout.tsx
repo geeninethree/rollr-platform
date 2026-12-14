@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { ChromeGate } from "@/components/layout/chrome-gate";
+import { siteOrigin } from "@/lib/site";
 import "./globals.css";
 
 // Archivo variable with the width axis (62–125) so one family covers
@@ -23,59 +24,15 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-  "https://rollrgigs.vercel.app";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "ROLLR — Mumbai photographers, videographers & editors",
-    template: "%s · ROLLR",
-  },
-  description:
-    "Book Mumbai photographers, videographers and editors with 0% commission. List free in alpha · ₹299/mo when billing starts.",
+  metadataBase: new URL(siteOrigin()),
+  title: { default: "ROLLR | Photographers, videographers & editors", template: "%s | ROLLR" },
+  description: "Find photographers, videographers and editors. Browse portfolios and packages, and send a brief directly. 0% commission.",
   applicationName: "ROLLR",
-  keywords: [
-    "Mumbai photographer",
-    "Mumbai videographer",
-    "wedding photographer Mumbai",
-    "video editor Mumbai",
-    "zero commission",
-    "ROLLR",
-  ],
-  authors: [{ name: "ROLLR" }],
-  openGraph: {
-    title: "ROLLR — Mumbai visual creators",
-    description:
-      "Zero commission. Direct after accept. List free in alpha.",
-    locale: "en_IN",
-    type: "website",
-    siteName: "ROLLR",
-    url: siteUrl,
-    images: [
-      {
-        url: "/og.svg",
-        width: 1200,
-        height: 630,
-        alt: "ROLLR — Mumbai photographers, videographers & editors",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "ROLLR — Mumbai visual creators",
-    description:
-      "Zero-commission directory for Mumbai photographers, videographers and editors.",
-    images: ["/og.svg"],
-  },
-  icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  openGraph: { type: "website", siteName: "ROLLR", locale: "en_IN" },
+  twitter: { card: "summary_large_image" },
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }] },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {

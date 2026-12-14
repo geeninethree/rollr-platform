@@ -9,9 +9,10 @@ import { ContactSheetStory } from "@/components/discover/contact-sheet-story";
 import { CreatorCard } from "@/components/creators/creator-card";
 import { Reveal } from "@/components/motion/reveal";
 import { DIRECTORY_CATEGORIES, matchesCategory } from "@/lib/categories";
+import { cityNames } from "@/lib/cities";
 import { duration, ease } from "@/lib/motion";
 import { coverForMode } from "@/lib/portfolio";
-import { usePublishedCreators } from "@/lib/use-creators";
+import type { CreatorCardModel } from "@/lib/types";
 
 const u = (id: string) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=80`;
@@ -24,9 +25,8 @@ const FALLBACK_FRAMES = [
   u("photo-1501386761578-eac5c94b800a"),
 ];
 
-export function HomeView() {
+export function HomeView({ creators }: { creators: CreatorCardModel[] }) {
   const reduce = useReducedMotion();
-  const { creators } = usePublishedCreators();
 
   const frames = useMemo(() => {
     const urls = creators.flatMap((c) => [
@@ -48,12 +48,13 @@ export function HomeView() {
   }, [creators]);
 
   const fresh = useMemo(() => {
-    const picks = DIRECTORY_CATEGORIES.map((cat) => {
-      const c = creators.find((x) => matchesCategory(x, cat));
-      return c ? { c, cat } : null;
-    }).filter(Boolean) as { c: (typeof creators)[number]; cat: (typeof DIRECTORY_CATEGORIES)[number] }[];
     const seen = new Set<string>();
-    return picks.filter(({ c }) => (seen.has(c.id) ? false : (seen.add(c.id), true)));
+    return DIRECTORY_CATEGORIES.flatMap((cat) => {
+      const c = creators.find((creator) => !seen.has(creator.id) && matchesCategory(creator, cat));
+      if (!c) return [];
+      seen.add(c.id);
+      return [{ c, cat }];
+    });
   }, [creators]);
 
   const rise = (d: number) =>
@@ -87,14 +88,13 @@ export function HomeView() {
           ))}
         </motion.div>
         <motion.p {...rise(0)} className="text-overline text-primary">
-          Mumbai · 0% commission · alpha
+          {cityNames} · 0% commission · alpha
         </motion.p>
         <motion.h1
           {...rise(0.05)}
           className="display-xl mt-3 max-w-[16ch] text-[3.4rem] sm:text-[5rem] lg:text-[6.25rem]"
         >
-          Mumbai&apos;s photographers, videographers{" "}
-          <span className="text-primary">&amp;</span> editors.
+          Photographers, videographers <span className="text-primary">&amp;</span> editors in {cityNames}.
         </motion.h1>
         <motion.p
           {...rise(0.1)}

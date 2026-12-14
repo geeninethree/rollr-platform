@@ -1,11 +1,13 @@
 import { CategoryView } from "@/components/discover/category-view";
+import { loadDirectory } from "@/lib/public-directory";
+import { cityNames } from "@/lib/cities";
 
 export const metadata = {
-  title: "Videographers in Mumbai",
-  description:
-    "Mumbai videographers for wedding films, events, reels and live music. Browse, open a profile, send a brief, 0% commission.",
+  title: `Videographers in ${cityNames}`,
+  description: `Find videographers in ${cityNames}. Browse portfolios and packages. Send a brief directly.`,
+  alternates: { canonical: "/videographers" },
 };
 
-export default function VideographersPage() {
-  return <CategoryView slug="videographers" />;
+export default async function VideographersPage() {
+  return <CategoryView slug="videographers" {...await loadDirectory()} />;
 }

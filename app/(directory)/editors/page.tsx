@@ -1,11 +1,13 @@
 import { CategoryView } from "@/components/discover/category-view";
+import { loadDirectory } from "@/lib/public-directory";
+import { cityNames } from "@/lib/cities";
 
 export const metadata = {
-  title: "Editors in Mumbai",
-  description:
-    "Mumbai video editors, colourists and post specialists. Browse, open a profile, send a brief, 0% commission.",
+  title: `Editors in ${cityNames}`,
+  description: `Find editors in ${cityNames}. Browse portfolios and packages. Send a brief directly.`,
+  alternates: { canonical: "/editors" },
 };
 
-export default function EditorsPage() {
-  return <CategoryView slug="editors" />;
+export default async function EditorsPage() {
+  return <CategoryView slug="editors" {...await loadDirectory()} />;
 }

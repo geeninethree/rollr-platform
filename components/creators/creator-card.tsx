@@ -7,7 +7,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { displayPriceForMode, isHybrid, priceLabelFrom } from "@/lib/format";
 import { coverForMode, featuredUrls } from "@/lib/portfolio";
 import { shootMediaOf } from "@/lib/categories";
-import { pressScale, reveal, spring } from "@/lib/motion";
+import { pressScale, spring } from "@/lib/motion";
 import type { CreatorCardModel, ServiceMode, ShootMedium } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { HeartButton } from "@/components/shortlist/heart-button";
@@ -91,6 +91,7 @@ export function CreatorCard({
         ? "Video"
         : "Photo";
   const extra = isHybrid(creator) ? (isEdit ? " · also shoots" : " · also edits") : "";
+  const area = creator.sub_regions.slice(0, 2).join(" · ") || creator.cities.join(", ");
 
   const start = () => {
     setArmed(true);
@@ -100,10 +101,6 @@ export function CreatorCard({
 
   return (
     <motion.div
-      initial={reduce ? false : reveal.hidden}
-      whileInView={reduce ? undefined : reveal.shown}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ ...reveal.transition, delay: (index % 3) * 0.06 }}
       whileTap={reduce ? undefined : { scale: pressScale }}
       className="min-w-0"
     >
@@ -177,9 +174,7 @@ export function CreatorCard({
         <p className="mt-1 truncate font-mono text-[10px] uppercase tracking-wider text-foreground/45">
           {role}
           {extra}
-          {creator.sub_regions[0]
-            ? ` · ${creator.sub_regions.slice(0, 2).join(" · ")}`
-            : ""}
+          {area && ` · ${area}`}
           {creator.review_count > 0
             ? ` · ★ ${creator.rating.toFixed(1)}`
             : " · New"}

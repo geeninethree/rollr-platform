@@ -3,7 +3,7 @@ import { DEMO_DATA } from "@/lib/demo";
 import { fetchCreatorByHandle } from "@/lib/directory";
 import { MOCK_CREATORS } from "@/lib/mock-data";
 import { fetchPublishedReviews, type Review } from "@/lib/reviews";
-import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { getSupabasePublicClient } from "@/lib/supabase/public";
 import type { CreatorCardModel } from "@/lib/types";
 
 export type VerifiedReview = Review & { verified: boolean };
@@ -40,7 +40,7 @@ const DEMO_REVIEWS: Omit<VerifiedReview, "creator_id">[] = [
 /** Loads a creator for the public showcase (/@handle). Cached per request. */
 export const loadShowcase = cache(async (handle: string) => {
   const h = handle.toLowerCase().replace(/^@/, "");
-  const supabase = getSupabaseServerClient();
+  const supabase = getSupabasePublicClient();
   let creator: CreatorCardModel | null = null;
   let reviews: VerifiedReview[] = [];
   if (supabase) {
@@ -55,24 +55,22 @@ export const loadShowcase = cache(async (handle: string) => {
     }
   }
   if (!creator && DEMO_DATA) {
-    creator = MOCK_CREATORS.find((c) => c.handle === h || c.id === h) ?? null;
-    if (creator) {
-      reviews =
-        creator.review_count > 0
-          ? DEMO_REVIEWS.map((r) => ({ ...r, creator_id: creator!.id }))
-          : [];
+    const sample = MOCK_CREATORS.find((c) => c.handle === h || c.id === h);
+    if (sample) {
+      return {
+        creator: sample,
+        reviews: sample.review_count > 0
+          ? DEMO_REVIEWS.map((review) => ({ ...review, creator_id: sample.id }))
+          : [],
+        isDemo: true,
+      };
     }
   }
-  return { creator, reviews };
+  return { creator, reviews, isDemo: false };
 });
 
-export function siteOrigin() {
-  return (
-    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-    "https://rollrgigs.vercel.app"
-  );
-}
+export { siteOrigin } from "@/lib/site";
 
 export function showcasePath(handle: string) {
-  return `/@${handle}`;
+  return `/@${encodeURIComponent(handle)}`;
 }

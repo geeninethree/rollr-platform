@@ -47,7 +47,8 @@ function StaggerText({ text, className, delay = 0 }: { text: string; className?:
   const reduce = useReducedMotion();
   if (reduce) return <span className={className}>{text}</span>;
   return (
-    <span className={className} aria-label={text}>
+    <span className={className}>
+      <span className="sr-only">{text}</span>
       {text.split(" ").map((word, wi, arr) => (
         <span key={wi} className="inline-block overflow-hidden pb-[0.06em] align-bottom" aria-hidden>
           {word.split("").map((ch, ci) => (

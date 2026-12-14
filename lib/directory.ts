@@ -1,3 +1,4 @@
+import { CITIES } from "@/lib/cities";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   computeQualityScore,
@@ -113,7 +114,7 @@ export function rowToCreatorCard(row: Row): CreatorCardModel {
     avatar_url: profile?.avatar_url || null,
     bio: row.bio,
     starting_price: fromPrice,
-    cities: row.cities?.length ? row.cities : ["Mumbai"],
+    cities: row.cities?.length ? row.cities : [CITIES[0].name],
     sub_regions: row.sub_regions || [],
     categories,
     is_featured: Boolean(row.is_featured),
@@ -123,7 +124,7 @@ export function rowToCreatorCard(row: Row): CreatorCardModel {
       finalWorks[0]?.url ||
       "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80",
     portfolio: shootUrls.length ? shootUrls : finalWorks.map((w) => w.url),
-    tagline: row.tagline || "Mumbai visual creator",
+    tagline: row.tagline || "Visual creator",
     rating: Number(row.rating_avg ?? 0) || 0,
     review_count: Number(row.review_count ?? 0) || 0,
     response_label: "Message after brief accept",
@@ -279,11 +280,35 @@ export async function fetchPublishedCreators(
   return { creators };
 }
 
+/** Read all published showcase identifiers, including past the PostgREST row limit. */
+export async function fetchPublishedShowcaseHandles(supabase: SupabaseClient) {
+  const handles: string[] = [];
+  let lastId: string | undefined;
+  for (;;) {
+    let query = supabase
+      .from("creator_profiles")
+      .select("id, handle, profiles!inner(full_name)")
+      .eq("listing_status", "published")
+      .order("id")
+      .limit(500);
+    if (lastId) query = query.gt("id", lastId);
+
+    const { data, error } = await query;
+    if (error) throw new Error("Could not load published showcases for the sitemap.");
+    if (!data.length) return handles;
+
+    handles.push(...data.map((row) => row.handle || row.id));
+    lastId = data[data.length - 1].id;
+  }
+}
+
 export async function fetchCreatorByHandle(
   supabase: SupabaseClient,
   handle: string
 ) {
-  return fetchCreatorById(supabase, handle.toLowerCase(), "handle");
+  // Older published profiles may have no handle and use their ID in showcase links.
+  const isId = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(handle);
+  return fetchCreatorById(supabase, handle.toLowerCase(), isId ? "id" : "handle");
 }
 
 export async function fetchCreatorById(
@@ -377,11 +402,11 @@ export async function fetchCreatorById(
         )
       `
       )
-      .eq("id", id)
+      .eq(column, id)
       .maybeSingle();
 
     if (retry.error) return { creator: null, error: retry.error.message };
-    if (!retry.data) return { creator: null };
+    if (!retry.data || retry.data.listing_status !== "published") return { creator: null };
     return {
       creator: rowToCreatorCard({
         ...(retry.data as unknown as Row),
@@ -393,7 +418,7 @@ export async function fetchCreatorById(
   if (!data) return { creator: null };
   // RLS only returns published (or owner/admin). Treat non-published as missing for public.
   const row = data as unknown as Row;
-  if (row.listing_status && row.listing_status !== "published") {
+  if (row.listing_status !== "published") {
     return { creator: null };
   }
   return { creator: rowToCreatorCard(row) };
