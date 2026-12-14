@@ -11,3 +11,12 @@ Read **DESIGN.md** before touching any UI. It is the source of truth for colours
 - Schema changes go in a new numbered file in `supabase/migrations/`; never edit applied migrations.
 - Never commit secrets; `.env*` values are never printed or logged.
 - Before finishing: `npx tsc --noEmit && npm run lint && npm run build`.
+
+## Rules for coding agents
+- Never open, read, print or edit any `.env*` file (`.env`, `.env.local`, `.env.example`, ...). If you need a new variable, document its name in `docs/ENV.md`; never include values.
+- Never `git push`, never deploy, never create accounts or sign up for services, never touch `main`. Commit only on the branch you are on, in small logical commits.
+- No new paid services or paid plans. Free tiers only; prefer what is already in the stack.
+- Copy: say "photographers", never "shooters". Plain, human, short. No jargon, no "AI speak". Keep internal identifiers such as `shootPrice`, `shootersOnly`, `ServiceMode "shoot"`.
+- Design: follow DESIGN.md (Contact Sheet). Cities come from config (`lib/cities.ts`), never hard-coded into layouts or themed around one city.
+- Run `npx tsc --noEmit`, `npm run lint` and `npm run build` (with `NEXT_PUBLIC_DEMO_DATA=1` set in the process environment only) before you finish. Fix what you break.
+- Do not commit `package-lock.json` changes unless you changed dependencies on purpose.
