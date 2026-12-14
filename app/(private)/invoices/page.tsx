@@ -107,7 +107,7 @@ function InvoicesInner() {
     if (inv.error) setError(inv.error);
     setInvoices(inv.invoices);
 
-    const briefs = await fetchMyInquiries(supabase, user.id);
+    const briefs = await fetchMyInquiries();
     setAccepted(briefs.items.filter((i) => i.status === "accepted"));
 
     if (prefillInquiry) {

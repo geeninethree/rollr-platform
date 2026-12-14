@@ -1,14 +1,53 @@
 import { NextResponse } from "next/server";
 import { DEMO_DATA } from "@/lib/demo";
-import { normalizePhone, readVerifiedPhone } from "@/lib/auth-phone";
-import { bandById } from "@/lib/budget";
+import { readVerifiedPhone } from "@/lib/auth-phone";
+import { bandById, fitsBudget } from "@/lib/budget";
+import { isBusy } from "@/lib/busy-dates";
+import { BRIEF_ID, briefActor, briefJson, creatorPhone, demoBriefs, maskContact, ownedBriefs, publicBrief } from "@/lib/briefs-server";
+import { displayPriceForMode } from "@/lib/format";
+import { getCreatorById } from "@/lib/mock-data";
 import { notifyNewBrief } from "@/lib/notify";
 import { hashRateKey, limit } from "@/lib/rate-limit";
 import { clientIp, getRouteSupabase, getServiceSupabase } from "@/lib/server-supabase";
 import { verifyTurnstile } from "@/lib/turnstile";
+import type { BriefType, Inquiry } from "@/lib/types";
 
 const BRIEF_TYPES = new Set(["shoot", "edit", "full_package"]);
-const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+export async function GET(req: Request) {
+  const side = new URL(req.url).searchParams.get("as") === "creator" ? "creator" : "client";
+  const actor = await briefActor(req, side);
+  if (actor.error) return actor.error;
+  if (!actor.svc) {
+    const briefs = Array.from(demoBriefs.values(), ({ brief }) => brief)
+      .filter((brief) => brief.client_whatsapp === actor.phone).reverse().map(publicBrief);
+    return briefJson({ briefs, demo: true, hasCreatorPhone: true, listingIds: [] });
+  }
+  if (side === "creator" && !actor.listingIds.length) {
+    return briefJson({ briefs: [], listingIds: [] });
+  }
+  const { svc } = actor;
+  try {
+    const [{ data, error }, phone] = await Promise.all([
+      ownedBriefs({ ...actor, svc }, side).order("created_at", { ascending: false }),
+      side === "creator" && actor.userId ? creatorPhone(svc, actor.userId) : null,
+    ]);
+    if (error) throw error;
+    return briefJson({
+      briefs: (data as Inquiry[]).map((row) => ({
+        ...publicBrief(row),
+        // The creator's existing quote, invoice and booking tools use these fields.
+        ...(side === "creator" && row.status === "accepted"
+          ? { client_whatsapp: row.client_whatsapp, client_email: row.client_email }
+          : {}),
+      })),
+      listingIds: actor.listingIds,
+      hasCreatorPhone: Boolean(phone),
+    });
+  } catch {
+    return briefJson({ error: "Couldn’t load your briefs. Try again." }, 503);
+  }
+}
 
 /**
  * The only way to create a brief (00023 removed anon insert):
@@ -20,20 +59,23 @@ export async function POST(req: Request) {
   const body: Record<string, unknown> | null = await req.json().catch(() => null);
   const field = (key: string) => typeof body?.[key] === "string" ? body[key].trim() : "";
   const creatorId = field("creator_id");
-  const name = field("client_name");
-  const digits = normalizePhone(field("client_whatsapp"));
-  const message = field("message");
+  const verified = await readVerifiedPhone(req);
+  if (!verified) {
+    return briefJson({ ok: false, error: "Verify your WhatsApp to send this brief." }, 401);
+  }
+  const { name, phone: digits } = verified;
+  const message = maskContact(field("message"));
   const type = field("brief_type");
   const date = field("event_date");
   const bandId = field("budget_band");
   const band = bandById(bandId);
   const svc = getServiceSupabase();
   const demo = DEMO_DATA && !svc;
-  if (!creatorId || (!demo && !UUID.test(creatorId)) || !name || !/^\d{11,15}$/.test(digits) || !message || message.length > 4000) {
+  if (!creatorId || (!demo && !BRIEF_ID.test(creatorId)) || !field("message") || field("message").length > 4000 || message.length > 4000) {
     return NextResponse.json({ ok: false, error: "Missing fields" }, { status: 400 });
   }
   if (body?.consent !== true) {
-    return NextResponse.json({ ok: false, error: "Please agree to share your brief and contact details." }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Please agree to share your brief and WhatsApp number." }, { status: 400 });
   }
   if (!BRIEF_TYPES.has(type)) {
     return NextResponse.json({ ok: false, error: "Bad brief type" }, { status: 400 });
@@ -59,39 +101,47 @@ export async function POST(req: Request) {
   const ts = await verifyTurnstile(field("turnstile"), ip, "brief");
   if (!ts.ok) return NextResponse.json({ ok: false, error: ts.error }, { status: 403 });
 
+  const fields = {
+      creator_id: creatorId,
+      creator_name: "Creator", // Filled from the listing by the insert trigger.
+      client_name: maskContact(name),
+      client_whatsapp: digits,
+      brief_type: type as BriefType,
+      event_date: date,
+      location: maskContact(field("location").slice(0, 120)),
+      category: maskContact(field("category").slice(0, 80)),
+      budget: band?.label ?? (maskContact(field("budget").slice(0, 80)) || undefined),
+      message,
+      status: "pending" as const,
+  };
   if (!svc) {
-    if (demo) {
-      // Demo build: pretend success so the flow can be shown end to end.
-      return NextResponse.json({ ok: true, id: `demo-${Date.now().toString(36)}` });
+    if (!demo) return NextResponse.json({ ok: false, error: "Briefs are unavailable." }, { status: 503 });
+    const creator = getCreatorById(creatorId);
+    if (!creator || creator.listing_status !== "published") {
+      return briefJson({ ok: false, error: "This creator is not live on the directory yet." }, 409);
     }
-    return NextResponse.json({ ok: false, error: "Briefs are not configured yet." }, { status: 503 });
+    if (date && isBusy(creator.busy_dates, date)) return briefJson({ ok: false, error: "They’re booked on that date. Pick another date." }, 409);
+    if (band && !fitsBudget(displayPriceForMode(creator, type === "edit" ? "edit" : "shoot"), band)) {
+      return briefJson({ ok: false, error: "This budget is below their starting price." }, 409);
+    }
+    const id = crypto.randomUUID();
+    const now = new Date().toISOString();
+    demoBriefs.set(id, { brief: { ...fields, id, creator_name: creator.full_name, created_at: now, updated_at: now }, messages: [] });
+    return briefJson({ ok: true, id });
   }
 
   const route = await getRouteSupabase();
   const userId = route ? (await route.auth.getUser()).data.user?.id ?? null : null;
-  const verified = await readVerifiedPhone(req);
-
   const { data, error } = await svc
     .from("inquiries")
     .insert({
-      creator_id: creatorId,
-      creator_name: "Creator", // Filled from the listing by the insert trigger.
-      client_name: name.slice(0, 120),
-      client_whatsapp: digits,
-      client_email: field("client_email").slice(0, 200) || null,
+      ...fields,
       client_user_id: userId,
-      client_verified: Boolean(verified && verified.phone === digits),
-      brief_type: type,
-      event_date: date,
-      location: field("location").slice(0, 120),
-      category: field("category").slice(0, 80),
-      budget: band?.label ?? (field("budget").slice(0, 80) || null),
+      client_verified: true,
       budget_band: band?.id ?? null,
-      message,
-      status: "pending",
       source_ip_hash: ipKey,
     })
-    .select("id, thread_token")
+    .select("id")
     .single();
 
   if (error) {
@@ -114,5 +164,5 @@ export async function POST(req: Request) {
   // Finish the send before returning. A saved brief remains available in Inbox
   // even if the optional email provider is unavailable.
   await notifyNewBrief(svc, data.id).catch(() => console.warn("[api/briefs] notification failed"));
-  return NextResponse.json({ ok: true, id: data.id, thread_token: data.thread_token });
+  return briefJson({ ok: true, id: data.id });
 }

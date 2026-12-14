@@ -1,436 +1,191 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import Link from "next/link";
-import {
-  CheckCircle2,
-  ExternalLink,
-  FileText,
-  Inbox,
-  Loader2,
-  MessageCircle,
-  XCircle,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { BriefStatus, BriefThread } from "@/components/inquiry/brief-thread";
+import { ClientOnboarding } from "@/components/onboarding/client-onboarding";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  briefTypeLabel,
-  creatorToClientWhatsAppUrl,
-  formatDateIn,
-} from "@/lib/format";
-import {
-  INQUIRIES_CHANGED,
-  fetchMyInquiries,
-  listInquiries,
-  setInquiryStatusRemote,
-} from "@/lib/inquiries";
+import { Input } from "@/components/ui/input";
+import { briefTypeLabel, formatDateIn } from "@/lib/format";
+import { fetchMyInquiries, INQUIRIES_CHANGED } from "@/lib/inquiries";
 import { markJobCompleteAndCreateReviewLink } from "@/lib/reviews";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { Inquiry } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export function CreatorInbox() {
-  const [items, setItems] = useState<Inquiry[]>([]);
-  const [filter, setFilter] = useState<
-    "all" | "pending" | "accepted" | "declined"
-  >("all");
-  const [loading, setLoading] = useState(true);
-  const [source, setSource] = useState<"supabase" | "local">("local");
-  const [error, setError] = useState<string | null>(null);
-  const [signedIn, setSignedIn] = useState(false);
+type Filter = "all" | Inquiry["status"];
+
+export function CreatorInbox({ initialBrief, demo }: { initialBrief?: string; demo: boolean }) {
+  const [items, setItems] = useState<Inquiry[]>();
+  const [filter, setFilter] = useState<Filter>("all");
+  const [open, setOpen] = useState(initialBrief);
+  const [busy, setBusy] = useState<string>();
+  const [error, setError] = useState("");
+  const [verify, setVerify] = useState(false);
+  const [hasCreatorPhone, setHasCreatorPhone] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [addingPhone, setAddingPhone] = useState<string>();
+  const phoneId = useId();
 
   const refresh = useCallback(async () => {
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) {
-      setItems(listInquiries());
-      setSource("local");
-      setSignedIn(false);
-      setLoading(false);
-      return;
-    }
-
-    const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user) {
-      setItems(listInquiries());
-      setSource("local");
-      setSignedIn(false);
-      setError(null);
-      setLoading(false);
-      return;
-    }
-
-    setSignedIn(true);
-    const result = await fetchMyInquiries(supabase, auth.user.id);
+    const result = await fetchMyInquiries();
+    setVerify(demo && Boolean(result.needsVerification));
     if (result.error) {
       setError(result.error);
-      // merge remote error with local so nothing is lost
-      const local = listInquiries();
-      const byId = new Map<string, Inquiry>();
-      for (const i of [...result.items, ...local]) byId.set(i.id, i);
-      setItems(
-        Array.from(byId.values()).sort(
-          (a, b) =>
-            new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-        )
-      );
-      setSource(result.items.length ? "supabase" : "local");
-    } else {
-      setError(null);
-      setItems(result.items);
-      setSource(result.listingIds.length ? "supabase" : "local");
-      if (result.listingIds.length === 0 && result.items.length === 0) {
-        setItems(listInquiries());
-        setSource("local");
-      }
+      if (result.needsVerification) setItems(undefined);
+      return;
     }
-    setLoading(false);
-  }, []);
+    setError("");
+    setHasCreatorPhone(result.hasCreatorPhone);
+    setItems(result.items);
+  }, [demo]);
 
   useEffect(() => {
     void refresh();
-    const onChange = () => void refresh();
-    window.addEventListener(INQUIRIES_CHANGED, onChange);
-    window.addEventListener("storage", onChange);
-    return () => {
-      window.removeEventListener(INQUIRIES_CHANGED, onChange);
-      window.removeEventListener("storage", onChange);
-    };
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
   }, [refresh]);
 
-  const visible = items.filter((i) =>
-    filter === "all" ? true : i.status === filter
-  );
-  const pendingCount = items.filter((i) => i.status === "pending").length;
-
-  async function accept(inquiry: Inquiry) {
-    const supabase = getSupabaseBrowserClient();
-    const result = await setInquiryStatusRemote(
-      supabase,
-      inquiry.id,
-      "accepted"
-    );
-    const updated = result.inquiry;
-    if (!updated) {
-      setError(result.error || "Could not accept brief.");
+  async function changeStatus(id: string, status: "accepted" | "declined") {
+    if (busy) return;
+    if (status === "accepted" && !hasCreatorPhone && addingPhone !== id) {
+      setAddingPhone(id);
+      setPhone("");
       return;
     }
-    if (result.error) {
-      setError(`Accepted locally; sync note: ${result.error}`);
+    setBusy(id);
+    setError("");
+    try {
+      const response = await fetch(`/api/briefs/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status, phone: addingPhone === id ? phone : undefined }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      setAddingPhone(undefined);
+      setPhone("");
+      setFilter("all");
+      setOpen(id);
+      await refresh();
+      window.dispatchEvent(new Event(INQUIRIES_CHANGED));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn’t update this brief. Try again.");
+    } finally {
+      setBusy(undefined);
     }
-    await refresh();
-    if (!updated.client_whatsapp?.trim()) {
-      setError("Accepted, but client WhatsApp is missing on this brief.");
-      return;
-    }
-    const url = creatorToClientWhatsAppUrl({
-      clientWhatsapp: updated.client_whatsapp,
-      clientName: updated.client_name,
-      creatorName: updated.creator_name,
-      briefType: updated.brief_type,
-      eventDate: updated.event_date,
-      location: updated.location,
-    });
-    window.open(url, "_blank", "noopener,noreferrer");
-  }
-
-  async function decline(id: string) {
-    const supabase = getSupabaseBrowserClient();
-    const result = await setInquiryStatusRemote(supabase, id, "declined");
-    if (result.error && !result.inquiry) {
-      setError(result.error);
-      return;
-    }
-    await refresh();
-  }
-
-  function openInvoice(inquiry: Inquiry) {
-    window.location.href = `/invoices?inquiry=${encodeURIComponent(inquiry.id)}`;
-  }
-
-  function openQuote(inquiry: Inquiry) {
-    window.location.href = `/quotes?inquiry=${encodeURIComponent(inquiry.id)}`;
-  }
-
-  function openBooking(inquiry: Inquiry) {
-    window.location.href = `/bookings?inquiry=${encodeURIComponent(inquiry.id)}`;
-  }
-
-  function openDelivery(inquiry: Inquiry) {
-    window.location.href = `/delivery?inquiry=${encodeURIComponent(inquiry.id)}`;
   }
 
   async function requestReview(inquiry: Inquiry) {
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
-    const result = await markJobCompleteAndCreateReviewLink(
-      supabase,
-      inquiry.id
-    );
+    const result = await markJobCompleteAndCreateReviewLink(supabase, inquiry.id);
     if (result.error || !result.url) {
-      setError(result.error || "Could not create review link");
+      setError(result.error || "Couldn’t create a review link.");
       return;
     }
+    const text = `Hi ${inquiry.client_name}, thanks for working with me via ROLLR. If you have a minute, please leave a review: ${result.url}`;
     try {
       await navigator.clipboard.writeText(result.url);
     } catch {
-      /* ignore */
+      // The review link is also in the WhatsApp message.
     }
-    // Open WhatsApp to client with review link
-    const phone = inquiry.client_whatsapp.replace(/\D/g, "");
-    const digits =
-      phone.length === 10 ? `91${phone}` : phone.startsWith("0") ? `91${phone.slice(1)}` : phone;
-    const text = `Hi ${inquiry.client_name}, thanks for working with me via ROLLR. If you have a minute, a short review helps other Mumbai clients: ${result.url}`;
-    window.open(
-      `https://wa.me/${digits}?text=${encodeURIComponent(text)}`,
-      "_blank",
-      "noopener,noreferrer"
-    );
-    await refresh();
+    try {
+      const response = await fetch(`/api/briefs/${inquiry.id}?as=creator`, { cache: "no-store" });
+      const { whatsappUrl } = await response.json();
+      if (!response.ok || !whatsappUrl) throw new Error();
+      const url = new URL(whatsappUrl);
+      url.searchParams.set("text", text);
+      window.open(url.href, "_blank", "noopener,noreferrer");
+    } catch {
+      setError(`Couldn’t open WhatsApp. Review link: ${result.url}`);
+    }
   }
 
+  const filters: Filter[] = ["all", "pending", "accepted", "declined"];
+  const visible = items?.filter((brief) => filter === "all" || brief.status === filter);
   return (
-    <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
-      <div className="space-y-2">
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
-          Creator inbox
-        </p>
-        <h1 className="text-3xl font-semibold tracking-tight">Brief inbox</h1>
-        <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Client briefs land here. Accept to open WhatsApp to the{" "}
-          <span className="text-foreground">client</span> — your number stays
-          private.
-          {source === "supabase"
-            ? " Synced to your account across devices."
-            : signedIn
-              ? " Sign in with the account that owns a published listing to see live briefs."
-              : " Sign in as a creator to receive briefs on every device."}
-        </p>
-        {!signedIn && (
-          <Button asChild size="sm" variant="outline" className="mt-1">
-            <Link href="/login?next=/inbox">Sign in to sync inbox</Link>
-          </Button>
-        )}
-      </div>
-
-      {error && (
-        <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100">
-          {error.includes("relation") ||
-          error.includes("schema") ||
-          error.includes("migration")
-            ? "Couldn’t sync your inbox right now. Try refreshing or signing in again."
-            : error}
-        </p>
-      )}
-
-      <div className="flex flex-wrap items-center gap-2">
-        {(
-          [
-            ["all", "All"],
-            ["pending", `Pending (${pendingCount})`],
-            ["accepted", "Accepted"],
-            ["declined", "Declined"],
-          ] as const
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setFilter(key)}
-            className={cn(
-              "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
-              filter === key
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-secondary text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {label}
-          </button>
-        ))}
-        <Button asChild variant="outline" size="sm" className="ml-auto">
-          <Link href="/">Back to Discover</Link>
-        </Button>
-      </div>
-
-      {loading ? (
-        <div className="flex items-center gap-2 py-12 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Loading briefs…
-        </div>
-      ) : visible.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border bg-card/40 px-6 py-16 text-center">
-          <Inbox className="mx-auto h-8 w-8 text-muted-foreground" />
-          <p className="mt-3 text-sm font-medium">No briefs here yet</p>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
-            Publish your portfolio, share your profile link, and clients use{" "}
-            <strong className="text-foreground">Send brief</strong>. Accept here
-            to WhatsApp them.
-          </p>
-        </div>
-      ) : (
-        <ul className="space-y-4">
-          {visible.map((inquiry) => (
-            <li key={inquiry.id}>
-              <Card className="border-border bg-card">
-                <CardHeader className="pb-2">
+    <div className="page-shell max-w-3xl space-y-5 py-8 sm:py-12">
+      <h1 className="display-xl text-4xl">Brief inbox</h1>
+      {demo && <p className="text-sm text-muted-foreground">Demo inbox for briefs sent with your verified number.</p>}
+      {verify ? <ClientOnboarding onVerified={refresh} /> : (
+        <>
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          <div className="flex flex-wrap gap-2" aria-label="Filter briefs">
+            {filters.map((value) => (
+              <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
+                className={cn("min-h-11 rounded-sm border border-line px-3 text-sm capitalize", filter === value && "border-primary bg-primary text-primary-foreground")}>
+                {value}
+              </button>
+            ))}
+            <Button type="button" className="min-h-11" variant="ghost" onClick={() => void refresh()}>Refresh</Button>
+          </div>
+          {visible ? visible.length ? (
+            <ul className="divide-y divide-line border-y border-line">
+              {visible.map((brief) => (
+                <li key={brief.id} className="space-y-3 py-5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <CardTitle className="text-base">
-                        {inquiry.client_name}{" "}
-                        <span className="font-normal text-muted-foreground">
-                          → {inquiry.creator_name}
-                        </span>
-                      </CardTitle>
-                      <CardDescription className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-                        <span>{briefTypeLabel(inquiry.brief_type)}</span>
-                        <span>{inquiry.category}</span>
-                        <span>{inquiry.location}</span>
-                        {inquiry.event_date && (
-                          <span>{formatDateIn(inquiry.event_date)}</span>
-                        )}
-                      </CardDescription>
-                    </div>
-                    <StatusBadge status={inquiry.status} />
+                    <h2 className="min-w-0 break-words font-semibold">{brief.client_name} · {brief.creator_name}</h2>
+                    <BriefStatus status={brief.status} />
                   </div>
-                </CardHeader>
-                <CardContent className="space-y-3 text-sm">
-                  <p className="leading-relaxed text-muted-foreground">
-                    {inquiry.message}
+                  <p className="text-sm text-muted-foreground">
+                    {[briefTypeLabel(brief.brief_type), brief.category, brief.location].filter(Boolean).join(" · ")}
+                    {brief.event_date && <span className="font-mono"> · {formatDateIn(brief.event_date)}</span>}
+                    {brief.budget && <span className="font-mono"> · {brief.budget}</span>}
                   </p>
-                  {inquiry.budget && (
-                    <p className="text-xs text-muted-foreground">
-                      Budget:{" "}
-                      <span className="text-foreground">{inquiry.budget}</span>
-                    </p>
-                  )}
-                  {inquiry.status === "accepted" && (
-                    <div className="space-y-2 rounded-lg border border-primary/30 bg-primary/10 p-3 text-xs">
-                      <p className="font-medium text-foreground">
-                        Client WhatsApp (shared after accept)
-                      </p>
-                      <p className="font-mono text-muted-foreground">
-                        {inquiry.client_whatsapp}
-                      </p>
+                  <p className="whitespace-pre-wrap text-sm [overflow-wrap:anywhere]">{brief.message}</p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="button" variant="outline" className="min-h-11"
+                      aria-expanded={open === brief.id} aria-controls={`thread-${brief.id}`}
+                      onClick={() => setOpen(open === brief.id ? undefined : brief.id)}>
+                      {open === brief.id ? "Hide thread" : "View thread"}
+                    </Button>
+                    {brief.status === "pending" && (
+                      <>
+                        <Button type="button" className="min-h-11" disabled={Boolean(busy) || addingPhone === brief.id}
+                          onClick={() => void changeStatus(brief.id, "accepted")}>Accept</Button>
+                        <Button type="button" variant="outline" className="min-h-11" disabled={Boolean(busy)}
+                          onClick={() => void changeStatus(brief.id, "declined")}>Decline</Button>
+                      </>
+                    )}
+                    {brief.status === "accepted" && !demo && (
+                      <>
+                        <Button type="button" variant="outline" className="min-h-11"
+                          onClick={() => void requestReview(brief)}>Request review</Button>
+                        {["Invoice", "Quote", "Booking", "Delivery"].map((label) => (
+                          <Button key={label} asChild variant="ghost" className="min-h-11">
+                            <Link href={`/${label.toLowerCase()}${label === "Delivery" ? "" : "s"}?inquiry=${brief.id}`}>{label}</Link>
+                          </Button>
+                        ))}
+                      </>
+                    )}
+                  </div>
+                  {addingPhone === brief.id && brief.status === "pending" && (
+                    <form className="space-y-2" onSubmit={(event) => {
+                      event.preventDefault();
+                      void changeStatus(brief.id, "accepted");
+                    }}>
+                      <label htmlFor={phoneId} className="text-sm font-medium">Your WhatsApp number</label>
+                      <Input id={phoneId} type="tel" autoComplete="tel" required maxLength={32}
+                        className="min-h-11 max-w-xs" value={phone} onChange={(event) => setPhone(event.target.value)} />
+                      <p className="text-xs text-muted-foreground">The client can open WhatsApp with you after you accept.</p>
                       <div className="flex flex-wrap gap-2">
-                        <Button asChild size="sm" className="font-semibold">
-                          <a
-                            href={creatorToClientWhatsAppUrl({
-                              clientWhatsapp: inquiry.client_whatsapp,
-                              clientName: inquiry.client_name,
-                              creatorName: inquiry.creator_name,
-                              briefType: inquiry.brief_type,
-                              eventDate: inquiry.event_date,
-                              location: inquiry.location,
-                            })}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            <MessageCircle className="h-4 w-4" />
-                            WhatsApp client
-                            <ExternalLink className="h-3.5 w-3.5 opacity-70" />
-                          </a>
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => void requestReview(inquiry)}
-                        >
-                          Job done · request review
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => openInvoice(inquiry)}
-                        >
-                          <FileText className="h-4 w-4" />
-                          Invoice
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => openQuote(inquiry)}
-                        >
-                          Quote
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => openBooking(inquiry)}
-                        >
-                          Booking
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => openDelivery(inquiry)}
-                        >
-                          Delivery
-                        </Button>
+                        <Button type="submit" className="min-h-11" disabled={Boolean(busy)}>Save and accept</Button>
+                        <Button type="button" variant="outline" className="min-h-11" disabled={Boolean(busy)}
+                          onClick={() => setAddingPhone(undefined)}>Cancel</Button>
                       </div>
-                      <p className="text-[11px] text-muted-foreground">
-                        After the job: review, invoice, delivery note — or send a
-                        quote / booking confirmation.
-                      </p>
-                    </div>
+                    </form>
                   )}
-                  {inquiry.status === "pending" && (
-                    <p className="text-[11px] text-muted-foreground">
-                      Client contact is hidden until you accept.
-                    </p>
-                  )}
-                </CardContent>
-                {inquiry.status === "pending" && (
-                  <CardFooter className="flex flex-wrap gap-2 border-t border-border/60 pt-3">
-                    <Button
-                      size="sm"
-                      className="font-semibold"
-                      onClick={() => void accept(inquiry)}
-                    >
-                      <CheckCircle2 className="h-4 w-4" />
-                      Accept & open WhatsApp
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => void decline(inquiry.id)}
-                    >
-                      <XCircle className="h-4 w-4" />
-                      Decline
-                    </Button>
-                  </CardFooter>
-                )}
-              </Card>
-            </li>
-          ))}
-        </ul>
+                  <div id={`thread-${brief.id}`} hidden={open !== brief.id}>
+                    {open === brief.id && <BriefThread key={`${brief.id}-${brief.status}`} id={brief.id} side="creator" />}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="text-sm text-muted-foreground">No briefs here yet.</p>
+          : !error && <p role="status" className="text-sm text-muted-foreground">Loading briefs…</p>}
+        </>
       )}
     </div>
-  );
-}
-
-function StatusBadge({ status }: { status: Inquiry["status"] }) {
-  if (status === "pending") {
-    return (
-      <Badge variant="outline" className="border-amber-500/40 text-amber-400">
-        Pending
-      </Badge>
-    );
-  }
-  if (status === "accepted") {
-    return (
-      <Badge className="bg-primary text-primary-foreground hover:bg-primary">
-        Accepted
-      </Badge>
-    );
-  }
-  return (
-    <Badge variant="secondary" className="text-muted-foreground">
-      Declined
-    </Badge>
   );
 }

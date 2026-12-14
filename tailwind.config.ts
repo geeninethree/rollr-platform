@@ -58,6 +58,7 @@ const config: Config = {
         paper: "hsl(var(--foreground))",
         amber: "hsl(var(--amber))",
         grease: "hsl(var(--grease))",
+        whatsapp: "#25d366",
         line: "hsl(var(--border))",
         chart: {
           "1": "hsl(var(--chart-1))",

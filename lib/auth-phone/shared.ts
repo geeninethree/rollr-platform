@@ -1,5 +1,6 @@
 /** Shared (client-safe) bits of the phone auth adapter. */
 export const PHONE_COOKIE = "rollr_phone";
+export const PHONE_ATTEMPT_COOKIE = "rollr_phone_attempt";
 export const VERIFY_PREFIX = "ROLLR";
 
 export function normalizePhone(raw: string): string {

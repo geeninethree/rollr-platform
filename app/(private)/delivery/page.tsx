@@ -65,7 +65,7 @@ export default function DeliveryPage() {
     const n = await fetchMyDeliveryNotes(supabase, user.id);
     if (n.error) setError(n.error);
     setNotes(n.notes);
-    const briefs = await fetchMyInquiries(supabase, user.id);
+    const briefs = await fetchMyInquiries();
     setAccepted(briefs.items.filter((i) => i.status === "accepted"));
     setLoading(false);
   }, [router]);

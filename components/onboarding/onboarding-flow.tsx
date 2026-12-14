@@ -151,7 +151,7 @@ export function OnboardingFlow({ initialStep, demo }: { initialStep?: number; de
     try {
       for (const file of picked) {
         const result = await uploadCreatorImage(file, "work");
-        if (!result.url) {
+        if (result.error !== undefined) {
           setUploadError({ message: result.error, signIn: result.signIn });
           break;
         }

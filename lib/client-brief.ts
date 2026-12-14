@@ -4,9 +4,6 @@
  */
 
 export type SavedClientBrief = {
-  client_name: string;
-  client_whatsapp: string;
-  client_email: string;
   /** Preferred default location when creator has no preference */
   location: string;
   budget: string;
@@ -33,8 +30,7 @@ export function getSavedClientBrief(): SavedClientBrief | null {
     if (!parsed || typeof parsed !== "object") return null;
     const field = (key: keyof SavedClientBrief) => typeof parsed[key] === "string" ? parsed[key] : "";
     return {
-      client_name: field("client_name"), client_whatsapp: field("client_whatsapp"),
-      client_email: field("client_email"), location: field("location"), budget: field("budget"),
+      location: field("location"), budget: field("budget"),
       message: field("message"), event_date: field("event_date"), updated_at: field("updated_at"),
     };
   } catch {
@@ -46,9 +42,6 @@ export function saveClientBrief(
   partial: Omit<SavedClientBrief, "updated_at">
 ): boolean {
   const next: SavedClientBrief = {
-    client_name: partial.client_name.trim(),
-    client_whatsapp: partial.client_whatsapp.trim(),
-    client_email: partial.client_email.trim(),
     location: partial.location.trim(),
     budget: partial.budget.trim(),
     message: partial.message.trim(),
@@ -76,6 +69,5 @@ export function clearSavedClientBrief() {
 }
 
 export function hasSavedClientBrief() {
-  const s = getSavedClientBrief();
-  return Boolean(s?.client_name && s?.client_whatsapp);
+  return Boolean(getSavedClientBrief());
 }

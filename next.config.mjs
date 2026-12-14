@@ -11,6 +11,8 @@ const nextConfig = {
   // Preserve Next 14's navigation cache and server-rendered metadata.
   experimental: { staleTimes: { dynamic: 30, static: 300 } },
   htmlLimitedBots: /.*/,
+  // Keep the HEIC decoder's embedded WASM loader on Node's module loader.
+  serverExternalPackages: ["heic-convert"],
   outputFileTracingIncludes: {
     "/api/upload": ["./assets/og/JetBrainsMono-Medium.ttf", "./assets/og/JetBrainsMono-OFL.txt"],
   },

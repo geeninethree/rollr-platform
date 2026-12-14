@@ -47,7 +47,7 @@ export async function fetchClientFolders(
     fetchMyQuotes(supabase, userId),
     fetchMyBookings(supabase, userId),
     fetchMyDeliveryNotes(supabase, userId),
-    fetchMyInquiries(supabase, userId),
+    fetchMyInquiries(),
   ]);
 
   const map = new Map<string, ClientFolder>();

@@ -67,7 +67,7 @@ export default function BookingsPage() {
     const b = await fetchMyBookings(supabase, user.id);
     if (b.error) setError(b.error);
     setBookings(b.bookings);
-    const briefs = await fetchMyInquiries(supabase, user.id);
+    const briefs = await fetchMyInquiries();
     setAccepted(briefs.items.filter((i) => i.status === "accepted" || i.status === "pending"));
     setLoading(false);
   }, [router]);

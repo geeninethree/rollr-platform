@@ -1,0 +1,162 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { ClientOnboarding } from "@/components/onboarding/client-onboarding";
+import { Button } from "@/components/ui/button";
+import { CONTACT_HINT, MESSAGE_MAX_LENGTH, type BriefSide, type BriefThread as Thread } from "@/lib/brief-thread";
+import { briefTypeLabel, formatDateIn } from "@/lib/format";
+
+export function BriefStatus({ status }: { status: Thread["brief"]["status"] }) {
+  return <span className="font-mono text-xs capitalize text-muted-foreground">{status}</span>;
+}
+
+export function BriefThread({ id, side }: { id: string; side: BriefSide }) {
+  const [thread, setThread] = useState<Thread>();
+  const [needsVerification, setNeedsVerification] = useState(false);
+  const [error, setError] = useState("");
+  const [sendError, setSendError] = useState("");
+  const [body, setBody] = useState("");
+  const [busy, setBusy] = useState(false);
+  const refreshed = useRef(0);
+  const inputId = useId();
+  const endpoint = `/api/briefs/${encodeURIComponent(id)}?as=${side}`;
+
+  const load = useCallback(async (signal?: AbortSignal) => {
+    const request = ++refreshed.current;
+    try {
+      const response = await fetch(endpoint, { signal, cache: "no-store" });
+      const data = await response.json();
+      if (signal?.aborted || request !== refreshed.current) return;
+      if (response.status === 401 && side === "client") {
+        setThread(undefined);
+        setNeedsVerification(true);
+        return;
+      }
+      setNeedsVerification(false);
+      if (!response.ok) {
+        if (response.status < 500) setThread(undefined);
+        setError(data.error);
+        return;
+      }
+      setError("");
+      setThread(data);
+    } catch {
+      if (!signal?.aborted && request === refreshed.current) setError("Couldn’t load this brief. Try again.");
+    }
+  }, [endpoint, side]);
+
+  const pending = thread?.brief.status === "pending";
+  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    if (!pending) return;
+    const controller = new AbortController();
+    const refresh = () => {
+      if (document.visibilityState === "visible") void load(controller.signal);
+    };
+    const timer = window.setInterval(refresh, 8000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [load, pending]);
+
+  const afterVerification = useCallback(() => { void load(); }, [load]);
+
+  async function send(event: React.FormEvent) {
+    event.preventDefault();
+    if (busy || !body.trim()) return;
+    setBusy(true);
+    setSendError("");
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ body }),
+      });
+      if (response.status === 401 || response.status === 409) {
+        await load();
+        return;
+      }
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      setBody("");
+      await load();
+    } catch (err) {
+      setSendError(err instanceof Error ? err.message : "Couldn’t send your message. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (needsVerification) return <ClientOnboarding onVerified={afterVerification} />;
+  if (!thread) return error ? (
+    <div className="space-y-2">
+      <p role="alert" className="text-sm text-muted-foreground">{error}</p>
+      <Button type="button" variant="outline" className="min-h-11" onClick={() => void load()}>Try again</Button>
+    </div>
+  ) : <p role="status" className="text-sm text-muted-foreground">Loading brief…</p>;
+
+  const { brief, messages, whatsappUrl } = thread;
+  return (
+    <section aria-label="Brief conversation" className="min-w-0 space-y-4">
+      {side === "client" && (
+        <header className="space-y-2">
+          <h2 className="break-words text-xl font-semibold">{brief.creator_name}</h2>
+          <p className="text-sm text-muted-foreground">
+            {[briefTypeLabel(brief.brief_type), brief.category, brief.location].filter(Boolean).join(" · ")}
+            {brief.event_date && <span className="font-mono"> · {formatDateIn(brief.event_date)}</span>}
+            {brief.budget && <span className="font-mono"> · {brief.budget}</span>}
+          </p>
+          <BriefStatus status={brief.status} />
+          <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{brief.message}</p>
+          <Link href={`/creators/${encodeURIComponent(brief.creator_id)}`}
+            className="inline-flex min-h-11 items-center text-sm text-primary hover:underline">View profile</Link>
+        </header>
+      )}
+      {whatsappUrl && (
+        <Button asChild className="min-h-11 bg-whatsapp text-ink hover:bg-whatsapp/90">
+          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">Open WhatsApp</a>
+        </Button>
+      )}
+      {brief.status === "accepted" && !whatsappUrl && (
+        <p className="text-sm text-muted-foreground">WhatsApp is unavailable for this brief.</p>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line">
+        <h3 className="text-sm font-semibold">Messages</h3>
+        <Button type="button" variant="ghost" className="min-h-11" onClick={() => void load()}>Refresh</Button>
+      </div>
+      {messages.length ? (
+        <ol className="divide-y divide-line" aria-live="polite" aria-relevant="additions text">
+          {messages.map((message) => (
+            <li key={message.id} className="space-y-1 py-3">
+              <p className="text-xs text-muted-foreground">
+                {message.sender === side ? "You" : side === "client" ? brief.creator_name : brief.client_name}
+                <time dateTime={message.created_at} className="ml-2 font-mono">
+                  {formatDateIn(message.created_at, { hour: "numeric", minute: "2-digit" })}
+                </time>
+              </p>
+              <p className="whitespace-pre-wrap text-sm [overflow-wrap:anywhere]">{message.body}</p>
+            </li>
+          ))}
+        </ol>
+      ) : <p className="text-sm text-muted-foreground">No replies yet.</p>}
+      {pending && (
+        <form className="space-y-2" onSubmit={(event) => void send(event)}>
+          <label htmlFor={inputId} className="text-sm font-medium">Message</label>
+          <textarea id={inputId} value={body} maxLength={MESSAGE_MAX_LENGTH} required rows={3}
+            aria-describedby={`${inputId}-hint`} onChange={(event) => setBody(event.target.value)}
+            className="block w-full rounded-sm border border-line bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary" />
+          <p id={`${inputId}-hint`} className="text-xs text-muted-foreground">{CONTACT_HINT}.</p>
+          {sendError && <p role="alert" className="text-sm text-destructive">{sendError}</p>}
+          <Button type="submit" className="min-h-11" disabled={busy || !body.trim()}>
+            {busy ? "Sending…" : "Send message"}
+          </Button>
+        </form>
+      )}
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+    </section>
+  );
+}

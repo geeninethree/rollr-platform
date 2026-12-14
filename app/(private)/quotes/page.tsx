@@ -94,7 +94,7 @@ function QuotesInner() {
     const q = await fetchMyQuotes(supabase, user.id);
     if (q.error) setError(q.error);
     setQuotes(q.quotes);
-    const briefs = await fetchMyInquiries(supabase, user.id);
+    const briefs = await fetchMyInquiries();
     setAccepted(
       briefs.items.filter(
         (i) => i.status === "accepted" || i.status === "pending"

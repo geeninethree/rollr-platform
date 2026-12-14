@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import sharp from "sharp";
+import sharp, { type OverlayOptions } from "sharp";
 import { LARGE_PHOTO_MESSAGE, MAX_PHOTO_BYTES } from "./upload-limits";
 
 export type ProcessKind = "avatar" | "cover" | "work";
@@ -54,7 +54,7 @@ function esc(s: string): string {
 }
 
 /** Render with the bundled font directly, so no installed fonts are needed. */
-async function watermarkLayers(width: number, height: number, label: string): Promise<sharp.OverlayOptions[]> {
+async function watermarkLayers(width: number, height: number, label: string): Promise<OverlayOptions[]> {
   const fontSize = Math.max(12, Math.round((width * WATERMARK.widthRatio) / Math.max(10, label.length * 0.62)));
   const margin = Math.max(1, Math.round(Math.min(width, height) * WATERMARK.marginRatio));
   const availableWidth = width - 2 * margin;

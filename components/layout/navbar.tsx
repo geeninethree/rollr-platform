@@ -89,8 +89,8 @@ export function Navbar() {
 
     let cancelled = false;
 
-    async function loadPending(userId: string) {
-      const result = await fetchMyInquiries(supabase!, userId);
+    async function loadPending() {
+      const result = await fetchMyInquiries();
       if (cancelled) return;
       const n = result.items.filter((i) => i.status === "pending").length;
       setPending(n);
@@ -124,7 +124,7 @@ export function Navbar() {
         if (data.role) setProfileRole(data.role);
       }
 
-      void loadPending(u.id);
+      void loadPending();
     }
 
     supabase.auth.getUser().then(({ data }) => {
@@ -139,7 +139,7 @@ export function Navbar() {
 
     const onInquiries = () => {
       void supabase.auth.getUser().then(({ data }) => {
-        if (data.user) void loadPending(data.user.id);
+        if (data.user) void loadPending();
       });
     };
     window.addEventListener(INQUIRIES_CHANGED, onInquiries);
