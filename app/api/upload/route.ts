@@ -18,7 +18,7 @@ const TOO_LARGE = "That photo is too large (max 25 MB).";
  * → original to PRIVATE storage, derivative to PUBLIC storage → returns the public URL.
  */
 export async function POST(req: Request) {
-  const route = getRouteSupabase();
+  const route = await getRouteSupabase();
   const user = route ? (await route.auth.getUser()).data.user : null;
   if (!user) return NextResponse.json({ ok: false, error: "Please sign in first." }, { status: 401 });
 

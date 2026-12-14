@@ -4,7 +4,7 @@ import { useEffect, useRef, type RefObject } from "react";
 
 const FOCUSABLE = 'a[href], button, input:not([type="hidden"]), select, textarea, iframe, [tabindex]';
 
-export function useModalFocus(ref: RefObject<HTMLElement>, open: boolean, close: () => void) {
+export function useModalFocus(ref: RefObject<HTMLElement | null>, open: boolean, close: () => void) {
   const closeRef = useRef(close);
   closeRef.current = close;
 

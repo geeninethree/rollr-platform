@@ -10,7 +10,7 @@ export type AuthProfile = {
 };
 
 export async function getSessionUser() {
-  const supabase = getSupabaseServerClient();
+  const supabase = await getSupabaseServerClient();
   if (!supabase) return null;
 
   const {
@@ -21,7 +21,7 @@ export async function getSessionUser() {
 }
 
 export async function getAuthProfile(): Promise<AuthProfile | null> {
-  const supabase = getSupabaseServerClient();
+  const supabase = await getSupabaseServerClient();
   if (!supabase) return null;
 
   const {

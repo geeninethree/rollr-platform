@@ -6,10 +6,11 @@ import { displayPriceForMode, formatPriceInr, hasService } from "@/lib/format";
 import { loadShowcase, loadShowcaseCreator, showcasePath, siteOrigin } from "@/lib/showcase";
 import { showcaseSchema } from "@/lib/showcase-schema";
 
-type Props = { params: { handle: string } };
+type Props = { params: Promise<{ handle: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { creator } = await loadShowcaseCreator(params.handle);
+  const { handle } = await params;
+  const { creator } = await loadShowcaseCreator(handle);
   if (!creator) return { title: "Not found", robots: { index: false, follow: false } };
   const mode = hasService(creator, "shoot") ? "shoot" : "edit";
   const price = displayPriceForMode(creator, mode);
@@ -36,7 +37,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ShowcasePage({ params }: Props) {
-  const { creator, reviews, isDemo } = await loadShowcase(params.handle);
+  const { handle } = await params;
+  const { creator, reviews, isDemo } = await loadShowcase(handle);
   if (!creator) notFound();
   const url = `${siteOrigin()}${showcasePath(creator.handle ?? creator.id)}`;
   const schema = showcaseSchema(creator, isDemo ? [] : reviews, url);

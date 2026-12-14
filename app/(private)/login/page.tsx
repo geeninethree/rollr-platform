@@ -7,7 +7,7 @@ import { getSessionUser } from "@/lib/auth";
 import { humanizeAuthError, safeNextPath } from "@/lib/user-messages";
 
 type PageProps = {
-  searchParams?: { next?: string; error?: string };
+  searchParams: Promise<{ next?: string; error?: string }>;
 };
 
 export const metadata = {
@@ -15,7 +15,8 @@ export const metadata = {
   description: "Sign in to ROLLR",
 };
 
-export default async function LoginPage({ searchParams }: PageProps) {
+export default async function LoginPage({ searchParams: query }: PageProps) {
+  const searchParams = await query;
   const user = await getSessionUser();
   const next = safeNextPath(searchParams?.next, "/");
   if (user) redirect(next);

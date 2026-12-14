@@ -8,7 +8,7 @@ export async function POST(request: Request) {
   const origin = new URL(request.url).origin;
 
   if (url && anonKey) {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const supabase = createServerClient(url, anonKey, {
       cookies: {
         getAll() {

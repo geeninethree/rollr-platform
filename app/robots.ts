@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { siteOrigin } from "@/lib/site";
 
+export const dynamic = "force-static";
+
 // Paths in app/(private), plus reserved onboarding and dashboard prefixes.
 const privateRoutes = [
   "admin", "auth", "b", "bookings", "clients", "d", "dashboard", "delivery",

@@ -40,7 +40,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const userSb = getRouteSupabase();
+    const userSb = await getRouteSupabase();
     if (!userSb) {
       return NextResponse.json(
         { ok: false, error: "Auth not configured" },

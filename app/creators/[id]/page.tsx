@@ -8,13 +8,13 @@ import type { ServiceMode } from "@/lib/types";
 import { listingStatusLabel } from "@/lib/user-messages";
 
 type PageProps = {
-  params: { id: string };
-  searchParams?: { tab?: string; from?: string };
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string; from?: string }>;
 };
 
 /** Live creator, or a sample creator when NEXT_PUBLIC_DEMO_DATA=1 (local review only). */
 async function loadCreator(id: string) {
-  const supabase = getSupabaseServerClient();
+  const supabase = await getSupabaseServerClient();
   if (supabase) {
     const { creator } = await fetchCreatorById(supabase, id);
     if (creator || !DEMO_DATA) return creator;
@@ -24,8 +24,9 @@ async function loadCreator(id: string) {
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }: PageProps) {
-  const creator = await loadCreator(params.id);
+export async function generateMetadata({ params }: Pick<PageProps, "params">) {
+  const { id } = await params;
+  const creator = await loadCreator(id);
   if (!creator) return { title: "Creator" };
   return {
     title: creator.full_name,
@@ -35,9 +36,10 @@ export async function generateMetadata({ params }: PageProps) {
 
 export default async function CreatorProfilePage({
   params,
-  searchParams,
+  searchParams: query,
 }: PageProps) {
-  const creator = await loadCreator(params.id);
+  const { id } = await params;
+  const creator = await loadCreator(id);
   if (!creator) notFound();
   // Published creators live at their showcase URL; old links redirect.
   if (creator.handle && creator.listing_status === "published") {
@@ -45,7 +47,7 @@ export default async function CreatorProfilePage({
   }
 
   // Directory only lists published; direct URL allows admin preview of pending.
-  const tabParam = searchParams?.tab;
+  const { tab: tabParam, from } = await query;
   const initialTab: ServiceMode | undefined =
     tabParam === "edit" || tabParam === "shoot" ? tabParam : undefined;
 
@@ -61,7 +63,7 @@ export default async function CreatorProfilePage({
       <CreatorProfile
         creator={creator}
         initialTab={initialTab}
-        from={searchParams?.from === "videographers" ? "videographers" : undefined}
+        from={from === "videographers" ? "videographers" : undefined}
       />
     </>
   );

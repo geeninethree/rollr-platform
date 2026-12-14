@@ -1,0 +1,6 @@
+# Task 03 upgrade notes
+
+- Next.js and `eslint-config-next` moved from 14.2.35 to 15.5.29. React and React DOM moved from 18.3.1 to 19.3.1, with both React type packages at 19.3.0. The requested companion dependencies had compatible peer ranges or no React peer dependency.
+- Migrated async route and query params, metadata, and Supabase session cookies by hand. Kept the previous router cache lifetime, metadata in the HTML head, static robots, and the live sitemap. Middleware, image, and font APIs needed no migration.
+- `npm audit` before and after, and `npm audit fix`, failed with the registry blocked. Remaining findings are unknown. The target Next.js release includes the critical fix, and a scoped override replaces Next.js's vulnerable PostCSS 8.4.31 pin with the project's 8.5.26. [Next.js advisory](https://github.com/vercel/next.js/security/advisories/GHSA-p293-qw3h-jr36) · [PostCSS advisory](https://github.com/advisories/GHSA-6g55-p6wh-862q)
+- The lockfile passed `npm ci --dry-run --offline`. A clean install and Next.js 15 checks remain blocked. TypeScript, lint, and the demo build passed with installed Next.js 14 in an isolated copy using checked-in OG fonts because Google Fonts was blocked. Demo curl checks passed for every requested route, including creator names in HTML, Studio noindex, and the 1200×630 PNG.

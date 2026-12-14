@@ -13,11 +13,11 @@ export function getServiceSupabase(): SupabaseClient | null {
 }
 
 /** Cookie session client (user JWT) for API routes. */
-export function getRouteSupabase() {
+export async function getRouteSupabase() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anon) return null;
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   return createServerClient(url, anon, {
     cookies: {
       getAll() {

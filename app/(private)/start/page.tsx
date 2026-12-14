@@ -7,7 +7,10 @@ export const metadata: Metadata = {
 };
 
 /** First-run creator onboarding. One question per screen. Studio stays for later edits. */
-export default function StartPage({ searchParams }: { searchParams?: { step?: string; demo?: string } }) {
+type PageProps = { searchParams: Promise<{ step?: string; demo?: string }> };
+
+export default async function StartPage({ searchParams: query }: PageProps) {
+  const searchParams = await query;
   const step = searchParams?.step ? Number(searchParams.step) : undefined;
   return (
     <OnboardingFlow

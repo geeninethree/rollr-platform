@@ -13,7 +13,7 @@ export function isSupabaseConfigured(): boolean {
  * Server Supabase client (App Router) with cookie session support.
  * Returns null when env is unset.
  */
-export function getSupabaseServerClient(): SupabaseClient | null {
+export async function getSupabaseServerClient(): Promise<SupabaseClient | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -21,7 +21,7 @@ export function getSupabaseServerClient(): SupabaseClient | null {
     return null;
   }
 
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
 
   return createServerClient(url, anonKey, {
     cookies: {

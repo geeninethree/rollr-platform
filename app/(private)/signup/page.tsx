@@ -9,7 +9,7 @@ import { claimRecruiterPath } from "@/lib/roles";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 type PageProps = {
-  searchParams?: { next?: string; ref?: string; role?: string };
+  searchParams: Promise<{ next?: string; ref?: string; role?: string }>;
 };
 
 export const metadata = {
@@ -17,7 +17,8 @@ export const metadata = {
   description: "Create a ROLLR account",
 };
 
-export default async function SignupPage({ searchParams }: PageProps) {
+export default async function SignupPage({ searchParams: query }: PageProps) {
+  const searchParams = await query;
   const user = await getSessionUser();
   const roleParam = searchParams?.role;
   const asCreator =
@@ -29,7 +30,7 @@ export default async function SignupPage({ searchParams }: PageProps) {
 
   // Already signed in: claim the intended path instead of a silent no-op redirect
   if (user) {
-    const supabase = getSupabaseServerClient();
+    const supabase = await getSupabaseServerClient();
     if (supabase && asRecruiter) {
       await claimRecruiterPath(supabase, user.id, {
         full_name:

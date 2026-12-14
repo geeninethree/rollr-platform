@@ -7,7 +7,7 @@ import { isBusy, shortDay } from "@/lib/busy-dates";
 import { displayPriceForMode, formatPriceInr, hasService } from "@/lib/format";
 import { coverForMode } from "@/lib/portfolio";
 
-type Props = { params: { payload: string } };
+type Props = { params: Promise<{ payload: string }> };
 
 export const metadata: Metadata = {
   title: "Our shortlist",
@@ -15,10 +15,11 @@ export const metadata: Metadata = {
 };
 
 export default async function ShortlistPage({ params }: Props) {
-  const { handles, date } = decodeShortlist(params.payload);
+  const { payload } = await params;
+  const { handles, date } = decodeShortlist(payload);
   const loaded = await Promise.all(handles.map(loadShowcaseCreator));
   const creators = loaded.flatMap(({ creator }) => creator ? [creator] : []);
-  const url = `${siteOrigin()}/s/${encodeURIComponent(params.payload)}`;
+  const url = `${siteOrigin()}/s/${encodeURIComponent(payload)}`;
   const text = `Our shortlist on ROLLR${date ? ` for ${shortDay(date)}` : ""} — which one do you like?\n${url}`;
 
   return (

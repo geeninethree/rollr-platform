@@ -67,7 +67,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "Briefs are not configured yet." }, { status: 503 });
   }
 
-  const route = getRouteSupabase();
+  const route = await getRouteSupabase();
   const userId = route ? (await route.auth.getUser()).data.user?.id ?? null : null;
   const verified = await readVerifiedPhone(req);
 
