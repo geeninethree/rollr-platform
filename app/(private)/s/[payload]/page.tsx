@@ -12,8 +12,7 @@ type Props = { params: { payload: string } };
 
 export const metadata: Metadata = {
   title: "Our shortlist",
-  description: "A shortlist of Mumbai photographers, videographers and editors on ROLLR.",
-  robots: { index: false, follow: false },
+  description: "A shortlist of photographers, videographers and editors on ROLLR.",
 };
 
 export default async function ShortlistPage({ params }: Props) {

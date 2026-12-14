@@ -4,7 +4,6 @@ import { DEMO_DATA } from "@/lib/demo";
 
 export const metadata: Metadata = {
   title: "List your work",
-  robots: { index: false },
 };
 
 /** First-run creator onboarding. One question per screen. Studio stays for later edits. */
