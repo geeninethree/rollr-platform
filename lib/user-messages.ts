@@ -13,12 +13,6 @@ export function kindLabel(kind: string): string {
   return KIND_LABEL[kind] || "image";
 }
 
-export function maxMbForKind(kind: "avatar" | "cover" | "work"): number {
-  if (kind === "avatar") return 5;
-  if (kind === "cover") return 8;
-  return 10;
-}
-
 /** Safe path for post-auth redirects (no open redirects). */
 export function safeNextPath(next: string | null | undefined, fallback = "/"): string {
   if (!next) return fallback;

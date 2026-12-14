@@ -11,6 +11,9 @@ const nextConfig = {
   // Preserve Next 14's navigation cache and server-rendered metadata.
   experimental: { staleTimes: { dynamic: 30, static: 300 } },
   htmlLimitedBots: /.*/,
+  outputFileTracingIncludes: {
+    "/api/upload": ["./assets/og/JetBrainsMono-Medium.ttf", "./assets/og/JetBrainsMono-OFL.txt"],
+  },
   images: {
     remotePatterns: [
       // Public (watermarked) uploads on Cloudflare R2

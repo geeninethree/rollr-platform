@@ -1,18 +1,20 @@
+import { join } from "node:path";
 import sharp from "sharp";
+import { LARGE_PHOTO_MESSAGE, MAX_PHOTO_BYTES } from "./upload-limits";
 
 export type ProcessKind = "avatar" | "cover" | "work";
 
-export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 export const MAX_LONG_EDGE = 2400;
 const AVATAR_EDGE = 1200;
 const WEBP_QUALITY = 80;
 const MAX_INPUT_PIXELS = 120_000_000;
+const WATERMARK_FONT = join(process.cwd(), "assets/og/JetBrainsMono-Medium.ttf");
 
 /** Visible mark settings live here, not scattered in the code. */
 export const WATERMARK = {
   /** Mark text width as a share of the image width. */
   widthRatio: 0.22,
-  opacity: 0.55,
+  opacity: 55,
   marginRatio: 0.025,
 };
 
@@ -51,18 +53,32 @@ function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
 
-/** Subtle bottom-right mark; font size scales with the image width. */
-export function watermarkSvg(width: number, height: number, label: string): Buffer {
+/** Render with the bundled font directly, so no installed fonts are needed. */
+async function watermarkLayers(width: number, height: number, label: string): Promise<sharp.OverlayOptions[]> {
   const fontSize = Math.max(12, Math.round((width * WATERMARK.widthRatio) / Math.max(10, label.length * 0.62)));
-  const margin = Math.round(width * WATERMARK.marginRatio);
-  const x = width - margin;
-  const y = height - margin;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
-  <style>text{font-family:'DejaVu Sans',Arial,sans-serif;font-weight:700;font-size:${fontSize}px;letter-spacing:${(fontSize * 0.06).toFixed(1)}px}</style>
-  <text x="${x + 1}" y="${y + 1}" text-anchor="end" fill="#000" fill-opacity="${WATERMARK.opacity * 0.6}">${esc(label)}</text>
-  <text x="${x}" y="${y}" text-anchor="end" fill="#fff" fill-opacity="${WATERMARK.opacity}">${esc(label)}</text>
-</svg>`;
-  return Buffer.from(svg);
+  const margin = Math.max(1, Math.round(Math.min(width, height) * WATERMARK.marginRatio));
+  const availableWidth = width - 2 * margin;
+  const availableHeight = height - 2 * margin;
+  if (availableWidth < 1 || availableHeight < 1) return [];
+
+  const layers = await Promise.all([
+    { color: "#000000", opacity: WATERMARK.opacity * 0.6, offset: 1 },
+    { color: "#ffffff", opacity: WATERMARK.opacity, offset: 0 },
+  ].map(async ({ color, opacity, offset }) => {
+    const { data, info } = await sharp({
+      text: {
+        text: `<span foreground="${color}" alpha="${opacity}%">${esc(label)}</span>`,
+        font: `JetBrains Mono Medium ${fontSize}`,
+        fontfile: WATERMARK_FONT,
+        rgba: true,
+      },
+    }).resize(availableWidth, availableHeight, { fit: "inside", withoutEnlargement: true })
+      .png()
+      .toBuffer({ resolveWithObject: true });
+
+    return { input: data, left: width - margin - info.width + offset, top: height - margin - info.height + offset };
+  }));
+  return layers;
 }
 
 export type ProcessedImage = {
@@ -83,7 +99,7 @@ export async function processImage(
   opts: { kind: ProcessKind; handle?: string | null }
 ): Promise<ProcessedImage> {
   if (input.length === 0) throw new ImageError("That file is empty.");
-  if (input.length > MAX_UPLOAD_BYTES) throw new ImageError("That photo is too large (max 25 MB).");
+  if (input.length > MAX_PHOTO_BYTES) throw new ImageError(LARGE_PHOTO_MESSAGE);
   const mime = sniffImage(input);
   if (!mime) throw new ImageError("Please choose a JPG, PNG, WebP or iPhone (HEIC) photo.");
 
@@ -112,12 +128,11 @@ export async function processImage(
   }
 
   const { width, height } = base.info;
-  const watermarked = opts.kind !== "avatar";
-  let pipeline = sharp(base.data);
-  if (watermarked) {
-    const label = `ROLLR · ${opts.handle ? "@" + opts.handle.replace(/^@/, "") : "rollr.in"}`;
-    pipeline = pipeline.composite([{ input: watermarkSvg(width, height, label), top: 0, left: 0 }]);
-  }
+  const label = `ROLLR · ${opts.handle ? "@" + opts.handle.replace(/^@/, "") : "rollr.in"}`;
+  const layers = opts.kind === "avatar" ? [] : await watermarkLayers(width, height, label);
+  const watermarked = layers.length > 0;
+  const pipeline = sharp(base.data);
+  if (watermarked) pipeline.composite(layers);
   const derivative = await pipeline.webp({ quality: WEBP_QUALITY }).toBuffer();
   return { derivative, width, height, watermarked, original: input, originalMime: mime };
 }

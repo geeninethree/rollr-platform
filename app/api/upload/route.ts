@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { ImageError, MAX_UPLOAD_BYTES, processImage, type ProcessKind } from "@/lib/media/process";
+import { ImageError, processImage, type ProcessKind } from "@/lib/media/process";
+import { LARGE_PHOTO_MESSAGE, MAX_PHOTO_BYTES } from "@/lib/media/upload-limits";
 import { hashRateKey, limit } from "@/lib/rate-limit";
 import { clientIp, getRouteSupabase, getServiceSupabase } from "@/lib/server-supabase";
 import { getStorageBackend } from "@/lib/storage-backend";
@@ -9,8 +10,7 @@ export const runtime = "nodejs";
 export const maxDuration = 30;
 
 const KINDS = new Set<ProcessKind>(["avatar", "cover", "work"]);
-const MAX_FORM_BYTES = MAX_UPLOAD_BYTES + 512 * 1024;
-const TOO_LARGE = "That photo is too large (max 25 MB).";
+const MAX_FORM_BYTES = MAX_PHOTO_BYTES + 64 * 1024;
 
 /**
  * Creator image upload: signed-in only → rate limit → sniff real type (JPEG/PNG/WebP/HEIC)
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
 
   const declared = Number(req.headers.get("content-length") || 0);
   if (declared > MAX_FORM_BYTES) {
-    return NextResponse.json({ ok: false, error: TOO_LARGE }, { status: 413 });
+    return NextResponse.json({ ok: false, error: LARGE_PHOTO_MESSAGE }, { status: 413 });
   }
 
   let file: File | null = null;
@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     const stream = req.body?.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
       transform(chunk, controller) {
         received += chunk.byteLength;
-        if (received > MAX_FORM_BYTES) throw new ImageError(TOO_LARGE);
+        if (received > MAX_FORM_BYTES) throw new ImageError(LARGE_PHOTO_MESSAGE);
         controller.enqueue(chunk);
       },
     }));
@@ -50,12 +50,12 @@ export async function POST(req: Request) {
     if (KINDS.has(k)) kind = k;
   } catch (error) {
     if (error instanceof ImageError) {
-      return NextResponse.json({ ok: false, error: TOO_LARGE }, { status: 413 });
+      return NextResponse.json({ ok: false, error: LARGE_PHOTO_MESSAGE }, { status: 413 });
     }
     return NextResponse.json({ ok: false, error: "Bad upload." }, { status: 400 });
   }
   if (!file) return NextResponse.json({ ok: false, error: "No file received." }, { status: 400 });
-  if (file.size > MAX_UPLOAD_BYTES) return NextResponse.json({ ok: false, error: TOO_LARGE }, { status: 413 });
+  if (file.size > MAX_PHOTO_BYTES) return NextResponse.json({ ok: false, error: LARGE_PHOTO_MESSAGE }, { status: 413 });
 
   const backend = getStorageBackend();
   if (!backend) {

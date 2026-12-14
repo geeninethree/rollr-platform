@@ -1,122 +1,83 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
-import {
-  humanizeUploadError,
-  kindLabel,
-  maxMbForKind,
-} from "@/lib/user-messages";
+import { LARGE_PHOTO_MESSAGE, MAX_PHOTO_BYTES } from "./media/upload-limits";
 
 export type UploadKind = "avatar" | "cover" | "work";
 
-const MAX_BYTES: Record<UploadKind, number> = {
-  avatar: 5 * 1024 * 1024,
-  cover: 8 * 1024 * 1024,
-  work: 10 * 1024 * 1024,
-};
-
-/** Longest edge after client compress (keeps quality, cuts phone multi‑MB files). */
-const MAX_EDGE: Record<UploadKind, number> = {
-  avatar: 1200,
-  cover: 2000,
-  work: 2000,
-};
-
-function isHeic(file: File): boolean {
-  const t = (file.type || "").toLowerCase();
-  const n = file.name.toLowerCase();
-  return (
-    t.includes("heic") ||
-    t.includes("heif") ||
-    n.endsWith(".heic") ||
-    n.endsWith(".heif")
-  );
+/** For browsers that decode a format in an image element but not in createImageBitmap. */
+async function loadImage(url: string): Promise<HTMLImageElement> {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  return image;
 }
 
-/**
- * Shrink large phone photos before upload. Skips GIF (animation) and tiny files.
- */
-async function prepareImageFile(file: File, kind: UploadKind): Promise<File> {
-  if (typeof window === "undefined") return file;
-  if (file.type === "image/gif") return file;
-  if (file.size < 900 * 1024) return file;
-
+async function prepareLargePhoto(file: File, kind: UploadKind): Promise<File | null> {
+  const url = URL.createObjectURL(file);
+  let bitmap: ImageBitmap | undefined;
   try {
-    const bitmap = await createImageBitmap(file);
-    const maxEdge = MAX_EDGE[kind];
-    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
-    const w = Math.max(1, Math.round(bitmap.width * scale));
-    const h = Math.max(1, Math.round(bitmap.height * scale));
-
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) {
-      bitmap.close();
-      return file;
+    if (typeof createImageBitmap === "function") {
+      bitmap = await createImageBitmap(file).catch(() => undefined);
     }
-    ctx.drawImage(bitmap, 0, 0, w, h);
-    bitmap.close();
+    const image = bitmap ?? await loadImage(url);
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    if (!context) return null;
 
-    const quality = kind === "avatar" ? 0.85 : 0.82;
-    const blob: Blob | null = await new Promise((resolve) =>
-      canvas.toBlob((b) => resolve(b), "image/jpeg", quality)
-    );
-    if (!blob || blob.size >= file.size) return file;
-
-    const base = file.name.replace(/\.[^.]+$/, "") || kind;
-    return new File([blob], `${base}.jpg`, { type: "image/jpeg" });
+    const mime = /png|webp/i.test(file.type) || /\.(png|webp)$/i.test(file.name)
+      ? "image/webp"
+      : "image/jpeg";
+    const longEdge = Math.max(image.width, image.height);
+    const firstEdge = kind === "avatar" ? 1200 : 2000;
+    for (const edge of [firstEdge, 1000, 640]) {
+      const scale = Math.min(1, edge / longEdge);
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mime, 0.82));
+      if (blob?.size && blob.size <= MAX_PHOTO_BYTES) {
+        const ext = blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : "jpg";
+        return new File([blob], `photo.${ext}`, { type: blob.type });
+      }
+    }
+    return null;
   } catch {
-    return file;
+    return null;
+  } finally {
+    bitmap?.close();
+    URL.revokeObjectURL(url);
   }
 }
 
-/**
- * Upload an image through the server pipeline. Returns the public (watermarked) URL.
- * `supabase`/`userId` are kept so existing callers don't change; the server uses the session.
- */
 export async function uploadCreatorImage(
-  _supabase: SupabaseClient,
-  _userId: string,
   file: File,
-  kind: UploadKind
-): Promise<{ url?: string; error?: string }> {
+  kind: UploadKind,
+): Promise<{ url: string; error?: never } | { url?: never; error: string; signIn?: boolean }> {
   if (!file.type.startsWith("image/") && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)) {
     return { error: "Please choose a photo (JPG, PNG, WebP or iPhone HEIC)." };
   }
 
-  let toUpload = file;
   try {
-    toUpload = await prepareImageFile(file, kind);
-  } catch {
-    toUpload = file;
-  }
+    const photo = file.size <= MAX_PHOTO_BYTES ? file : await prepareLargePhoto(file, kind);
+    if (!photo) return { error: LARGE_PHOTO_MESSAGE };
 
-  if (!isHeic(toUpload) && toUpload.size > MAX_BYTES[kind]) {
-    const mb = maxMbForKind(kind);
-    return {
-      error: `This ${kindLabel(kind)} is too large (max ${mb} MB). Try a smaller photo or compress it first.`,
-    };
-  }
-
-  // Server pipeline (/api/upload): auto-rotate, strip GPS, resize, watermark, WebP,
-  // original kept private. The browser never sees the original again.
-  try {
     const form = new FormData();
-    form.append("file", toUpload);
+    form.append("file", photo);
     form.append("kind", kind);
     const res = await fetch("/api/upload", { method: "POST", body: form });
-    const json = (await res.json().catch(() => null)) as
-      | { ok: boolean; url?: string; error?: string }
-      | null;
-    if (!res.ok || !json?.ok || !json.url) {
-      return { error: json?.error || humanizeUploadError("Upload failed", kind) };
+    if (res.status === 413) return { error: LARGE_PHOTO_MESSAGE };
+
+    const result: { ok?: boolean; url?: string; error?: string } | null | undefined =
+      await res.json().catch(() => undefined);
+    if (result === undefined) return { error: LARGE_PHOTO_MESSAGE, signIn: res.status === 401 };
+    if (res.ok && result?.ok && typeof result.url === "string" && result.url) {
+      return { url: result.url };
     }
-    return { url: json.url };
+    return {
+      error: typeof result?.error === "string" && result.error || "Couldn’t upload this photo. Try again.",
+      signIn: res.status === 401,
+    };
   } catch {
-    return { error: humanizeUploadError("Network error", kind) };
+    return { error: "Check your connection and try uploading again." };
   }
 }
 
-export function uploadSizeHint(kind: UploadKind): string {
-  return `JPG, PNG, WebP or iPhone HEIC · max ${maxMbForKind(kind)} MB`;
-}
+export const UPLOAD_SIZE_HINT = "JPG, PNG, WebP or iPhone HEIC · about 4 MB";

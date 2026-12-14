@@ -42,7 +42,7 @@ import {
   type PricingPackage,
 } from "@/lib/pricing";
 import { createRateCard } from "@/lib/rate-cards";
-import { uploadCreatorImage, uploadSizeHint } from "@/lib/storage";
+import { uploadCreatorImage, UPLOAD_SIZE_HINT } from "@/lib/storage";
 import {
   STUDIO_STEPS,
   firstIncompleteStep,
@@ -435,7 +435,7 @@ export default function StudioPage() {
     let ok = 0;
     let lastErr: string | null = null;
     for (const file of batch) {
-      const result = await uploadCreatorImage(supabase, userId, file, "work");
+      const result = await uploadCreatorImage(file, "work");
       if (result.error || !result.url) {
         lastErr = result.error || "Upload failed";
         continue;
@@ -672,7 +672,6 @@ export default function StudioPage() {
                         <ImageUploadField
                           label="Profile photo"
                           kind="avatar"
-                          userId={userId}
                           value={draft.avatar_url}
                           onChange={(url) => updateLocal({ avatar_url: url })}
                           aspectClass="aspect-square"
@@ -680,7 +679,6 @@ export default function StudioPage() {
                         <ImageUploadField
                           label="Cover image"
                           kind="cover"
-                          userId={userId}
                           value={draft.cover_url}
                           onChange={(url) => updateLocal({ cover_url: url })}
                           aspectClass="aspect-[16/10]"
@@ -1061,7 +1059,7 @@ export default function StudioPage() {
                   <div className="space-y-4">
                     <p className="text-xs text-muted-foreground">
                       Min 3 pieces · feature your best 3.{" "}
-                      {uploadSizeHint("work")} · up to 12 at once.
+                      {UPLOAD_SIZE_HINT} · up to 12 at once.
                     </p>
                     <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
                       <select

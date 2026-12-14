@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   uploadCreatorImage,
-  uploadSizeHint,
+  UPLOAD_SIZE_HINT,
   type UploadKind,
 } from "@/lib/storage";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -17,7 +17,6 @@ import { cn } from "@/lib/utils";
 type ImageUploadFieldProps = {
   label: string;
   kind: UploadKind;
-  userId: string;
   value: string;
   onChange: (url: string) => void;
   aspectClass?: string;
@@ -26,7 +25,6 @@ type ImageUploadFieldProps = {
 export function ImageUploadField({
   label,
   kind,
-  userId,
   value,
   onChange,
   aspectClass = "aspect-square",
@@ -48,7 +46,7 @@ export function ImageUploadField({
     }
     setUploading(true);
     try {
-      const result = await uploadCreatorImage(supabase, userId, file, kind);
+      const result = await uploadCreatorImage(file, kind);
       if (result.error) {
         setError(result.error);
         return;
@@ -130,7 +128,7 @@ export function ImageUploadField({
             )}
           </Button>
           <p className="text-[11px] leading-snug text-muted-foreground">
-            {uploadSizeHint(kind)}
+            {UPLOAD_SIZE_HINT}
           </p>
           {error && (
             <p className="text-[11px] leading-snug text-destructive" role="alert">

@@ -14,6 +14,7 @@ import { parseGalleryLink, parseInstagram, parseWebsite } from "@/lib/links";
 import { getPriceGuide } from "@/lib/pricing";
 import { normaliseWhatsApp } from "@/lib/format";
 import { duration, ease, spring } from "@/lib/motion";
+import { uploadCreatorImage, UPLOAD_SIZE_HINT } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 type StepId =
@@ -149,13 +150,9 @@ export function OnboardingFlow({ initialStep, demo }: { initialStep?: number; de
     setUploading(true);
     try {
       for (const file of picked) {
-        const form = new FormData();
-        form.append("file", file);
-        form.append("kind", "work");
-        const res = await fetch("/api/upload", { method: "POST", body: form });
-        const result: { ok?: boolean; url?: string; error?: string } | null = await res.json().catch(() => null);
-        if (!res.ok || !result?.ok || !result.url) {
-          setUploadError({ message: result?.error || "Could not upload this photo. Try again.", signIn: res.status === 401 });
+        const result = await uploadCreatorImage(file, "work");
+        if (!result.url) {
+          setUploadError({ message: result.error, signIn: result.signIn });
           break;
         }
         const upload = { id: crypto.randomUUID(), name: file.name, url: result.url };
@@ -337,7 +334,7 @@ export function OnboardingFlow({ initialStep, demo }: { initialStep?: number; de
                 <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,.heic,.heif" multiple hidden onChange={(e) => { void onFiles(e.target.files); e.target.value = ""; }} />
                 {uploading && <p className="mt-3 text-sm" role="status">Uploading photos…</p>}
                 {uploadError && <p className="mt-3 text-sm text-paper" role="alert">{uploadError.message}{uploadError.signIn && <> <Link href="/login?next=%2Fstart" className="text-primary underline">Sign in to upload</Link></>}</p>}
-                <p className="mt-4 font-mono text-[10px] uppercase tracking-wider text-paper-dim">JPG, PNG, WebP or HEIC · up to {rule.max}</p>
+                <p className="mt-4 font-mono text-[10px] uppercase tracking-wider text-paper-dim">{UPLOAD_SIZE_HINT} · up to {rule.max}</p>
                 </>}
                 {rule.linkMin && (
                   <div className="mt-8">
