@@ -51,17 +51,13 @@ export async function sendEmail(
   }
 
   if (!apiKey) {
-    console.info(
-      "[email] RESEND_API_KEY not set — skipped:",
-      to.join(","),
-      input.subject
-    );
     return { ok: true, skipped: true };
   }
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
+      signal: AbortSignal.timeout(5000),
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
@@ -76,8 +72,7 @@ export async function sendEmail(
     });
 
     if (!res.ok) {
-      const body = await res.text();
-      return { ok: false, error: `Resend ${res.status}: ${body}` };
+      return { ok: false, error: `Resend returned ${res.status}` };
     }
     return { ok: true };
   } catch (e) {

@@ -60,6 +60,7 @@ export async function submitWaitlist(
   input: WaitlistInput
 ): Promise<{ ok: boolean; id?: string; error?: string }> {
   const payload = {
+    id: crypto.randomUUID(),
     full_name: input.full_name.trim(),
     email: input.email.trim().toLowerCase(),
     phone: input.phone?.trim() || null,
@@ -73,11 +74,7 @@ export async function submitWaitlist(
     return { ok: false, error: "Name and email are required." };
   }
 
-  const { data, error } = await supabase
-    .from("waitlist_signups")
-    .insert(payload)
-    .select("id")
-    .single();
+  const { error } = await supabase.from("waitlist_signups").insert(payload);
 
   if (error) {
     const msg = error.message || "Could not save interest";
@@ -108,65 +105,14 @@ export async function submitWaitlist(
     };
   }
 
-  // Notify admin(s) if Resend + ADMIN_EMAILS configured
-  await notifyAdminsOfWaitlist({
-    full_name: payload.full_name,
-    email: payload.email,
-    phone: payload.phone,
-    role: payload.role,
-    primary_category: payload.primary_category,
-    notes: payload.notes,
-  });
+  void fetch("/api/notify/waitlist", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: payload.id }),
+    keepalive: true,
+  }).catch(() => undefined);
 
-  return { ok: true, id: data?.id as string };
-}
-
-/** Browser → API route; server → sendEmail directly */
-async function notifyAdminsOfWaitlist(payload: {
-  full_name: string;
-  email: string;
-  phone: string | null;
-  role: string;
-  primary_category: string | null;
-  notes: string | null;
-}) {
-  try {
-    if (typeof window !== "undefined") {
-      void fetch("/api/notify/waitlist", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      }).catch(() => undefined);
-      return;
-    }
-
-    // Server component / server action path
-    const { getNotifyAdminEmails, sendEmail, waitlistAdminEmail } =
-      await import("@/lib/email");
-    const admins = getNotifyAdminEmails();
-    if (admins.length === 0) return;
-
-    const site =
-      process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-      "https://rollrgigs.vercel.app";
-    const mail = waitlistAdminEmail({
-      fullName: payload.full_name,
-      email: payload.email,
-      phone: payload.phone || undefined,
-      role: payload.role,
-      primaryCategory: payload.primary_category || undefined,
-      notes: payload.notes || undefined,
-      adminUrl: `${site}/admin`,
-    });
-    await sendEmail({
-      to: admins,
-      subject: mail.subject,
-      html: mail.html,
-      text: mail.text,
-    });
-  } catch {
-    /* never block waitlist save on notify failure */
-  }
+  return { ok: true, id: payload.id };
 }
 
 export async function fetchWaitlist(
@@ -211,18 +157,7 @@ export async function activateRecruiterByEmail(
   supabase: SupabaseClient,
   email: string
 ): Promise<{ ok: boolean; error?: string }> {
-  const normalized = email.trim().toLowerCase();
-  // Match case-insensitively (profiles.email may not be lowercased)
-  const { data, error } = await supabase
-    .from("profiles")
-    .update({
-      role: "recruiter",
-      recruiter_sub_status: "active",
-      updated_at: new Date().toISOString(),
-    })
-    .ilike("email", normalized)
-    .select("id")
-    .maybeSingle();
+  const { data, error } = await supabase.rpc("activate_recruiter_by_email", { p_email: email });
 
   if (error) return { ok: false, error: error.message };
   if (!data) {

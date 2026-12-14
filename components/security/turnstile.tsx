@@ -23,8 +23,9 @@ export function Turnstile({ onToken, action }: { onToken: (t: string) => void; a
       return;
     }
     let id: string | undefined;
+    let script: HTMLScriptElement | null = null;
     const mount = () => {
-      if (!ref.current || !window.turnstile) return;
+      if (id !== undefined || !ref.current || !window.turnstile) return;
       id = window.turnstile.render(ref.current, {
         sitekey: TURNSTILE_SITE_KEY,
         action,
@@ -36,17 +37,18 @@ export function Turnstile({ onToken, action }: { onToken: (t: string) => void; a
     };
     if (window.turnstile) mount();
     else {
-      let s = document.querySelector<HTMLScriptElement>(`script[src="${SRC}"]`);
-      if (!s) {
-        s = document.createElement("script");
-        s.src = SRC;
-        s.async = true;
-        document.head.appendChild(s);
+      script = document.querySelector<HTMLScriptElement>(`script[src="${SRC}"]`);
+      if (!script) {
+        script = document.createElement("script");
+        script.src = SRC;
+        script.async = true;
+        document.head.appendChild(script);
       }
-      s.addEventListener("load", mount);
+      script.addEventListener("load", mount);
     }
     return () => {
-      if (id && window.turnstile) window.turnstile.remove(id);
+      script?.removeEventListener("load", mount);
+      if (id !== undefined && window.turnstile) window.turnstile.remove(id);
     };
   }, [onToken, action]);
   return <div ref={ref} className="min-h-0" />;

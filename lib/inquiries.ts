@@ -50,7 +50,7 @@ function rowToInquiry(row: Record<string, unknown>): Inquiry {
   };
 }
 
-/** @deprecated local-only — prefer createInquiryRemote */
+/** Read older briefs saved on this device. */
 export function listInquiries(): Inquiry[] {
   return readLocal().sort(
     (a, b) =>
@@ -111,70 +111,6 @@ export function setInquiryStatus(
 
 export function countPending(): number {
   return readLocal().filter((i) => i.status === "pending").length;
-}
-
-/**
- * Create brief in Supabase (visible to listing owner).
- * Production: hard-fail if remote insert fails (no fake local success).
- */
-export async function createInquiryRemote(
-  supabase: SupabaseClient | null,
-  input: SendBriefInput,
-  clientUserId?: string | null
-): Promise<{ inquiry?: Inquiry; error?: string; source: "supabase" | "local" }> {
-  if (!supabase) {
-    return {
-      error: "We’re having trouble connecting. Please try again in a moment.",
-      source: "local",
-    };
-  }
-
-  const payload = {
-    creator_id: input.creator_id,
-    creator_name: input.creator_name,
-    client_name: input.client_name.trim().slice(0, 120),
-    client_whatsapp: input.client_whatsapp.trim().slice(0, 40),
-    client_email: input.client_email?.trim().slice(0, 200) || null,
-    client_user_id: clientUserId || null,
-    brief_type: input.brief_type,
-    event_date: input.event_date || "",
-    location: input.location.trim().slice(0, 120),
-    category: input.category.slice(0, 80),
-    budget: input.budget?.trim().slice(0, 80) || null,
-    message: input.message.trim().slice(0, 4000),
-    status: "pending",
-  };
-
-  const { data, error } = await supabase
-    .from("inquiries")
-    .insert(payload)
-    .select("*")
-    .single();
-
-  if (error) {
-    const msg = error.message || "Failed to send brief";
-    console.warn("[rollr] inquiry insert failed:", msg);
-    if (msg.includes("RATE_LIMIT")) {
-      return {
-        error: "Too many briefs from this contact. Please try again later.",
-        source: "local",
-      };
-    }
-    if (msg.includes("CREATOR_NOT_PUBLIC") || msg.includes("CREATOR_NOT_FOUND")) {
-      return {
-        error: "This creator is not live on the directory yet.",
-        source: "local",
-      };
-    }
-    return {
-      error:
-        "Couldn’t send your brief. Check your connection and try again.",
-      source: "local",
-    };
-  }
-
-  const inquiry = rowToInquiry(data as Record<string, unknown>);
-  return { inquiry, source: "supabase" };
 }
 
 export async function fetchInquiriesForCreator(

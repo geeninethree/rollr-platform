@@ -43,13 +43,22 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ ok: true });
   }
-  const msgs = body.entry?.flatMap((e) => e.changes?.flatMap((c) => c.value?.messages ?? []) ?? []) ?? [];
-  let verified = 0;
-  for (const m of msgs) {
-    if (m.type === "text" && m.from && m.text?.body) {
-      if (await confirmFromInbound(m.from, m.text.body)) verified++;
+  const entries = Array.isArray(body?.entry) ? body.entry : [];
+  try {
+    for (const entry of entries) {
+      const changes = Array.isArray(entry?.changes) ? entry.changes : [];
+      for (const change of changes) {
+        const messages = change?.value?.messages;
+        if (!Array.isArray(messages)) continue;
+        for (const message of messages) {
+          if (message?.type === "text" && typeof message.from === "string" && typeof message.text?.body === "string") {
+            await confirmFromInbound(message.from, message.text.body);
+          }
+        }
+      }
     }
+  } catch {
+    return NextResponse.json({ ok: false }, { status: 503 });
   }
-  // Always 200 so Meta doesn't retry.
-  return NextResponse.json({ ok: true, verified });
+  return NextResponse.json({ ok: true });
 }

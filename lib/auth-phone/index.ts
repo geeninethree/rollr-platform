@@ -8,9 +8,11 @@
  *      we match sender number + code and mark verified.
  *   3. status() sees verified → we set a signed httpOnly cookie (30 days).
  * Fallbacks: email magic link or Google (existing Supabase auth at /login).
- * Without ROLLR_WHATSAPP_NUMBER the step is hidden; Turnstile still guards
- * every write. Without the service role, an in-memory store is used (dev).
+ * Live verification requires WhatsApp, a signing key and the shared database.
+ * The in-memory store is only for the local demo.
  */
+import { timingSafeEqual } from "node:crypto";
+import { DEMO_DATA } from "@/lib/demo";
 import { getServiceSupabase } from "@/lib/server-supabase";
 import { PHONE_COOKIE, VERIFY_PREFIX, normalizePhone, type PhoneStart } from "./shared";
 
@@ -23,7 +25,11 @@ const g = globalThis as unknown as { __rollrPhoneMem?: Map<string, MemEntry> };
 const mem = (g.__rollrPhoneMem ??= new Map<string, MemEntry>());
 
 export function phoneVerifyEnabled() {
-  return Boolean(process.env.ROLLR_WHATSAPP_NUMBER);
+  return Boolean(process.env.ROLLR_WHATSAPP_NUMBER && process.env.WHATSAPP_APP_SECRET && getServiceSupabase());
+}
+
+export function phoneDemoEnabled() {
+  return DEMO_DATA && !process.env.ROLLR_WHATSAPP_NUMBER && !getServiceSupabase();
 }
 
 function sixDigits() {
@@ -49,6 +55,9 @@ export async function startPhoneVerification(rawPhone: string, name: string): Pr
     return { id: data.id, code, waLink, expiresAt, provider: "whatsapp_click" };
   }
   const id = crypto.randomUUID();
+  mem.forEach((entry, key) => {
+    if (entry.exp <= Date.now()) mem.delete(key);
+  });
   mem.set(id, { phone, name, code, exp: Date.now() + TTL_MIN * 60_000, verified: false });
   return { id, code, waLink, expiresAt, provider: biz ? "whatsapp_click" : "demo" };
 }
@@ -58,14 +67,15 @@ export async function phoneVerificationStatus(id: string): Promise<{ verified: b
   if (svc) {
     const { data } = await svc
       .from("phone_verifications")
-      .select("phone, name, verified_at, expires_at")
+      .select("phone, name, verified_at")
       .eq("id", id)
+      .gt("expires_at", new Date().toISOString())
       .maybeSingle();
     if (!data) return { verified: false };
     return { verified: Boolean(data.verified_at), phone: data.phone, name: data.name ?? undefined };
   }
   const m = mem.get(id);
-  return m ? { verified: m.verified, phone: m.phone, name: m.name } : { verified: false };
+  return m && m.exp > Date.now() ? { verified: m.verified, phone: m.phone, name: m.name } : { verified: false };
 }
 
 /** Called by the webhook for each inbound WhatsApp text. */
@@ -76,7 +86,7 @@ export async function confirmFromInbound(fromPhone: string, text: string): Promi
   const code = match[1];
   const svc = getServiceSupabase();
   if (svc) {
-    const { data } = await svc
+    const { data, error } = await svc
       .from("phone_verifications")
       .update({ verified_at: new Date().toISOString() })
       .eq("phone", phone)
@@ -84,6 +94,7 @@ export async function confirmFromInbound(fromPhone: string, text: string): Promi
       .is("verified_at", null)
       .gt("expires_at", new Date().toISOString())
       .select("id");
+    if (error) throw new Error("Could not confirm WhatsApp verification");
     return Boolean(data?.length);
   }
   for (const v of Array.from(mem.values())) {
@@ -98,16 +109,19 @@ export async function confirmFromInbound(fromPhone: string, text: string): Promi
 /** Demo/dev only: mark verified without WhatsApp. */
 export function demoVerify(id: string) {
   const m = mem.get(id);
-  if (m) m.verified = true;
-  return Boolean(m);
+  if (!m || m.exp <= Date.now()) return false;
+  m.verified = true;
+  return true;
 }
 
 // ── signed cookie ───────────────────────────────────────────────────────
 function secret() {
-  return process.env.AUTH_PHONE_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || "rollr-dev-only";
+  return process.env.AUTH_PHONE_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || (phoneDemoEnabled() ? "rollr-dev-only" : "");
 }
 async function hmac(data: string) {
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret()), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signingSecret = secret();
+  if (!signingSecret) return null;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(signingSecret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(data));
   return Buffer.from(sig).toString("base64url");
 }
@@ -115,18 +129,20 @@ async function hmac(data: string) {
 export async function signPhoneCookie(phone: string, name: string, days = 30) {
   const exp = Date.now() + days * 86_400_000;
   const payload = Buffer.from(JSON.stringify({ p: phone, n: name.slice(0, 80), e: exp })).toString("base64url");
-  return { value: `${payload}.${await hmac(payload)}`, maxAge: days * 86400 };
+  const sig = await hmac(payload);
+  return sig ? { value: `${payload}.${sig}`, maxAge: days * 86400 } : null;
 }
 
 export async function readVerifiedPhone(req: Request): Promise<{ phone: string; name: string } | null> {
   const raw = req.headers.get("cookie") || "";
-  const m = raw.match(new RegExp(`(?:^|; )${PHONE_COOKIE}=([^;]+)`));
+  const m = raw.match(new RegExp(`(?:^|;\\s*)${PHONE_COOKIE}=([A-Za-z0-9_-]+)\\.([A-Za-z0-9_-]{43})(?:;|$)`));
   if (!m) return null;
-  const [payload, sig] = decodeURIComponent(m[1]).split(".");
-  if (!payload || !sig || (await hmac(payload)) !== sig) return null;
+  const [, payload, sig] = m;
+  const expected = await hmac(payload);
+  if (!expected || !timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
   try {
     const j = JSON.parse(Buffer.from(payload, "base64url").toString()) as { p: string; n: string; e: number };
-    if (j.e < Date.now()) return null;
+    if (typeof j.p !== "string" || typeof j.n !== "string" || !Number.isFinite(j.e) || j.e <= Date.now()) return null;
     return { phone: j.p, name: j.n };
   } catch {
     return null;

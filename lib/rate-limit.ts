@@ -13,14 +13,14 @@ export async function limit(key: string, max: number, windowSeconds: number): Pr
       p_window_seconds: windowSeconds,
     });
     if (!error) return data === true;
-    console.warn("[rate-limit] db fallback:", error.message);
+    console.warn("[rate-limit] database unavailable", error.code);
   }
   return memoryLimit(key, max, windowSeconds * 1000).ok;
 }
 
-/** Hash an IP so we never store raw addresses. */
-export async function hashIp(ip: string): Promise<string> {
+/** Keep raw IP addresses and phone numbers out of the rate limit table. */
+export async function hashRateKey(value: string): Promise<string> {
   const salt = process.env.RATE_LIMIT_SALT || "rollr";
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + ip));
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${salt}:${value}`));
   return Array.from(new Uint8Array(buf).slice(0, 12), (b) => b.toString(16).padStart(2, "0")).join("");
 }

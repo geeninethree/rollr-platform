@@ -32,7 +32,7 @@ export async function notifyNewBrief(svc: Svc, inquiryId: string) {
     creatorName: inq.creator_name || "Creator",
     clientName: inq.client_name,
     category: inq.category || "Brief",
-    location: inq.location || "Mumbai",
+    location: inq.location,
     eventDate: inq.event_date || undefined,
     message: String(inq.message || "").slice(0, 4000),
     inboxUrl: `${site}/inbox?brief=${inquiryId}`,
@@ -45,11 +45,11 @@ export async function notifyNewBrief(svc: Svc, inquiryId: string) {
       creatorEmail: to as string,
       clientName: inq.client_name,
       category: inq.category || "Brief",
-      location: inq.location || "Mumbai",
+      location: inq.location,
       message: String(inq.message || "").slice(0, 4000),
       inboxUrl: `${site}/inbox`,
     });
-    void sendEmail({ to: admins, ...a });
+    await sendEmail({ to: admins, ...a });
   }
   return result;
 }

@@ -21,7 +21,7 @@ const STORAGE_KEY = "rollr_client_brief_v1";
 export const CLIENT_BRIEF_CHANGED = "rollr:client-brief-changed";
 
 function canUseStorage() {
-  return typeof window !== "undefined" && typeof localStorage !== "undefined";
+  return typeof window !== "undefined";
 }
 
 export function getSavedClientBrief(): SavedClientBrief | null {
@@ -29,9 +29,14 @@ export function getSavedClientBrief(): SavedClientBrief | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as SavedClientBrief;
+    const parsed = JSON.parse(raw) as Partial<SavedClientBrief> | null;
     if (!parsed || typeof parsed !== "object") return null;
-    return parsed;
+    const field = (key: keyof SavedClientBrief) => typeof parsed[key] === "string" ? parsed[key] : "";
+    return {
+      client_name: field("client_name"), client_whatsapp: field("client_whatsapp"),
+      client_email: field("client_email"), location: field("location"), budget: field("budget"),
+      message: field("message"), event_date: field("event_date"), updated_at: field("updated_at"),
+    };
   } catch {
     return null;
   }
@@ -39,7 +44,7 @@ export function getSavedClientBrief(): SavedClientBrief | null {
 
 export function saveClientBrief(
   partial: Omit<SavedClientBrief, "updated_at">
-): SavedClientBrief {
+): boolean {
   const next: SavedClientBrief = {
     client_name: partial.client_name.trim(),
     client_whatsapp: partial.client_whatsapp.trim(),
@@ -50,17 +55,24 @@ export function saveClientBrief(
     event_date: partial.event_date,
     updated_at: new Date().toISOString(),
   };
-  if (canUseStorage()) {
+  if (!canUseStorage()) return false;
+  try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     window.dispatchEvent(new CustomEvent(CLIENT_BRIEF_CHANGED));
+    return true;
+  } catch {
+    return false;
   }
-  return next;
 }
 
 export function clearSavedClientBrief() {
   if (!canUseStorage()) return;
-  localStorage.removeItem(STORAGE_KEY);
-  window.dispatchEvent(new CustomEvent(CLIENT_BRIEF_CHANGED));
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    window.dispatchEvent(new CustomEvent(CLIENT_BRIEF_CHANGED));
+  } catch {
+    // The form remains usable with browser storage disabled.
+  }
 }
 
 export function hasSavedClientBrief() {

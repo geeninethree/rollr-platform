@@ -26,8 +26,8 @@ export async function POST(req: Request) {
       );
     }
 
-    const body = (await req.json()) as Body;
-    if (!body.listing_id || !body.status) {
+    const body: Partial<Body> | null = await req.json().catch(() => null);
+    if (typeof body?.listing_id !== "string" || !body.status) {
       return NextResponse.json(
         { ok: false, error: "listing_id and status required" },
         { status: 400 }
@@ -77,21 +77,26 @@ export async function POST(req: Request) {
       );
     }
 
-    const { data: emailRpc, error: rpcError } = await service.rpc(
-      "creator_notify_email",
-      { p_creator_id: body.listing_id }
-    );
+    const { data: listing, error: listingError } = await service
+      .from("creator_profiles")
+      .select("id, listing_status, profiles(full_name)")
+      .eq("id", body.listing_id)
+      .maybeSingle();
+    if (listingError || !listing || listing.listing_status !== body.status) {
+      return NextResponse.json({ ok: false, error: "Listing status could not be confirmed" }, { status: 409 });
+    }
+
+    const { data: to, error: rpcError } = await service.rpc("creator_notify_email", { p_creator_id: listing.id });
 
     if (rpcError) {
-      console.warn("[notify/listing] rpc", rpcError.message);
+      console.warn("[notify/listing] rpc", rpcError.code);
       return NextResponse.json(
         { ok: false, error: "Could not resolve creator contact" },
         { status: 500 }
       );
     }
 
-    const to = (emailRpc as string | null) || null;
-    if (!to) {
+    if (typeof to !== "string" || !to) {
       return NextResponse.json({
         ok: false,
         error: "Creator email not found",
@@ -100,12 +105,6 @@ export async function POST(req: Request) {
     }
 
     let creatorName = "there";
-    const { data: listing } = await service
-      .from("creator_profiles")
-      .select("id, profiles(full_name)")
-      .eq("id", body.listing_id)
-      .maybeSingle();
-
     const profJoin = listing?.profiles as
       | { full_name?: string }
       | { full_name?: string }[]
@@ -137,12 +136,16 @@ export async function POST(req: Request) {
       text: mail.text,
     });
 
-    return NextResponse.json(result);
-  } catch (e) {
+    return NextResponse.json({
+      ok: result.ok,
+      skipped: result.skipped,
+      error: result.ok ? undefined : "Email could not be sent",
+    }, { status: result.ok ? 200 : 502 });
+  } catch {
     return NextResponse.json(
       {
         ok: false,
-        error: e instanceof Error ? e.message : "Listing notify failed",
+        error: "Listing notify failed",
       },
       { status: 500 }
     );
