@@ -27,13 +27,10 @@ function facts(c: CreatorCardModel) {
       : [media.includes("photo") && "Photographer", media.includes("video") && "Videographer"].filter(Boolean).join(" & ");
   const price = displayPriceForMode(c, mode);
   // OG renderers can't read WebP reliably; ask Unsplash/Supabase for JPEG where possible.
-  const hero = coverForMode(c, mode).replace("auto=format", "fm=jpg");
   return {
     role,
     area: c.sub_regions.slice(0, 2).join(" · ") || c.cities.join(", "),
     price: price > 0 ? `Starts from ${formatPriceInr(price).replace("₹", "Rs ")}` : "Price on request",
-    hero,
-    handle: c.handle ?? c.id,
   };
 }
 
@@ -61,14 +58,57 @@ export async function creatorOgImage(c: CreatorCardModel) {
   return contactSheetOgImage(c.full_name, `${f.role} / ${f.area}`, f.price);
 }
 
+async function storyPhoto(src: string) {
+  try {
+    const url = new URL(src);
+    const r2 = process.env.R2_PUBLIC_BASE_URL;
+    const allowed = url.hostname === "images.unsplash.com"
+      || (url.hostname.endsWith(".supabase.co") && url.pathname.startsWith("/storage/v1/object/public/"))
+      || (r2 && url.origin === new URL(r2).origin);
+    if (!allowed || url.protocol !== "https:" || url.port || url.username || url.password) return null;
+    if (url.hostname === "images.unsplash.com") {
+      url.searchParams.delete("auto");
+      url.searchParams.set("fm", "jpg");
+      url.searchParams.set("w", "1080");
+    }
+    const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(3000) });
+    const mime = response.headers.get("content-type");
+    if (!response.ok || !response.body || (mime !== "image/jpeg" && mime !== "image/png")) {
+      await response.body?.cancel();
+      return null;
+    }
+    const reader = response.body.getReader();
+    const chunks: string[] = [];
+    let length = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      length += value.byteLength;
+      if (length > 4 * 1024 * 1024) {
+        await reader.cancel();
+        return null;
+      }
+      for (let index = 0; index < value.length; index += 8192) {
+        chunks.push(String.fromCharCode(...Array.from(value.subarray(index, index + 8192))));
+      }
+    }
+    return `data:${mime};base64,${btoa(chunks.join(""))}`;
+  } catch {
+    return null;
+  }
+}
+
 /** 1080×1920 Instagram story image. */
 export async function creatorStoryImage(c: CreatorCardModel, url: string) {
   const f = facts(c);
+  const hero = await storyPhoto(coverForMode(c, hasService(c, "shoot") ? "shoot" : "edit"));
   return new ImageResponse(
     (
       <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%", background: INK, color: PAPER }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={f.hero} alt="" width={1080} height={1240} style={{ width: 1080, height: 1240, objectFit: "cover" }} />
+        {hero ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={hero} alt="" width={1080} height={1240} style={{ width: 1080, height: 1240, objectFit: "cover" }} />
+        ) : <div style={{ display: "flex", padding: 72, fontFamily: "Mono", fontSize: 36, color: AMBER }}>ROLLR</div>}
         <div style={{ display: "flex", flexDirection: "column", padding: 72, flex: 1, justifyContent: "space-between" }}>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", fontFamily: "Mono", fontSize: 32, color: AMBER, textTransform: "uppercase" }}>{f.role} · {f.area}</div>

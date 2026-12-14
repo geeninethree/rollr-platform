@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import QRCode from "qrcode";
 import { Check, Copy, Download, Image as ImageIcon, MessageCircle, QrCode } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -30,11 +29,13 @@ export function ShareSheet({
 
   useEffect(() => {
     if (!open) return;
-    void QRCode.toDataURL(url, {
+    let active = true;
+    void import("qrcode").then(({ default: QRCode }) => QRCode.toDataURL(url, {
       width: 1024,
       margin: 2,
       color: { dark: "#0b0b0a", light: "#efebe3" },
-    }).then(setQr);
+    })).then((data) => { if (active) setQr(data); }).catch(() => { if (active) setQr(null); });
+    return () => { active = false; };
   }, [open, url]);
 
   const wa = `https://wa.me/?text=${encodeURIComponent(`${name} — ${line}\n${url}`)}`;
@@ -57,9 +58,13 @@ export function ShareSheet({
         <Button
           className="h-12 w-full justify-start"
           onClick={async () => {
-            await navigator.clipboard?.writeText(url).catch(() => undefined);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1600);
+            try {
+              await navigator.clipboard.writeText(url);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 1600);
+            } catch {
+              setCopied(false);
+            }
           }}
         >
           {copied ? <Check /> : <Copy />} {copied ? "Link copied" : "Copy link"}
@@ -70,10 +75,10 @@ export function ShareSheet({
           </a>
         </Button>
         <div className="grid grid-cols-2 gap-3">
-          <Button asChild variant="outline" className="h-12 justify-start" disabled={!qr}>
-            <a href={qr ?? "#"} download={`rollr-${handle}-qr.png`}>
+          <Button asChild={Boolean(qr)} variant="outline" className="h-12 justify-start" disabled={!qr}>
+            {qr ? <a href={qr} download={`rollr-${handle}-qr.png`}>
               <QrCode /> QR code
-            </a>
+            </a> : <span><QrCode /> QR code</span>}
           </Button>
           <Button asChild variant="outline" className="h-12 justify-start">
             <a href={story} download={`rollr-${handle}-story.png`}>

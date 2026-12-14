@@ -11,6 +11,7 @@ export interface StorageBackend {
   name: "r2" | "supabase";
   putPublic(path: string, body: Buffer, contentType: string): Promise<string>;
   putPrivate(path: string, body: Buffer, contentType: string): Promise<void>;
+  removePrivate(path: string): Promise<void>;
 }
 
 export function getStorageBackend(): StorageBackend | null {

@@ -10,6 +10,7 @@ export function r2Configured(): boolean {
       process.env.R2_SECRET_ACCESS_KEY &&
       process.env.R2_PUBLIC_BUCKET &&
       process.env.R2_PRIVATE_BUCKET &&
+      process.env.R2_PRIVATE_BUCKET !== process.env.R2_PUBLIC_BUCKET &&
       process.env.R2_PUBLIC_BASE_URL
   );
 }
@@ -40,6 +41,10 @@ export function r2Backend(): StorageBackend {
     },
     async putPrivate(path, body, contentType) {
       await put(process.env.R2_PRIVATE_BUCKET!, path, body, contentType, "private, no-store");
+    },
+    async removePrivate(path) {
+      const res = await client.fetch(`${endpoint}/${process.env.R2_PRIVATE_BUCKET!}/${path}`, { method: "DELETE" });
+      if (!res.ok) throw new Error(`R2 cleanup failed (${res.status})`);
     },
   };
 }

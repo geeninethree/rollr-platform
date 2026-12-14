@@ -24,5 +24,9 @@ export function supabaseBackend(): StorageBackend | null {
       });
       if (error) throw new Error(error.message);
     },
+    async removePrivate(path) {
+      const { error } = await svc.storage.from("originals").remove([path]);
+      if (error) throw new Error(error.message);
+    },
   };
 }

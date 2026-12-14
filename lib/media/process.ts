@@ -6,6 +6,7 @@ export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 export const MAX_LONG_EDGE = 2400;
 const AVATAR_EDGE = 1200;
 const WEBP_QUALITY = 80;
+const MAX_INPUT_PIXELS = 120_000_000;
 
 /** Visible mark settings live here, not scattered in the code. */
 export const WATERMARK = {
@@ -89,6 +90,9 @@ export async function processImage(
   let decodable = input;
   if (mime === "image/heic") {
     try {
+      // Check dimensions before the HEIC decoder allocates a full-size bitmap.
+      const { width, height } = await sharp(input, { limitInputPixels: MAX_INPUT_PIXELS }).metadata();
+      if (!width || !height || width * height > MAX_INPUT_PIXELS) throw new Error("Invalid dimensions");
       decodable = await heicToJpeg(input);
     } catch {
       throw new ImageError("We couldn’t read that iPhone photo. Try exporting it as JPG.");
@@ -99,7 +103,7 @@ export async function processImage(
   let base: { data: Buffer; info: { width: number; height: number } };
   try {
     // rotate() applies EXIF orientation; output has no metadata unless asked (GPS gone).
-    base = await sharp(decodable, { failOn: "error", limitInputPixels: 120_000_000 })
+    base = await sharp(decodable, { failOn: "error", limitInputPixels: MAX_INPUT_PIXELS })
       .rotate()
       .resize({ width: edge, height: edge, fit: "inside", withoutEnlargement: true })
       .toBuffer({ resolveWithObject: true });

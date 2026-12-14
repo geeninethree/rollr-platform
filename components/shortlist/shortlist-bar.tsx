@@ -31,7 +31,7 @@ export function ShortlistBar() {
             <Heart className="h-4 w-4 fill-grease text-grease" />
             Shortlist {s.handles.length}/{SHORTLIST_MAX}
           </span>
-          <a href={href} className="bg-primary px-4 py-2 text-sm font-bold text-primary-foreground active:scale-[0.97]">
+          <a href={href} className="flex min-h-11 items-center bg-primary px-4 text-sm font-bold text-primary-foreground motion-safe:active:scale-[0.97]">
             Share with family
           </a>
         </motion.div>
