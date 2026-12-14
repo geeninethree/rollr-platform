@@ -5,7 +5,6 @@ export type Review = {
   creator_id: string;
   inquiry_id: string | null;
   client_name: string;
-  client_email: string | null;
   rating: number;
   body: string | null;
   is_success_story: boolean;

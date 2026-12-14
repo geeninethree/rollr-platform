@@ -32,6 +32,7 @@ export function getRouteSupabase() {
 
 /** Very light in-memory rate limit (per instance). Prefer Upstash later. */
 const buckets = new Map<string, { count: number; reset: number }>();
+let nextSweep = 0;
 
 export function rateLimit(
   key: string,
@@ -39,6 +40,12 @@ export function rateLimit(
   windowMs: number
 ): { ok: boolean; remaining: number } {
   const now = Date.now();
+  if (now >= nextSweep) {
+    buckets.forEach((entry, id) => {
+      if (entry.reset <= now) buckets.delete(id);
+    });
+    nextSweep = now + 60_000;
+  }
   const cur = buckets.get(key);
   if (!cur || now > cur.reset) {
     buckets.set(key, { count: 1, reset: now + windowMs });

@@ -65,12 +65,11 @@ export type CreatorProfile = {
   created_at: string;
 };
 
-/** Public creator model — never expose private phone in UI */
+/** Public creator fields. Contact details live on the private profile. */
 export type CreatorCardModel = {
   id: string;
   profile_id: string;
   full_name: string;
-  email: string;
   avatar_url: string | null;
   bio: string | null;
   starting_price: number;
