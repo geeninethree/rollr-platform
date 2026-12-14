@@ -16,6 +16,7 @@ export function ShareSheet({
   handle,
   name,
   line,
+  downloadsOnly = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -23,6 +24,7 @@ export function ShareSheet({
   handle: string;
   name: string;
   line: string;
+  downloadsOnly?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
   const [qr, setQr] = useState<string | null>(null);
@@ -48,13 +50,14 @@ export function ShareSheet({
       labelledBy="share-title"
       header={
         <div className="border-b border-border px-5 pb-4 pt-3 sm:px-6 sm:pt-6">
-          <p className="text-overline text-primary">Share</p>
-          <h2 id="share-title" className="mt-1 text-2xl">Share this page</h2>
+          {!downloadsOnly && <p className="text-overline text-primary">Share</p>}
+          <h2 id="share-title" className="mt-1 text-2xl">{downloadsOnly ? "QR & story image" : "Share this page"}</h2>
           <p className="mt-1 truncate font-mono text-xs text-foreground/60">{url.replace(/^https?:\/\//, "")}</p>
         </div>
       }
     >
       <div className="space-y-3 overflow-y-auto p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6">
+        {!downloadsOnly && <>
         <Button
           className="h-12 w-full justify-start"
           onClick={async () => {
@@ -74,6 +77,7 @@ export function ShareSheet({
             <MessageCircle /> Send on WhatsApp
           </a>
         </Button>
+        </>}
         <div className="grid grid-cols-2 gap-3">
           <Button asChild={Boolean(qr)} variant="outline" className="h-12 justify-start" disabled={!qr}>
             {qr ? <a href={qr} download={`rollr-${handle}-qr.png`}>

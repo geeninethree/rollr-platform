@@ -15,6 +15,7 @@ const nextConfig = {
   serverExternalPackages: ["heic-convert"],
   outputFileTracingIncludes: {
     "/api/upload": ["./assets/og/JetBrainsMono-Medium.ttf", "./assets/og/JetBrainsMono-OFL.txt"],
+    "/c/*/story": ["./assets/og/ArchivoBlack-Regular.ttf", "./assets/og/JetBrainsMono-Medium.ttf"],
   },
   images: {
     remotePatterns: [

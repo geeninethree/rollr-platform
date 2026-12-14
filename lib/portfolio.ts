@@ -35,14 +35,14 @@ export function featuredUrls(
   mode: ServiceMode,
   limit = 3
 ): string[] {
-  return featuredWorks(creator.works, mode, limit).map((w) => w.url);
+  return featuredWorks(creator.works.filter((work) => work.url), mode, limit).map((w) => w.url);
 }
 
 export function coverForMode(
   creator: CreatorCardModel,
   mode: ServiceMode
 ): string {
-  const featured = featuredWorks(creator.works, mode, 1)[0];
+  const featured = featuredWorks(creator.works.filter((work) => work.url), mode, 1)[0];
   if (featured) return featured.url;
   if (mode === "edit" && creator.edit_portfolio?.[0]) {
     return creator.edit_portfolio[0];

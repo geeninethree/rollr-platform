@@ -1,5 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CITIES } from "@/lib/cities";
+import { instagramUrl, parseInstagram, parseWebsite } from "@/lib/links";
+import { onboardingHandle, onboardingPrice, onboardingRule, parsePresence, workLinks, type OnboardingDraft } from "@/lib/onboarding";
+import { onboardingWorkProgress, ruleById, type PortfolioRule } from "@/lib/portfolio-rules";
 import {
   computeQualityScore,
   meetsPublishRequirements,
@@ -20,6 +23,37 @@ import {
   withSyncedPricing,
   type StudioDraft,
 } from "@/lib/studio";
+
+/** First missing requirement for the WhatsApp signup path. The route checks photo receipts first. */
+export function onboardingPublishIssue(draft: OnboardingDraft, phoneVerified: boolean) {
+  const rule = onboardingRule(draft);
+  if (!rule) return { step: 0, message: "Choose the work you do most." };
+  if (!draft.name.trim()) return { step: 1, message: "Add your name." };
+  const { instagram, website } = parsePresence(draft.presence);
+  if (!instagram && !website) return { step: 2, message: "Add your Instagram or website." };
+  if (!/^[a-z0-9_]{2,40}$/.test(onboardingHandle(draft))) return { step: 2, message: "Use at least two characters in your ROLLR link." };
+  if (!phoneVerified) return { step: 3, message: "Verify your WhatsApp number." };
+  const photos = new Set(draft.photos.map(({ fingerprint }) => fingerprint)).size;
+  const work = workIssue(rule, photos, draft.clips, draft.filmLink);
+  if (work) return { step: 4, message: work };
+  if (!onboardingPrice(draft.price)) return { step: 5, message: "Set your starting price." };
+  return null;
+}
+
+function workIssue(rule: PortfolioRule, photos: number, clips: string[], filmLink?: string | null) {
+  const links = workLinks(clips);
+  const fullFilm = filmLink && workLinks([filmLink])[0];
+  const progress = onboardingWorkProgress(rule, photos, links.length, Boolean(fullFilm));
+  const remaining = progress.need - progress.have;
+  if (remaining > 0) {
+    const unit = rule.kind === "clip" ? "clip link" : rule.kind === "before_after" ? "pair or reel" : "photo";
+    const units = rule.kind === "before_after" ? "pairs or reels" : `${unit}s`;
+    return `Add ${remaining} more ${remaining === 1 ? unit : units}.`;
+  }
+  if (!progress.linkDone) return "Add a full film or reel link.";
+  if (rule.linkMin && fullFilm && links.includes(fullFilm)) return "Add a different link for the full film.";
+  return null;
+}
 
 export type CreatorListingRow = {
   id: string;
@@ -43,6 +77,12 @@ export type CreatorListingRow = {
   category_prices: Record<string, number> | null;
   pricing_packages?: unknown;
   pricing_notes?: string | null;
+  handle?: string | null;
+  shoot_media?: StudioDraft["shoot_media"];
+  portfolio_rule_id?: string | null;
+  event_gallery_url?: string | null;
+  cv?: StudioDraft["cv"];
+  payment_split?: StudioDraft["payment_split"];
 };
 
 export async function ensureCreatorRole(
@@ -137,6 +177,7 @@ export async function loadCreatorListing(
   }
 
   const row = listing as CreatorListingRow;
+  const busy = await supabase.from("creator_busy_dates").select("day").eq("creator_id", row.id);
   const works = Array.isArray(row.works) ? (row.works as PortfolioItem[]) : [];
   const modes = (row.service_modes || ["shoot"]).filter(
     (m): m is ServiceMode => m === "shoot" || m === "edit"
@@ -174,6 +215,14 @@ export async function loadCreatorListing(
   );
 
   const draft: StudioDraft = {
+    cities: row.cities?.length ? row.cities : undefined,
+    handle: row.handle ?? undefined,
+    shoot_media: row.shoot_media,
+    portfolio_rule_id: row.portfolio_rule_id ?? undefined,
+    event_gallery_url: row.event_gallery_url ?? undefined,
+    cv: row.cv ?? undefined,
+    payment_split: row.payment_split ?? undefined,
+    busy_dates: busy.data?.map(({ day }) => day as string),
     full_name: profile?.full_name || "",
     tagline: row.tagline || "",
     bio: row.bio || "",
@@ -184,7 +233,7 @@ export async function loadCreatorListing(
     category_prices: synced.category_prices,
     pricing_packages: synced.pricing_packages,
     pricing_notes: row.pricing_notes || "",
-    sub_regions: row.sub_regions?.length ? row.sub_regions : ["Bandra"],
+    sub_regions: row.sub_regions ?? ["Bandra"],
     categories,
     service_modes: modes.length ? modes : ["shoot"],
     links: {
@@ -213,6 +262,20 @@ export async function saveCreatorListing(
   draft: StudioDraft,
   opts?: { submitForReview?: boolean }
 ): Promise<SaveListingResult> {
+  const rule = ruleById(draft.portfolio_rule_id);
+  const instagram = rule ? parseInstagram(draft.links.instagram_url) : null;
+  const website = rule ? parseWebsite(draft.links.portfolio_url) : null;
+  if (rule && draft.listing_status === "published") {
+    if (!draft.full_name.trim()) return { ok: false, error: "Add your name." };
+    if (!instagram && !website) return { ok: false, error: "Add your Instagram or website." };
+    const mode = rule.role === "editor" ? "edit" : "shoot";
+    const works = draft.works.filter((work) => work.role === mode || work.role === "both");
+    const images = new Set(works.filter((work) => work.media_type === "image" && work.url).map((work) => work.url));
+    const clips = works.flatMap((work) => work.media_type === "video" && work.video_url ? [work.video_url] : []);
+    const issue = workIssue(rule, images.size, clips, draft.links.showreel_url);
+    if (issue) return { ok: false, error: issue };
+    if (!minPackagePrice(draft.pricing_packages, mode)) return { ok: false, error: "Set your starting price." };
+  }
   await ensureCreatorRole(supabase, userId, draft.full_name.trim() || undefined);
 
   let listingStatus = draft.listing_status;
@@ -244,7 +307,7 @@ export async function saveCreatorListing(
     profile_id: userId,
     bio: draft.bio.trim() || null,
     starting_price: fromPrice || 0,
-    cities: [CITIES[0].name],
+    cities: draft.cities ?? [CITIES[0].name],
     sub_regions: draft.sub_regions,
     categories: draft.categories,
     tagline: draft.tagline.trim() || null,
@@ -260,6 +323,15 @@ export async function saveCreatorListing(
     category_prices: synced.category_prices,
     pricing_packages: synced.pricing_packages,
     pricing_notes: draft.pricing_notes?.trim().slice(0, 1000) || null,
+    ...(draft.event_gallery_url !== undefined && { event_gallery_url: parseWebsite(draft.event_gallery_url) }),
+    ...(draft.cv !== undefined && { cv: draft.cv }),
+    ...(draft.payment_split !== undefined && { payment_split: draft.payment_split }),
+    ...(rule && {
+      instagram_handle: instagram,
+      instagram_url: instagram ? instagramUrl(instagram) : null,
+      portfolio_url: website,
+      website_url: website,
+    }),
     // Featured flag reserved for later tiers — not auto on publish
     is_featured: false,
     sub_status: listingStatus === "published" ? "active" : "inactive",
@@ -348,6 +420,7 @@ export async function saveCreatorListing(
   if (errorMsg) {
     return { ok: false, error: errorMsg };
   }
+
 
   // Successful onboard: referred creator published → referrer earns ₹50
   if (listingStatus === "published") {

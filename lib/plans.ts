@@ -4,7 +4,7 @@
  */
 export const LISTING_PLAN = {
   /** Free days every new creator gets from first publish. */
-  freeDays: 14,
+  freeDays: 15,
   /** Monthly price in INR after the free period. */
   price: 299,
   currency: "INR",
@@ -53,8 +53,8 @@ const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 /** Plain copy, no hard sell. */
 export const PLAN_COPY = {
-  short: `Free for ${LISTING_PLAN.freeDays === 14 ? "2 weeks" : `${LISTING_PLAN.freeDays} days`}. No card needed.`,
-  long: `Free for ${LISTING_PLAN.freeDays === 14 ? "2 weeks" : `${LISTING_PLAN.freeDays} days`}, then ${inr(LISTING_PLAN.price)}/month.${
+  short: `Free for ${LISTING_PLAN.freeDays} days. No card needed.`,
+  long: `Free for ${LISTING_PLAN.freeDays} days, then ${inr(LISTING_PLAN.price)}/month.${
     LISTING_PLAN.extendUntilFirstBrief
       ? " If you haven’t had a real brief by then, it stays free until you do."
       : ""

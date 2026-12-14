@@ -58,7 +58,7 @@ export async function creatorOgImage(c: CreatorCardModel) {
   return contactSheetOgImage(c.full_name, `${f.role} / ${f.area}`, f.price);
 }
 
-async function storyPhoto(src: string) {
+async function storyPhoto(src: string, convertWebp?: (source: Uint8Array) => Promise<string>) {
   try {
     const url = new URL(src);
     const r2 = process.env.R2_PUBLIC_BASE_URL;
@@ -73,12 +73,12 @@ async function storyPhoto(src: string) {
     }
     const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(3000) });
     const mime = response.headers.get("content-type");
-    if (!response.ok || !response.body || (mime !== "image/jpeg" && mime !== "image/png")) {
+    if (!response.ok || !response.body || (mime !== "image/jpeg" && mime !== "image/png" && !(mime === "image/webp" && convertWebp))) {
       await response.body?.cancel();
       return null;
     }
     const reader = response.body.getReader();
-    const chunks: string[] = [];
+    const chunks: Uint8Array[] = [];
     let length = 0;
     for (;;) {
       const { done, value } = await reader.read();
@@ -88,20 +88,33 @@ async function storyPhoto(src: string) {
         await reader.cancel();
         return null;
       }
-      for (let index = 0; index < value.length; index += 8192) {
-        chunks.push(String.fromCharCode(...Array.from(value.subarray(index, index + 8192))));
-      }
+      chunks.push(value);
     }
-    return `data:${mime};base64,${btoa(chunks.join(""))}`;
+    const bytes = new Uint8Array(length);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.length;
+    }
+    if (mime === "image/webp" && convertWebp) return await convertWebp(bytes);
+    let binary = "";
+    for (let index = 0; index < bytes.length; index += 8192) {
+      binary += String.fromCharCode(...Array.from(bytes.subarray(index, index + 8192)));
+    }
+    return `data:${mime};base64,${btoa(binary)}`;
   } catch {
     return null;
   }
 }
 
 /** 1080×1920 Instagram story image. */
-export async function creatorStoryImage(c: CreatorCardModel, url: string) {
+export async function creatorStoryImage(c: CreatorCardModel, url: string, options?: {
+  fonts?: NonNullable<typeof fonts>;
+  hero?: string;
+  convertWebp?: (source: Uint8Array) => Promise<string>;
+}) {
   const f = facts(c);
-  const hero = await storyPhoto(coverForMode(c, hasService(c, "shoot") ? "shoot" : "edit"));
+  const hero = options?.hero ?? await storyPhoto(coverForMode(c, hasService(c, "shoot") ? "shoot" : "edit"), options?.convertWebp);
   return new ImageResponse(
     (
       <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%", background: INK, color: PAPER }}>
@@ -121,6 +134,6 @@ export async function creatorStoryImage(c: CreatorCardModel, url: string) {
         </div>
       </div>
     ),
-    { width: 1080, height: 1920, fonts: await loadFonts() }
+    { width: 1080, height: 1920, fonts: options?.fonts ?? await loadFonts() }
   );
 }

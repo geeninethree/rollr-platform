@@ -2,6 +2,7 @@ import { cache } from "react";
 import { DEMO_DATA } from "@/lib/demo";
 import { fetchCreatorByHandle } from "@/lib/directory";
 import { MOCK_CREATORS } from "@/lib/mock-data";
+import { demoOnboardingCreator } from "@/lib/onboarding-demo";
 import { fetchPublishedReviews, type Review } from "@/lib/reviews";
 import { getSupabasePublicClient } from "@/lib/supabase/public";
 import type { CreatorCardModel } from "@/lib/types";
@@ -44,7 +45,7 @@ export const loadShowcaseCreator = cache(async (handle: string): Promise<{ creat
     if (creator) return { creator, isDemo: false };
   }
   if (DEMO_DATA) {
-    const sample = MOCK_CREATORS.find((c) => c.handle === h || c.id === h);
+    const sample = demoOnboardingCreator(h) ?? MOCK_CREATORS.find((c) => c.handle === h || c.id === h);
     if (sample) return { creator: sample, isDemo: true };
   }
   return { creator: null, isDemo: false };

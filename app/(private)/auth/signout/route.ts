@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { PHONE_ATTEMPT_COOKIE, PHONE_COOKIE } from "@/lib/auth-phone/shared";
 
 export async function POST(request: Request) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -28,5 +29,8 @@ export async function POST(request: Request) {
     await supabase.auth.signOut();
   }
 
-  return NextResponse.redirect(`${origin}/`, { status: 303 });
+  const response = NextResponse.redirect(`${origin}/`, { status: 303 });
+  response.cookies.set(PHONE_COOKIE, "", { path: "/", maxAge: 0 });
+  response.cookies.set(PHONE_ATTEMPT_COOKIE, "", { path: "/api/auth-phone", maxAge: 0 });
+  return response;
 }

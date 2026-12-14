@@ -72,6 +72,7 @@ export function validateStudioStep(
   switch (stepId) {
     case "about": {
       if (!draft.full_name.trim()) errors.push("Add your name or studio name.");
+      if (draft.portfolio_rule_id) break;
       if (!draft.tagline.trim()) {
         errors.push("Add a short tagline (e.g. Wedding films · Bandra).");
       }
@@ -83,6 +84,7 @@ export function validateStudioStep(
       break;
     }
     case "photos": {
+      if (draft.portfolio_rule_id) break;
       if (!draft.avatar_url.trim()) {
         errors.push("Upload a profile photo.");
       }
@@ -95,7 +97,7 @@ export function validateStudioStep(
       if (draft.service_modes.length === 0) {
         errors.push("Pick at least one service: coverage or editing.");
       }
-      if (draft.sub_regions.length === 0) {
+      if (draft.sub_regions.length === 0 && !draft.portfolio_rule_id) {
         errors.push("Select at least one area you work in.");
       }
       if (draft.categories.length === 0) {
@@ -141,6 +143,7 @@ export function validateStudioStep(
       break;
     }
     case "portfolio": {
+      if (draft.portfolio_rule_id) break;
       if (draft.works.length < 3) {
         errors.push(
           `Add at least 3 portfolio pieces (you have ${draft.works.length}).`
@@ -185,4 +188,37 @@ export function firstIncompleteStep(draft: StudioDraft): StudioStepId {
 
 export function stepIndex(id: StudioStepId): number {
   return STUDIO_STEPS.findIndex((s) => s.id === id);
+}
+
+export type StudioNudge = {
+  id: "bio" | "cover" | "package" | "gallery" | "busy" | "chapter" | "split";
+  message: string;
+  action: string;
+  step?: StudioStepId;
+};
+
+export function studioNudges(draft: StudioDraft): StudioNudge[] {
+  const nudges: StudioNudge[] = [];
+  if (!draft.bio.trim()) nudges.push({
+    id: "bio", message: "Give clients a quick introduction.", action: "Add a bio", step: "about",
+  });
+  if (!draft.cover_url) nudges.push({
+    id: "cover", message: "Pick a photo for the top of your page.", action: "Add a cover", step: "photos",
+  });
+  if (!draft.pricing_packages.some((item) => item.description?.trim())) nudges.push({
+    id: "package", message: "Tell clients what your starting package includes.", action: "Edit packages", step: "pricing",
+  });
+  if (!draft.event_gallery_url) nudges.push({
+    id: "gallery", message: "Show clients one complete event.", action: "Link a gallery",
+  });
+  if (!draft.busy_dates?.length) nudges.push({
+    id: "busy", message: "Mark booked dates so clients know when you’re free.", action: "Mark busy dates",
+  });
+  if (!draft.cv?.chapters?.length && draft.works.some((work) => work.media_type === "image")) nudges.push({
+    id: "chapter", message: "Group photos from a project you’re proud of.", action: "Add a chapter",
+  });
+  if (!draft.payment_split?.length) nudges.push({
+    id: "split", message: "Set when clients should pay each part.", action: "Set payment split",
+  });
+  return nudges;
 }

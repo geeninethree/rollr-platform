@@ -51,6 +51,9 @@ export default async function LoginPage({ searchParams: query }: PageProps) {
               </p>
             )}
             <AuthForm mode="login" next={next} />
+            <Link href="/start?resume=1" className="mt-3 flex min-h-12 items-center text-sm text-primary underline">
+              Continue with WhatsApp
+            </Link>
           </CardContent>
         </Card>
 

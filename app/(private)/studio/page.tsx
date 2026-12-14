@@ -25,12 +25,15 @@ import { ReferralPanel } from "@/components/referrals/referral-panel";
 import { ProfileShareCard } from "@/components/share/profile-share-card";
 import { ImageUploadField } from "@/components/studio/image-upload-field";
 import { StudioStepper } from "@/components/studio/studio-stepper";
+import { FinishLater } from "@/components/studio/finish-later";
+import { clearDraft, type OnboardingSnapshot } from "@/lib/onboarding";
 import {
   loadCreatorListing,
   saveCreatorListing,
 } from "@/lib/creator-listing";
 import { SHOOT_CATEGORIES } from "@/lib/categories";
 import { LOCATIONS } from "@/lib/cities";
+import { parseWorkLink } from "@/lib/links";
 import {
   formatFromPrice,
   getPriceGuide,
@@ -55,6 +58,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   draftToCreator,
   emptyStudioDraft,
+  onboardingToStudio,
   withSyncedPricing,
   type StudioDraft,
 } from "@/lib/studio";
@@ -88,6 +92,8 @@ export default function StudioPage() {
   const [step, setStep] = useState<StudioStepId>("about");
   const [userId, setUserId] = useState<string | null>(null);
   const [listingId, setListingId] = useState<string | null>(null);
+  const [signupPending, setSignupPending] = useState(false);
+  const [demoStudio, setDemoStudio] = useState<string | null>(null);
   const [workUrl, setWorkUrl] = useState("");
   const [workRole, setWorkRole] = useState<"shoot" | "edit" | "both">("shoot");
   const [uploadingWorks, setUploadingWorks] = useState(false);
@@ -102,7 +108,23 @@ export default function StudioPage() {
     setError(null);
     const supabase = getSupabaseBrowserClient();
     if (!supabase) {
-      setError(connectionErrorMessage());
+      const response = DEMO_DATA && await fetch("/api/onboarding", { cache: "no-store" }).catch(() => null);
+      const signup: OnboardingSnapshot | null = response && response.ok ? await response.json() : null;
+      if (signup?.draft) {
+        let initial = { ...onboardingToStudio(signup.draft), listing_status: signup.published ? "published" as const : "draft" as const };
+        try {
+          const saved = localStorage.getItem(`rollr.studio.demo.${signup.id}`);
+          if (saved && signup.published) initial = JSON.parse(saved);
+        } catch { /* Device storage is optional. */ }
+        setDraft(initial);
+        setDemoStudio(signup.id);
+        setSignupPending(!signup.listingId);
+        if (signup.listingId) clearDraft();
+      } else if (DEMO_DATA) {
+        setSignupPending(true);
+      } else {
+        setError(connectionErrorMessage());
+      }
       setLoading(false);
       setMounted(true);
       return;
@@ -122,7 +144,20 @@ export default function StudioPage() {
     if (result.error) {
       setError(humanizeSaveError(result.error));
     }
-    setDraft(result.draft);
+    let initial = result.draft;
+    if (result.listingId && initial.portfolio_rule_id) clearDraft();
+    if (!result.listingId && !result.error) {
+      const response = await fetch("/api/onboarding", { cache: "no-store" }).catch(() => null);
+      if (response?.ok) {
+        const signup: OnboardingSnapshot = await response.json();
+        if (signup.id === user.id) {
+          setSignupPending(true);
+          if (signup.draft) initial = onboardingToStudio(signup.draft);
+        }
+      }
+    }
+    setDraft(initial);
+    setWorkRole(initial.portfolio_rule_id === "edit" ? "edit" : "shoot");
     setListingId(result.listingId);
 
     // Resume last step, or jump to first incomplete
@@ -131,10 +166,10 @@ export default function StudioPage() {
       if (saved && STUDIO_STEPS.some((s) => s.id === saved)) {
         setStep(saved);
       } else {
-        setStep(firstIncompleteStep(result.draft));
+        setStep(firstIncompleteStep(initial));
       }
     } catch {
-      setStep(firstIncompleteStep(result.draft));
+      setStep(firstIncompleteStep(initial));
     }
 
     setLoading(false);
@@ -405,10 +440,18 @@ export default function StudioPage() {
 
   function addWork() {
     if (!workUrl.trim()) return;
+    const video = draft.portfolio_rule_id === "video" || draft.portfolio_rule_id === "edit";
+    const url = video ? parseWorkLink(workUrl) : workUrl.trim();
+    if (!url) {
+      setUploadWorkError("Enter a video link clients can open.");
+      return;
+    }
+    setUploadWorkError(null);
     const item: PortfolioItem = {
       id: `w_${Date.now()}`,
-      url: workUrl.trim(),
-      media_type: "image",
+      url: video ? "" : url,
+      media_type: video ? "video" : "image",
+      video_url: video ? url : undefined,
       role: workRole,
       is_featured: draft.works.filter((w) => w.is_featured).length < 3,
       sort_order: draft.works.length,
@@ -487,6 +530,10 @@ export default function StudioPage() {
   }
 
   async function persist(opts?: { submitForReview?: boolean }) {
+    if (demoStudio) {
+      saveDemo(draft);
+      return;
+    }
     if (!userId) return;
     const supabase = getSupabaseBrowserClient();
     if (!supabase) {
@@ -531,11 +578,64 @@ export default function StudioPage() {
     );
   }
 
+  function saveDemo(next: StudioDraft) {
+    try {
+      localStorage.setItem(`rollr.studio.demo.${demoStudio}`, JSON.stringify(next));
+      setDraft(next);
+      setStatusMsg("Listing saved on this device.");
+      setError(null);
+      return true;
+    } catch {
+      setError("Couldn’t save on this device.");
+      return false;
+    }
+  }
+
+  async function saveNudge(patch: Partial<StudioDraft>) {
+    const next = { ...draft, ...patch };
+    if (demoStudio) return saveDemo(next);
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || !userId || !listingId) return false;
+    setSaving(true);
+    setError(null);
+    setStatusMsg(null);
+    try {
+      if (patch.busy_dates) {
+        const { error } = await supabase.rpc("replace_creator_busy_dates", {
+          p_listing_id: listingId, p_days: patch.busy_dates,
+        });
+        if (error) throw error;
+        setDraft(next);
+      } else {
+        const result = await saveCreatorListing(supabase, userId, next);
+        if (!result.ok || !result.draft) throw new Error(result.error);
+        setDraft(result.draft);
+      }
+      setStatusMsg("Changes saved.");
+      return true;
+    } catch {
+      setError("Couldn’t save your changes. Try again.");
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  }
+
   if (!mounted || loading) {
     return (
       <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-16 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" />
         Loading your listing…
+      </div>
+    );
+  }
+
+  if (signupPending) {
+    return (
+      <div className="mx-auto max-w-lg space-y-4 px-5 py-12">
+        <h1 className="display-xl text-4xl">Finish your signup</h1>
+        {draft.full_name && <p className="text-paper-dim">{draft.full_name} · {draft.cities?.join(", ")}</p>}
+        <Button asChild className="min-h-12"><Link href="/start?resume=1">Continue signup</Link></Button>
       </div>
     );
   }
@@ -564,6 +664,8 @@ export default function StudioPage() {
             </Button>
           </div>
         </div>
+
+        {draft.listing_status === "published" && <FinishLater draft={draft} onStep={goToStep} onSave={saveNudge} />}
 
         <div className="h-1 overflow-hidden rounded-full bg-white/[0.06]">
           <div
@@ -1058,7 +1160,7 @@ export default function StudioPage() {
                 {step === "portfolio" && (
                   <div className="space-y-4">
                     <p className="text-xs text-muted-foreground">
-                      Min 3 pieces · feature your best 3.{" "}
+                      {!draft.portfolio_rule_id && "Min 3 pieces · feature your best 3. "}
                       {UPLOAD_SIZE_HINT} · up to 12 at once.
                     </p>
                     <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
@@ -1098,11 +1200,11 @@ export default function StudioPage() {
                         {uploadingWorks ? "Uploading…" : "Upload images"}
                       </Button>
                     </div>
-                    <div className="flex flex-col gap-2 sm:flex-row">
+                    {(!draft.portfolio_rule_id || ["edit", "video"].includes(draft.portfolio_rule_id)) && <div className="flex flex-col gap-2 sm:flex-row">
                       <Input
                         value={workUrl}
                         onChange={(e) => setWorkUrl(e.target.value)}
-                        placeholder="Or paste https://… image URL"
+                        placeholder={draft.portfolio_rule_id ? "Paste a clip or reel link" : "Or paste https://… image URL"}
                         className="min-w-0 bg-background/50"
                       />
                       <Button
@@ -1113,7 +1215,7 @@ export default function StudioPage() {
                       >
                         Add URL
                       </Button>
-                    </div>
+                    </div>}
                     {uploadWorkError && (
                       <p
                         className={cn(
@@ -1126,7 +1228,7 @@ export default function StudioPage() {
                         {uploadWorkError}
                       </p>
                     )}
-                    {DEMO_DATA && <div className="flex flex-wrap gap-1.5">
+                    {DEMO_DATA && !draft.portfolio_rule_id && <div className="flex flex-wrap gap-1.5">
                       {PRESET_WORKS.map((u, index) => (
                         <button
                           key={u}
@@ -1158,18 +1260,18 @@ export default function StudioPage() {
                         >
                           <div className="flex min-w-0 items-center gap-3">
                             <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md bg-secondary">
-                              <Image
+                              {w.url && <Image
                                 src={w.url}
                                 alt=""
                                 fill
                                 className="object-cover"
                                 sizes="48px"
                                 unoptimized={w.url.includes("supabase.co")}
-                              />
+                              />}
                             </div>
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-xs font-medium">
-                                {w.title}
+                                {w.video_url ? <a href={w.video_url} target="_blank" rel="noreferrer" className="underline">{w.title}</a> : w.title}
                               </p>
                               <p className="text-[11px] text-muted-foreground">
                                 {w.role}
@@ -1200,11 +1302,11 @@ export default function StudioPage() {
                         </li>
                       ))}
                     </ul>
-                    <p className="text-[11px] text-muted-foreground">
+                    {!draft.portfolio_rule_id && <p className="text-[11px] text-muted-foreground">
                       Featured:{" "}
                       {draft.works.filter((w) => w.is_featured).length}/3
                       required
-                    </p>
+                    </p>}
                   </div>
                 )}
 
@@ -1277,7 +1379,7 @@ export default function StudioPage() {
                     </div>
 
                     {/* Summary of remaining issues */}
-                    <div className="rounded-xl border border-border bg-background/40 p-4">
+                    {!draft.portfolio_rule_id && <div className="rounded-xl border border-border bg-background/40 p-4">
                       <p className="text-sm font-semibold">Before you submit</p>
                       <ul className="mt-3 space-y-2">
                         {STUDIO_STEPS.filter((s) => s.id !== "review").map(
@@ -1333,7 +1435,7 @@ export default function StudioPage() {
                           Jump to next issue
                         </Button>
                       )}
-                    </div>
+                    </div>}
                   </div>
                 )}
 
@@ -1392,7 +1494,7 @@ export default function StudioPage() {
                     Continue
                     <ArrowRight className="h-4 w-4" />
                   </Button>
-                ) : (
+                ) : draft.listing_status !== "published" ? (
                   <Button
                     type="button"
                     className="w-full font-semibold sm:w-auto"
@@ -1406,19 +1508,21 @@ export default function StudioPage() {
                     )}
                     Submit for review
                   </Button>
-                )}
+                ) : null}
               </div>
             </div>
           </div>
 
           {/* Sidebar */}
           <div className="space-y-4 lg:sticky lg:top-20 lg:self-start">
-            <QualityChecklist
+            {!draft.portfolio_rule_id && <QualityChecklist
               creator={creator}
               score={creator.quality_score}
-            />
+            />}
 
-            {listingId && draft.listing_status === "published" && (
+            {draft.handle && draft.listing_status === "published" ? (
+              <Button asChild variant="outline" className="min-h-12"><Link href={`/@${draft.handle}`}>View my page</Link></Button>
+            ) : listingId && draft.listing_status === "published" && (
               <ProfileShareCard
                 listingId={listingId}
                 creatorName={draft.full_name || "My ROLLR profile"}

@@ -3,9 +3,8 @@
 import { FEATURE_FLAGS } from "@/lib/plans";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Briefcase, ChevronDown, LogOut, User } from "lucide-react";
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { clearDraft } from "@/lib/onboarding";
 import { cn } from "@/lib/utils";
 
 type UserMenuProps = {
@@ -17,7 +16,6 @@ type UserMenuProps = {
 export function UserMenu({ email, fullName, role }: UserMenuProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const router = useRouter();
 
   useEffect(() => {
     if (!open) return;
@@ -31,13 +29,9 @@ export function UserMenu({ email, fullName, role }: UserMenuProps) {
   }, [open]);
 
   async function signOut() {
-    const supabase = getSupabaseBrowserClient();
-    if (supabase) {
-      await supabase.auth.signOut();
-    }
-    setOpen(false);
-    router.push("/");
-    router.refresh();
+    clearDraft();
+    await fetch("/auth/signout", { method: "POST" });
+    window.location.assign("/");
   }
 
   const initial = (fullName || email || "?").charAt(0).toUpperCase();
@@ -76,7 +70,7 @@ export function UserMenu({ email, fullName, role }: UserMenuProps) {
         <div className="absolute right-0 top-full z-50 mt-1.5 w-56 overflow-hidden rounded-xl border border-border bg-card py-1 shadow-xl shadow-black/40 animate-rise">
           <div className="border-b border-border px-3 py-2">
             <p className="truncate text-sm font-medium">{fullName}</p>
-            <p className="truncate text-[11px] text-muted-foreground">{email}</p>
+            {!email.endsWith("@phone.rollr.invalid") && <p className="truncate text-[11px] text-muted-foreground">{email}</p>}
             <p className="mt-0.5 text-[10px] uppercase tracking-wide text-primary">
               {role}
             </p>

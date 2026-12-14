@@ -78,7 +78,7 @@ function strings(raw: unknown): string[] {
 
 function parseWorks(raw: unknown): PortfolioItem[] {
   return objectList(raw).flatMap((work, index) => {
-    if (typeof work.url !== "string" || !work.url) return [];
+    if (typeof work.url !== "string" || (!work.url && !(work.media_type === "video" && work.video_url))) return [];
     return [{
       id: text(work.id) ?? `work-${index}`,
       url: work.url,
@@ -154,10 +154,10 @@ export function rowToCreatorCard(row: Row): CreatorCardModel {
   }
 
   const shootUrls = finalWorks
-    .filter((w) => w.role === "shoot" || w.role === "both")
+    .filter((w) => w.url && (w.role === "shoot" || w.role === "both"))
     .map((w) => w.url);
   const editUrls = finalWorks
-    .filter((w) => w.role === "edit" || w.role === "both")
+    .filter((w) => w.url && (w.role === "edit" || w.role === "both"))
     .map((w) => w.url);
 
   const base: CreatorCardModel = {
@@ -174,9 +174,9 @@ export function rowToCreatorCard(row: Row): CreatorCardModel {
     sub_status: (row.sub_status as SubscriptionStatus) || "inactive",
     cover_url:
       row.cover_url ||
-      finalWorks[0]?.url ||
+      finalWorks.find((work) => work.url)?.url ||
       "",
-    portfolio: shootUrls.length ? shootUrls : finalWorks.map((w) => w.url),
+    portfolio: shootUrls.length ? shootUrls : finalWorks.map((w) => w.url).filter(Boolean),
     tagline: row.tagline || "Visual creator",
     rating: Number(row.rating_avg ?? 0) || 0,
     review_count: Number(row.review_count ?? 0) || 0,

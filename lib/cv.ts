@@ -6,8 +6,8 @@ import { LISTING_PLAN } from "@/lib/plans";
 /** Chapters: explicit CV chapters, else group works by event/category. */
 export function chaptersFor(c: CreatorCardModel): WorkChapter[] {
   if (c.cv?.chapters?.length) return c.cv.chapters;
-  const modes = c.service_modes.includes("shoot") ? (["shoot"] as const) : (["edit"] as const);
-  const works = worksForMode(c.works, modes[0]);
+  const mode = c.portfolio_rule_id === "edit" || !c.service_modes.includes("shoot") ? "edit" : "shoot";
+  const works = worksForMode(c.works, mode).filter((work) => work.url);
   const groups = new Map<string, string[]>();
   for (const w of works) {
     const key = w.category || c.categories[0] || "Selected work";
@@ -64,4 +64,4 @@ export function faqFor(c: CreatorCardModel) {
   ];
 }
 
-export const LIST_CTA = `Made on ROLLR — list your work free for ${LISTING_PLAN.freeDays === 14 ? "2 weeks" : `${LISTING_PLAN.freeDays} days`}`;
+export const LIST_CTA = `Made on ROLLR — list your work free for ${LISTING_PLAN.freeDays} days`;

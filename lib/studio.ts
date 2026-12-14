@@ -22,8 +22,23 @@ import type {
   ServiceMode,
 } from "@/lib/types";
 import { CITIES } from "@/lib/cities";
+import {
+  onboardingGuide, onboardingHandle, onboardingPrice, onboardingRule, parsePresence,
+  workLinks, type OnboardingDraft,
+} from "@/lib/onboarding";
+import { instagramUrl, parseWorkLink } from "@/lib/links";
+import type { SplitPart } from "@/lib/payment-split";
+import type { CreatorCV, ShootMedium } from "@/lib/types";
 
 export type StudioDraft = {
+  cities?: string[];
+  handle?: string;
+  shoot_media?: ShootMedium[];
+  portfolio_rule_id?: string;
+  event_gallery_url?: string;
+  cv?: CreatorCV;
+  payment_split?: SplitPart[];
+  busy_dates?: string[];
   full_name: string;
   tagline: string;
   bio: string;
@@ -157,7 +172,7 @@ export function draftToCreator(draft: StudioDraft): CreatorCardModel {
     avatar_url: draft.avatar_url || "",
     bio: draft.bio || null,
     starting_price: fromPrice,
-    cities: [CITIES[0].name],
+    cities: draft.cities ?? [CITIES[0].name],
     sub_regions: draft.sub_regions,
     categories: draft.categories,
     is_featured: draft.listing_status === "published",
@@ -170,6 +185,9 @@ export function draftToCreator(draft: StudioDraft): CreatorCardModel {
     review_count: 0,
     response_label: "Usually replies within a day",
     service_modes: draft.service_modes,
+    shoot_media: draft.shoot_media,
+    handle: draft.handle,
+    portfolio_rule_id: draft.portfolio_rule_id,
     edit_starting_price: synced.edit_starting_price || draft.edit_starting_price,
     edit_portfolio: draft.works
       .filter((w) => w.role === "edit" || w.role === "both")
@@ -183,4 +201,53 @@ export function draftToCreator(draft: StudioDraft): CreatorCardModel {
     pricing_notes: draft.pricing_notes || "",
   };
   return { ...base, quality_score: computeQualityScore(base) };
+}
+
+export function onboardingToStudio(draft: OnboardingDraft): StudioDraft {
+  const rule = onboardingRule(draft);
+  const presence = parsePresence(draft.presence);
+  const price = onboardingPrice(draft.price);
+  const categories = rule?.categories ?? [];
+  const mode = rule?.role === "editor" ? "edit" : "shoot";
+  const shootMedia: ShootMedium[] = [];
+  if (draft.roles.includes("photographer")) shootMedia.push("photo");
+  if (draft.roles.includes("videographer")) shootMedia.push("video");
+  const serviceModes: ServiceMode[] = shootMedia.length ? ["shoot"] : [];
+  if (draft.roles.includes("editor")) serviceModes.push("edit");
+  const samples = [
+    ...draft.photos.map(({ url }, index): PortfolioItem => ({
+      id: `start-photo-${index}`, url, media_type: "image", role: mode,
+      sort_order: index, is_featured: index < 3, category: categories[0],
+      ...(mode === "edit" && { title: index % 2 === 0 ? "Before" : "After" }),
+    })),
+    ...workLinks(draft.clips).map((url, index): PortfolioItem => ({
+      id: `start-clip-${index}`, url: "", video_url: url, media_type: "video", role: mode,
+      sort_order: draft.photos.length + index, is_featured: false,
+      title: `${mode === "edit" ? "Reel" : "Clip"} ${index + 1}`,
+    })),
+  ];
+  return {
+    ...emptyStudioDraft(),
+    full_name: draft.name.trim(),
+    cities: [draft.city],
+    handle: onboardingHandle(draft),
+    sub_regions: [],
+    categories,
+    service_modes: serviceModes,
+    shoot_media: shootMedia.length ? shootMedia : undefined,
+    portfolio_rule_id: rule?.id,
+    starting_price: price,
+    edit_starting_price: mode === "edit" ? price : 0,
+    category_prices: {},
+    pricing_packages: price && rule ? [{
+      id: "start-package", name: `${rule.label} package`, price, mode: serviceModes.length > 1 ? "both" : mode,
+      category: rule.categories[0], unit: onboardingGuide(rule).unit,
+    }] : [],
+    links: {
+      instagram_url: presence.instagram ? instagramUrl(presence.instagram) : "",
+      portfolio_url: presence.website ?? "",
+      showreel_url: parseWorkLink(draft.filmLink) ?? "",
+    },
+    works: samples,
+  };
 }

@@ -21,7 +21,7 @@ import { shootMediaOf } from "@/lib/categories";
 import { chaptersFor, deliveryPromise, faqFor, LIST_CTA, splitFor, yearsActive } from "@/lib/cv";
 import { addDays, isBusy, isoDay, nextFreeDays, shortDay } from "@/lib/busy-dates";
 import { displayPriceForMode, formatPriceInr, hasService } from "@/lib/format";
-import { instagramUrl, parseInstagram, parseWebsite } from "@/lib/links";
+import { instagramUrl, parseInstagram, parseWebsite, parseWorkLink } from "@/lib/links";
 import { duration, ease, spring } from "@/lib/motion";
 import { packagesForMode } from "@/lib/pricing";
 import { coverForMode } from "@/lib/portfolio";
@@ -256,6 +256,11 @@ export function Showcase({
   const price = displayPriceForMode(creator, mode);
   const hero = coverForMode(creator, mode);
   const chapters = useMemo(() => chaptersFor(creator), [creator]);
+  const videos = creator.works.flatMap((work) => {
+    const url = work.media_type === "video" ? parseWorkLink(work.video_url) : null;
+    return url ? [{ id: work.id, title: work.title || "Watch video", url }] : [];
+  });
+  const showreel = parseWorkLink(creator.links.showreel_url);
   const packages = packagesForMode(creator.pricing_packages, mode).filter((p) => p.name.trim());
   const years = yearsActive(creator.cv);
   const media = shootMediaOf(creator);
@@ -413,6 +418,20 @@ export function Showcase({
               <ChapterScene key={ch.id} chapter={ch} index={ci} onOpen={(i) => setLb({ group: `ch-${ch.id}`, images: ch.images, index: i })} />
             ))}
           </div>
+          {(videos.length > 0 || showreel) && (
+            <div className="mt-8 flex flex-wrap gap-2">
+              {videos.map((video) => (
+                <a key={video.id} href={video.url} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 border border-line px-4">
+                  {video.title} <ArrowUpRight className="h-4 w-4 text-primary" />
+                </a>
+              ))}
+              {showreel && (
+                <a href={showreel} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 border border-line px-4">
+                  Watch the full film <ArrowUpRight className="h-4 w-4 text-primary" />
+                </a>
+              )}
+            </div>
+          )}
           {creator.event_gallery_url && (
             <a href={creator.event_gallery_url} target="_blank" rel="noreferrer" className="mt-12 inline-flex items-center gap-2 border-b-2 border-primary pb-1 text-lg font-bold uppercase [font-stretch:75%]">
               See one full event gallery <ArrowUpRight className="h-5 w-5 text-primary" />

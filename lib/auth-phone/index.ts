@@ -126,6 +126,17 @@ async function hmac(data: string) {
   return Buffer.from(sig).toString("base64url");
 }
 
+/** A receipt ties a public derivative to the verified creator who uploaded it. */
+export function signOnboardingPhoto(phone: string, url: string, fingerprint: string) {
+  return hmac(JSON.stringify(["onboarding-photo", phone, url, fingerprint]));
+}
+
+export async function verifyOnboardingPhoto(phone: string, url: string, fingerprint: string, proof: string) {
+  const expected = await signOnboardingPhoto(phone, url, fingerprint);
+  return Boolean(expected && /^[\w-]{43}$/.test(proof) &&
+    timingSafeEqual(Buffer.from(expected), Buffer.from(proof)));
+}
+
 export async function signPhoneCookie(phone: string, name: string, days = 30) {
   const exp = Date.now() + days * 86_400_000;
   const payload = Buffer.from(JSON.stringify({ p: phone, n: name.slice(0, 80), e: exp })).toString("base64url");

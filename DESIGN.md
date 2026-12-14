@@ -48,7 +48,7 @@ spacing: 4px base; section gaps 40 / 56 / 96
 - Internal identifiers stay as-is and are NOT user-facing: `shootersOnly`, `ServiceMode "shoot"`, `hasService(c,"shoot")`, `shootPrice`, `shoot_media`, `inferShootMedia`.
 - Plain, short, Mumbai-direct. "Send brief", "Check availability", "Free this weekend", "Booked through ROLLR".
 - Money in words where it matters: "₹7,500 to confirm the date", not "30% advance".
-- Plan copy is fixed: **"Free for 2 weeks. No card needed."** (`lib/plans.ts`).
+- Plan copy is fixed: **"Free for 15 days. No card needed."** (`lib/plans.ts`).
 
 ## Motion (lib/motion.ts)
 Apple-like: critically damped springs, opacity + small transforms only, 60fps.
@@ -91,7 +91,7 @@ timeline line drawing on scroll. All fall back to static under reduced motion.
 | Films & event video | 3 clips + 1 full film/reel link |
 | Editing & colour | 3 before/after pairs or reels |
 
-Also required to publish: one full event gallery link, and an Instagram handle **or** website.
+Also required to publish from signup: an Instagram profile **or** website, verified WhatsApp, and a starting package price. A full event gallery can be added in Studio.
 
 ## Components
 - **Creator tile**: 4:5 photo, hover/press flips through up to 4 frames (700ms), frame label "01A", heart overlay, caption: NAME · Starts from ₹ (mono) · area.

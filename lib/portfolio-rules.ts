@@ -145,3 +145,8 @@ export function ruleProgress(
     linkDone,
   };
 }
+
+export function onboardingWorkProgress(rule: PortfolioRule, photos: number, clips: number, hasFilm: boolean) {
+  const count = rule.kind === "photo" ? photos : rule.kind === "clip" ? clips : Math.max(clips, Math.floor(photos / 2));
+  return ruleProgress(rule, count, hasFilm ? 1 : 0);
+}
