@@ -11,6 +11,7 @@ import { pressScale, spring } from "@/lib/motion";
 import type { CreatorCardModel, ServiceMode, ShootMedium } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { HeartButton } from "@/components/shortlist/heart-button";
+import { isAvailabilityStale, STALE_AVAILABILITY_LABEL } from "@/lib/busy-dates";
 
 type CreatorCardProps = {
   creator: CreatorCardModel;
@@ -119,7 +120,7 @@ export function CreatorCard({
         onBlur={stop}
       >
         <div
-          className="media-frame relative aspect-[4/5] w-full bg-secondary"
+          className="media-frame relative aspect-[4/5] w-full rounded-xl bg-secondary"
           style={{ viewTransitionName: creatorPhotoTransitionName(creator.id) }}
         >
           {frames.map((src, i) =>
@@ -179,6 +180,9 @@ export function CreatorCard({
             ? ` · ★ ${creator.rating.toFixed(1)}`
             : " · New"}
         </p>
+        {isAvailabilityStale(creator.availability_confirmed_at) && (
+          <p className="mt-1 text-xs text-muted-foreground">{STALE_AVAILABILITY_LABEL}</p>
+        )}
       </Link>
       {creator.handle && (
         <HeartButton handle={creator.handle} name={creator.full_name} className="absolute right-2 top-2 z-[3]" />

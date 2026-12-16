@@ -150,7 +150,7 @@ export function SignupPhone({ name, onVerified }: { name: string; onVerified: (n
         <form className="space-y-4" onSubmit={(event) => void start(event)}>
           <input type="tel" inputMode="tel" autoComplete="tel" enterKeyHint="next" autoFocus
             aria-label="WhatsApp number" value={phone} maxLength={32} placeholder="+91"
-            className="h-14 w-full border-b border-line bg-transparent font-mono text-xl outline-none focus:border-primary"
+            className="h-14 w-full rounded-md border border-line bg-transparent px-3 font-mono text-xl outline-none focus:border-primary"
             onChange={(event) => {
               setPhone(event.target.value);
               remember(event.target.value, null);

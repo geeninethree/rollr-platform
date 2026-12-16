@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { phoneDemoEnabled, readVerifiedPhone, verifyOnboardingPhoto } from "@/lib/auth-phone";
 import { onboardingPublishIssue } from "@/lib/creator-listing";
 import { onboardingDemo } from "@/lib/onboarding-demo";
-import { onboardingHandle, parsePresence, readOnboardingDraft, workLinks, type OnboardingSnapshot } from "@/lib/onboarding";
+import { onboardingHandle, parsePresence, readOnboardingDraft, SIGNUP_DONE_STEP, workLinks, type OnboardingSnapshot } from "@/lib/onboarding";
 import { markReferralEarnedOnPublish } from "@/lib/referrals";
 import { getServiceSupabase } from "@/lib/server-supabase";
 import { draftToCreator, onboardingToStudio, withSyncedPricing } from "@/lib/studio";
@@ -141,7 +141,9 @@ export async function POST(req: Request) {
       const reserved = MOCK_CREATORS.some((creator) => creator.handle === handle);
       if (canPublish && !reserved) {
         next.listingId = current.id;
-        next.draft = { ...draft, step: 6 };
+        next.draft = { ...draft, step: SIGNUP_DONE_STEP };
+        const now = Date.now();
+        if (draft.busyDates) next.availabilityConfirmedAt = new Date(now).toISOString();
         const keys = [
           `phone:${verified.phone}`, `handle:${handle.replaceAll("_", "")}`,
           `name:${draft.name.toLowerCase().replace(NON_NAME_CHARACTER, "")}`,
@@ -153,7 +155,6 @@ export async function POST(req: Request) {
           next.published = true;
           keys.forEach((key) => onboardingDemo.trialIdentities.add(key));
           const creator = draftToCreator({ ...studio, listing_status: "published" });
-          const now = Date.now();
           const trialDays = onboardingDemo.listings.size < EARLY_TRIAL_CREATORS ? EARLY_TRIAL_DAYS : TRIAL_DAYS;
           next.trialEndsAt = new Date(now + trialDays * 86_400_000).toISOString();
           onboardingDemo.listings.set(handle, {
@@ -161,6 +162,7 @@ export async function POST(req: Request) {
             instagram_handle: presence.instagram, website_url: presence.website,
             cover_url: studio.works.find((work) => work.media_type === "image")?.url ?? "",
             published_at: new Date(now).toISOString(),
+            availability_confirmed_at: next.availabilityConfirmedAt,
             trial_ends_at: next.trialEndsAt,
           });
         }
@@ -183,7 +185,7 @@ export async function POST(req: Request) {
     } : null;
     const save = (payload: typeof listing) => service.rpc("save_creator_onboarding", {
       p_profile_id: current.id, p_version: current.version,
-      p_draft: payload ? { ...draft, step: 6, requestedHandle: handle } : draft, p_listing: payload,
+      p_draft: payload ? { ...draft, step: SIGNUP_DONE_STEP, requestedHandle: handle } : draft, p_listing: payload,
     });
     let saved = await save(listing);
     if (listing && saved.error?.code === "23505" && saved.error.message.includes("creator_profiles_handle_key")) {

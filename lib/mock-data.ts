@@ -487,6 +487,7 @@ function withPortfolio(c: CreatorSeed): CreatorCardModel {
   base.event_gallery_url =
     c.event_gallery_url ?? `https://${slug}.pixieset.com/full-event/`;
   base.busy_dates = c.busy_dates ?? demoBusyDates(c.id);
+  base.availability_confirmed_at = c.id === "c2" ? null : new Date(DEMO_NOW).toISOString();
   // Keep one expired showcase available for demoing direct visits.
   const trialLength = TRIAL_SECONDS * 1000;
   const trialStart = DEMO_NOW - (c.id === "c1" ? 2 * trialLength : trialLength / 5);

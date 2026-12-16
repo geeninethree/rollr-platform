@@ -1,5 +1,20 @@
 /** Busy dates: creators tap days they're booked. Dates only, no details. */
 
+const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+const availabilityDay = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "short" });
+
+export const STALE_AVAILABILITY_LABEL = "Availability not recently updated";
+
+export function isAvailabilityStale(confirmedAt?: string | null, now = Date.now()) {
+  const confirmed = Date.parse(confirmedAt ?? "");
+  return !Number.isFinite(confirmed) || now - confirmed >= THREE_DAYS_MS;
+}
+
+export function needsAvailabilityCheck(confirmedAt?: string | null, now = new Date()) {
+  const confirmed = Date.parse(confirmedAt ?? "");
+  return !Number.isFinite(confirmed) || availabilityDay.format(confirmed) !== availabilityDay.format(now);
+}
+
 export function isoDay(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }

@@ -72,7 +72,7 @@ export function SignupWork({ draft, rule, patch, busy, onBusy }: {
     }
   }
 
-  const linkClass = "block min-h-12 w-full border-b border-line bg-transparent outline-none focus:border-primary";
+  const linkClass = "block min-h-12 w-full rounded-md border border-line bg-transparent px-3 outline-none focus:border-primary";
 
   return (
     <div className="space-y-4">
@@ -84,7 +84,7 @@ export function SignupWork({ draft, rule, patch, busy, onBusy }: {
           {(["pairs", "reels"] as const).map((mode) => (
             <button key={mode} type="button" aria-pressed={draft.editSample === mode} disabled={busy}
               onClick={() => patch({ editSample: mode })}
-              className={`min-h-12 rounded-sm border px-3 text-sm ${draft.editSample === mode ? "border-primary text-primary" : "border-line"}`}>
+              className={`min-h-12 rounded-full border px-3 text-sm ${draft.editSample === mode ? "border-primary text-primary" : "border-line"}`}>
               {mode === "pairs" ? "Before and after" : "Reel links"}
             </button>
           ))}

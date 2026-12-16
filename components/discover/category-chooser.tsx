@@ -22,7 +22,7 @@ export function CategoryTabs() {
       aria-label="Category"
       className="no-scrollbar -mx-4 flex overflow-x-auto px-4 sm:mx-0 sm:px-0"
     >
-      <div className="flex border border-border">
+      <div className="flex rounded-full border border-border">
         {DIRECTORY_CATEGORIES.map((c) => {
           const active = pathname.startsWith(c.href);
           return (
@@ -42,7 +42,7 @@ export function CategoryTabs() {
                 <motion.span
                   layoutId={reduce ? undefined : "category-highlight"}
                   transition={spring.snappy}
-                  className="absolute inset-0 bg-primary"
+                  className="absolute inset-0 rounded-full bg-primary"
                 />
               )}
               <span
@@ -92,7 +92,7 @@ export function CategoryChooser({
               onFocus={() => setHover(c.slug)}
               className="group relative block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <div className="relative flex items-stretch gap-0 border border-border bg-card sm:block">
+              <div className="relative flex items-stretch gap-0 overflow-hidden rounded-xl border border-border bg-card sm:block">
                 <div className="media-frame relative aspect-square w-28 shrink-0 bg-secondary sm:aspect-[4/3] sm:w-full">
                   {covers[c.slug] && (
                     <Image
@@ -105,9 +105,9 @@ export function CategoryChooser({
                     />
                   )}
                 </div>
-                <div className="flex min-w-0 flex-1 flex-col justify-center p-4 sm:p-5">
+                <div className="flex min-w-0 flex-1 flex-col justify-center p-4 [container-type:inline-size] sm:p-5">
                   <span className="frame-no">{c.frame}</span>
-                  <span className="display-xl mt-1 text-[2.4rem] text-foreground sm:text-[3.2rem]">
+                  <span className="display-xl mt-1 text-[clamp(1rem,11cqi,2.4rem)] text-foreground [overflow-wrap:anywhere] sm:text-[3.2rem]">
                     {c.label}
                   </span>
                   <span className="mt-2 text-[13px] text-foreground/60">
@@ -119,7 +119,7 @@ export function CategoryChooser({
                 <motion.span
                   layoutId={reduce ? undefined : "chooser-highlight"}
                   transition={spring.snappy}
-                  className="pointer-events-none absolute -inset-[3px] border-[3px] border-primary"
+                  className="pointer-events-none absolute -inset-[3px] rounded-xl border-[3px] border-primary"
                   aria-hidden
                 />
               )}

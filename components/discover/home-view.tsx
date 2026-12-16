@@ -115,7 +115,7 @@ export function HomeView({ creators }: { creators: CreatorCardModel[] }) {
           </div>
           <Link
             href="/start"
-            className="inline-flex h-12 items-center justify-center border border-foreground/30 px-6 text-sm font-semibold transition-[transform,border-color] duration-200 hover:border-foreground active:scale-[0.97]"
+            className="inline-flex h-12 items-center justify-center rounded-md border border-foreground/30 px-6 text-sm font-semibold transition-[transform,border-color] duration-200 hover:border-foreground active:scale-[0.97]"
           >
             List your work
           </Link>

@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Sheet } from "@/components/ui/sheet";
 import { spring } from "@/lib/motion";
 import { BUDGET_BANDS, bandById, fitsBudget } from "@/lib/budget";
-import { isBusy, shortDay } from "@/lib/busy-dates";
+import { isAvailabilityStale, isBusy, shortDay, STALE_AVAILABILITY_LABEL } from "@/lib/busy-dates";
 import { displayPriceForMode, formatPriceInr } from "@/lib/format";
 import { briefTypeLabel, hasService, isHybrid } from "@/lib/format";
 import {
@@ -156,6 +156,7 @@ export function SendBriefDialog({
   const band = bandById(budgetBand);
   const budgetMismatch = Boolean(band) && !fitsBudget(startsFromPrice, band);
   const dateBusy = Boolean(eventDate) && isBusy(creator.busy_dates, eventDate);
+  const stale = isAvailabilityStale(creator.availability_confirmed_at);
 
   const categoryOptions =
     briefType === "edit"
@@ -343,7 +344,7 @@ export function SendBriefDialog({
                     aria-pressed={briefType === t}
                     onClick={() => setBriefType(t)}
                     className={cn(
-                      "relative min-h-11 rounded-sm border px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider transition-colors duration-200 motion-safe:active:scale-[0.97]",
+                      "relative min-h-11 rounded-full border px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider transition-colors duration-200 motion-safe:active:scale-[0.97]",
                       briefType === t
                         ? "border-primary text-primary-foreground"
                         : "border-border text-muted-foreground hover:text-foreground"
@@ -352,7 +353,7 @@ export function SendBriefDialog({
                     {briefType === t && (
                       <motion.span
                         layoutId={reduce ? undefined : "brief-type-highlight"}
-                        className="absolute inset-0 -z-0 bg-primary"
+                        className="absolute inset-0 -z-0 rounded-full bg-primary"
                         transition={spring.snappy}
                       />
                     )}
@@ -381,13 +382,13 @@ export function SendBriefDialog({
                   <p
                     className={cn(
                       "font-mono text-[10px] uppercase tracking-wider",
-                      dateBusy ? "text-paper" : "text-primary"
+                      dateBusy || stale ? "text-paper" : "text-primary"
                     )}
                     aria-live="polite"
                   >
                     {dateBusy
                       ? <><span className="text-grease" aria-hidden>● </span>Booked on {shortDay(eventDate)}</>
-                      : `● Free on ${shortDay(eventDate)}`}
+                      : stale ? STALE_AVAILABILITY_LABEL : `● Free on ${shortDay(eventDate)}`}
                   </p>
                 )}
               </div>

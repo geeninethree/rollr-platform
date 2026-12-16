@@ -54,13 +54,13 @@ export function BusyCalendar({
                 onChange(Array.from(next).sort());
               }}
               className={cn(
-                "relative flex aspect-square min-h-11 flex-col items-center justify-center border text-base font-bold transition-colors duration-200",
+                "relative flex aspect-square min-h-11 min-w-0 flex-col items-center justify-center rounded-md border font-mono text-sm font-bold transition-colors duration-200",
                 past && "border-transparent text-foreground/20",
                 !past && !busy && "border-border hover:border-foreground/50",
                 busy && "border-grease bg-grease text-paper"
               )}
             >
-              {first && <span className="absolute left-1 top-0.5 font-mono text-[8px] font-normal uppercase opacity-70">{d.toLocaleDateString("en-IN", { month: "short" })}</span>}
+              {first && <span className="text-[8px] font-normal uppercase opacity-70">{d.toLocaleDateString("en-IN", { month: "short" })}</span>}
               {d.getDate()}
             </motion.button>
           );

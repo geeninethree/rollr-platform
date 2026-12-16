@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { decodeShortlist } from "@/lib/shortlist-codec";
 import { loadShowcaseCreator, showcasePath, siteOrigin } from "@/lib/showcase";
-import { isBusy, shortDay } from "@/lib/busy-dates";
+import { isAvailabilityStale, isBusy, shortDay, STALE_AVAILABILITY_LABEL } from "@/lib/busy-dates";
 import { displayPriceForMode, formatPriceInr, hasService } from "@/lib/format";
 import { coverForMode } from "@/lib/portfolio";
 
@@ -37,6 +37,7 @@ export default async function ShortlistPage({ params }: Props) {
           const mode = hasService(c, "shoot") ? "shoot" : "edit";
           const price = displayPriceForMode(c, mode);
           const busy = date ? isBusy(c.busy_dates, date) : false;
+          const stale = isAvailabilityStale(c.availability_confirmed_at);
           const cover = coverForMode(c, mode);
           return (
             <li key={c.id}>
@@ -51,8 +52,8 @@ export default async function ShortlistPage({ params }: Props) {
                 <h2 className="mt-1 text-2xl group-hover:text-primary">{c.full_name}</h2>
                 <p className="text-[13px] text-foreground/65">{c.tagline}</p>
                 {date && (
-                  <p className={`mt-1 font-mono text-[10px] uppercase tracking-wider ${busy ? "text-grease" : "text-primary"}`}>
-                    {busy ? `Booked on ${shortDay(date)}` : `● Free on ${shortDay(date)}`}
+                  <p className={`mt-1 font-mono text-[10px] uppercase tracking-wider ${busy ? "text-grease" : stale ? "text-muted-foreground" : "text-primary"}`}>
+                    {busy ? `Booked on ${shortDay(date)}` : stale ? STALE_AVAILABILITY_LABEL : `● Free on ${shortDay(date)}`}
                   </p>
                 )}
               </Link>

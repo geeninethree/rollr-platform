@@ -11,6 +11,9 @@ export const ONBOARDING_ROLES = [
 
 export type OnboardingRole = PortfolioRule["role"];
 export type OnboardingPhoto = { url: string; proof: string; fingerprint: string; name: string };
+export const AVAILABILITY_STEP = 6;
+export const SIGNUP_DONE_STEP = 7;
+
 export type OnboardingDraft = {
   roles: OnboardingRole[];
   ruleId: string;
@@ -23,11 +26,13 @@ export type OnboardingDraft = {
   editSample: "pairs" | "reels";
   filmLink: string;
   price: string;
+  busyDates?: string[];
   submitted: boolean;
   step: number;
 };
 export type OnboardingSnapshot = {
   trialEndsAt?: string;
+  availabilityConfirmedAt?: string;
   id: string;
   version: number;
   draft: OnboardingDraft | null;
@@ -126,7 +131,17 @@ export function readOnboardingDraft(raw: unknown): OnboardingDraft {
   const roles = Array.from(new Set(list(d.roles).filter((role): role is OnboardingRole =>
     ONBOARDING_ROLES.some(({ id }) => id === role)
   )));
-  const step = Number.isInteger(d.step) ? Math.max(0, Math.min(6, Number(d.step))) : 0;
+  // A submitted draft at step 6 predates the availability screen.
+  const step = d.submitted === true && d.step === AVAILABILITY_STEP
+    ? SIGNUP_DONE_STEP
+    : Number.isInteger(d.step) ? Math.max(0, Math.min(SIGNUP_DONE_STEP, Number(d.step))) : 0;
+  const busyDates = Array.isArray(d.busyDates) ? Array.from(new Set(d.busyDates.slice(0, 42).filter(
+    (day): day is string => {
+      if (typeof day !== "string" || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(day)) return false;
+      const date = new Date(day);
+      return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === day;
+    }
+  ))).sort() : undefined;
   const rule = onboardingRule({ ...EMPTY_DRAFT, roles, ruleId: str(d.ruleId, 40) });
   const photoLimit = rule?.kind === "before_after" ? rule.max * 2 : rule?.kind === "photo" ? rule.max : 0;
   const photos = list(d.photos).slice(0, photoLimit).flatMap((raw) => {
@@ -143,6 +158,7 @@ export function readOnboardingDraft(raw: unknown): OnboardingDraft {
     photos, clips: list(d.clips).slice(0, rule?.max ?? 0).map((url) => str(url, 1024)),
     editSample: d.editSample === "reels" ? "reels" : "pairs",
     filmLink: str(d.filmLink, 1024), price: str(d.price, 9),
+    busyDates,
     submitted: d.submitted === true, step,
   };
 }

@@ -10,7 +10,7 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
-import { ArrowUpRight, BadgeCheck, Globe, Share2, Star } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Globe, Plus, Share2, Star } from "lucide-react";
 import { NOT_TAKING_BOOKINGS } from "@/lib/plans";
 import { SendBriefDialog } from "@/components/inquiry/send-brief-dialog";
 import { creatorPhotoTransitionName } from "@/components/creators/creator-card";
@@ -20,7 +20,7 @@ import { Magnetic } from "@/components/showcase/magnetic";
 import { ShareSheet } from "@/components/showcase/share-sheet";
 import { shootMediaOf } from "@/lib/categories";
 import { chaptersFor, deliveryPromise, faqFor, LIST_CTA, splitFor, yearsActive } from "@/lib/cv";
-import { addDays, isBusy, isoDay, nextFreeDays, shortDay } from "@/lib/busy-dates";
+import { addDays, isAvailabilityStale, isBusy, isoDay, nextFreeDays, shortDay, STALE_AVAILABILITY_LABEL } from "@/lib/busy-dates";
 import { displayPriceForMode, formatPriceInr, hasService } from "@/lib/format";
 import { instagramUrl, parseInstagram, parseWebsite, parseWorkLink } from "@/lib/links";
 import { duration, ease, spring } from "@/lib/motion";
@@ -115,7 +115,7 @@ function ParallaxPhoto({
       type="button"
       onClick={onOpen}
       whileTap={reduce ? undefined : { scale: 0.97 }}
-      className={cn("group relative block w-full overflow-hidden bg-secondary", className)}
+      className={cn("group relative block w-full overflow-hidden rounded-xl bg-secondary", className)}
       aria-label="Open photo"
     >
       <motion.div layoutId={reduce ? undefined : layoutId} transition={spring.sheet} className="absolute inset-0">
@@ -297,7 +297,8 @@ export function Showcase({
 
   const [today] = useState(() => new Date());
   const strip = Array.from({ length: 21 }, (_, i) => isoDay(addDays(today, i + 1)));
-  const nextFree = nextFreeDays(creator.busy_dates, 3, { weekendsOnly: true, from: today });
+  const stale = isAvailabilityStale(creator.availability_confirmed_at, today.getTime());
+  const nextFree = stale ? [] : nextFreeDays(creator.busy_dates, 3, { weekendsOnly: true, from: today });
 
   const openBrief = (date?: string) => {
     setBriefDate(date);
@@ -364,9 +365,9 @@ export function Showcase({
                 <p className="font-mono text-sm text-paper">
                   {price > 0 ? <>Starts from <span className="text-primary">{formatPriceInr(price)}</span></> : "Price on request"}
                 </p>
-                {acceptingBriefs && nextFree.length > 0 && (
+                {(stale || (acceptingBriefs && nextFree.length > 0)) && (
                   <p className="font-mono text-[11px] uppercase tracking-wider text-paper/60">
-                    Next free: {nextFree.map(shortDay).join(" · ")}
+                    {stale ? STALE_AVAILABILITY_LABEL : `Next free: ${nextFree.map(shortDay).join(" · ")}`}
                   </p>
                 )}
               </div>
@@ -375,7 +376,7 @@ export function Showcase({
                   <button
                     type="button"
                     onClick={() => openBrief()}
-                    className="h-14 w-full bg-primary px-8 text-base font-bold text-primary-foreground transition-transform duration-200 active:scale-[0.97] sm:w-auto"
+                    className="h-14 w-full rounded-md bg-primary px-8 text-base font-bold text-primary-foreground transition-transform duration-200 active:scale-[0.97] sm:w-auto"
                   >
                     {ctaLabel}
                   </button>
@@ -551,10 +552,10 @@ export function Showcase({
                   transition={{ duration: duration.base, ease: ease.out, delay: (i % 7) * 0.03 }}
                   whileTap={busy || reduce ? undefined : { scale: 0.95 }}
                   className={cn(
-                    "flex h-20 w-16 shrink-0 flex-col justify-between border p-2 text-left sm:w-auto",
+                    "flex h-20 w-16 shrink-0 flex-col justify-between rounded-md border p-2 text-left sm:w-auto",
                     busy ? "cursor-not-allowed border-border text-foreground/30" : "border-foreground/25 hover:border-primary hover:bg-primary hover:text-primary-foreground"
                   )}
-                  aria-label={`${shortDay(d)} — ${busy ? "booked" : "free, send a brief for this date"}`}
+                  aria-label={`${shortDay(d)} — ${busy ? "booked" : stale ? "ask about this date" : "free, send a brief for this date"}`}
                 >
                   <span className="font-mono text-[10px] uppercase">{wd}</span>
                   <span className={cn("text-lg font-bold [font-stretch:75%]", busy && "line-through decoration-grease decoration-2")}>{rest}</span>
@@ -562,7 +563,9 @@ export function Showcase({
               );
             })}
           </div>
-          <p className="mt-3 font-mono text-[11px] uppercase tracking-wider text-foreground/50">Tap a free day to send a brief for it. Struck-through days are booked.</p>
+          <p className="mt-3 font-mono text-[11px] uppercase tracking-wider text-foreground/50">
+            {stale ? "Tap a date to ask about it." : "Tap a free day to send a brief for it."} Struck-through days are booked.
+          </p>
         </section>}
 
         {/* ── 8. Delivery + payment split ─────────────────────── */}
@@ -603,8 +606,10 @@ export function Showcase({
               return (
                 <li key={i} className="border-b border-border">
                   <button type="button" aria-expanded={open} onClick={() => setFaqOpen(open ? null : i)} className="flex w-full items-center justify-between gap-4 py-5 text-left text-lg font-bold uppercase [font-stretch:75%]">
-                    {f.q}
-                    <motion.span animate={{ rotate: open ? 45 : 0 }} transition={spring.snappy} className="text-2xl text-primary">+</motion.span>
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{f.q}</span>
+                    <motion.span aria-hidden animate={{ rotate: open ? 45 : 0 }} transition={spring.snappy} className="shrink-0 text-primary">
+                      <Plus className="size-6" />
+                    </motion.span>
                   </button>
                   <motion.div
                     initial={false}
@@ -628,7 +633,7 @@ export function Showcase({
             If {creator.full_name.split(" ")[0]} can take it, they WhatsApp you. Your number stays private until then.
           </p>
           <Magnetic className="mt-8 inline-block" strength={20}>
-            <button type="button" onClick={() => openBrief()} className="h-16 bg-primary px-10 text-lg font-bold text-primary-foreground active:scale-[0.97]">
+            <button type="button" onClick={() => openBrief()} className="h-16 rounded-md bg-primary px-10 text-lg font-bold text-primary-foreground active:scale-[0.97]">
               Send brief
             </button>
           </Magnetic>
@@ -677,7 +682,7 @@ function MobileStickyCta({
         <p className="font-mono text-[10px] uppercase tracking-wider text-foreground/50">Starts from</p>
         <p className="font-mono text-sm text-primary">{price > 0 ? formatPriceInr(price) : "On request"}</p>
       </div>
-      <button type="button" onClick={onClick} className="h-12 bg-primary px-6 font-bold text-primary-foreground active:scale-[0.97]">
+      <button type="button" onClick={onClick} className="h-12 rounded-md bg-primary px-6 font-bold text-primary-foreground active:scale-[0.97]">
         {label}
       </button>
     </motion.div>

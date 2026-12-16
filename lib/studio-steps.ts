@@ -191,7 +191,7 @@ export function stepIndex(id: StudioStepId): number {
 }
 
 export type StudioNudge = {
-  id: "bio" | "cover" | "package" | "gallery" | "busy" | "chapter" | "split";
+  id: "bio" | "cover" | "package" | "gallery" | "chapter" | "split";
   message: string;
   action: string;
   step?: StudioStepId;
@@ -210,9 +210,6 @@ export function studioNudges(draft: StudioDraft): StudioNudge[] {
   });
   if (!draft.event_gallery_url) nudges.push({
     id: "gallery", message: "Show clients one complete event.", action: "Link a gallery",
-  });
-  if (!draft.busy_dates?.length) nudges.push({
-    id: "busy", message: "Mark booked dates so clients know when you’re free.", action: "Mark busy dates",
   });
   if (!draft.cv?.chapters?.length && draft.works.some((work) => work.media_type === "image")) nudges.push({
     id: "chapter", message: "Group photos from a project you’re proud of.", action: "Add a chapter",

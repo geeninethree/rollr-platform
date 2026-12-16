@@ -107,7 +107,7 @@ export function Sheet({
             dragElastic={{ top: 0.06, bottom: 0.9 }}
             onDragEnd={onDragEnd}
             className={cn(
-              "relative z-10 flex max-h-[min(92vh,100dvh)] w-full max-w-lg flex-col overflow-hidden rounded-t-[4px] border border-border bg-card will-change-transform sm:rounded-sm",
+              "relative z-10 flex max-h-[min(92vh,100dvh)] w-full max-w-lg flex-col overflow-hidden rounded-t-xl border border-border bg-card will-change-transform sm:rounded-xl",
               className
             )}
           >

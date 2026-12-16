@@ -61,6 +61,8 @@ function workIssue(rule: PortfolioRule, photos: number, clips: string[], filmLin
 }
 
 export type CreatorListingRow = {
+  availability_confirmed_at?: string | null;
+  creator_busy_dates?: { day: string }[] | null;
   id: string;
   profile_id: string;
   bio: string | null;
@@ -156,7 +158,7 @@ export async function loadCreatorListing(
 
   const { data: listing, error: listingError } = await supabase
     .from("creator_profiles")
-    .select("*")
+    .select("*, creator_busy_dates(day)")
     .eq("profile_id", userId)
     .maybeSingle();
 
@@ -184,7 +186,6 @@ export async function loadCreatorListing(
   }
 
   const row = listing as CreatorListingRow;
-  const busy = await supabase.from("creator_busy_dates").select("day").eq("creator_id", row.id);
   const works = Array.isArray(row.works) ? (row.works as PortfolioItem[]) : [];
   const modes = (row.service_modes || ["shoot"]).filter(
     (m): m is ServiceMode => m === "shoot" || m === "edit"
@@ -229,7 +230,8 @@ export async function loadCreatorListing(
     event_gallery_url: row.event_gallery_url ?? undefined,
     cv: row.cv ?? undefined,
     payment_split: row.payment_split ?? undefined,
-    busy_dates: busy.data?.map(({ day }) => day as string),
+    busy_dates: row.creator_busy_dates?.map(({ day }) => day) ?? [],
+    availability_confirmed_at: row.availability_confirmed_at,
     full_name: profile?.full_name || "",
     tagline: row.tagline || "",
     bio: row.bio || "",

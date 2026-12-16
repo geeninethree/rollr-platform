@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { BusyCalendar } from "@/components/availability/busy-calendar";
 import { parseGalleryLink } from "@/lib/links";
 import { DEFAULT_SPLIT, splitIsValid } from "@/lib/payment-split";
 import { studioNudges, type StudioNudge, type StudioStepId } from "@/lib/studio-steps";
@@ -18,7 +17,6 @@ export function FinishLater({ draft, onStep, onSave }: {
   const [dismissed, setDismissed] = useState<StudioNudge["id"][]>([]);
   const [active, setActive] = useState<StudioNudge["id"] | null>(null);
   const [gallery, setGallery] = useState("");
-  const [days, setDays] = useState<string[]>([]);
   const [split, setSplit] = useState(DEFAULT_SPLIT);
   const [chapter, setChapter] = useState("");
   const [images, setImages] = useState<string[]>([]);
@@ -44,7 +42,6 @@ export function FinishLater({ draft, onStep, onSave }: {
       return;
     }
     setGallery(draft.event_gallery_url ?? "");
-    setDays(draft.busy_dates ?? []);
     setSplit(draft.payment_split ?? DEFAULT_SPLIT);
     setChapter("");
     setImages([]);
@@ -54,7 +51,6 @@ export function FinishLater({ draft, onStep, onSave }: {
   async function save() {
     if (!nudge || !canSave || saving) return;
     const patch: Partial<StudioDraft> = nudge.id === "gallery" ? { event_gallery_url: parsedGallery ?? "" } :
-      nudge.id === "busy" ? { busy_dates: days } :
       nudge.id === "split" ? { payment_split: split } : {
         cv: {
           ...draft.cv,
@@ -80,7 +76,6 @@ export function FinishLater({ draft, onStep, onSave }: {
         <input aria-label="Event gallery link" placeholder="Paste a gallery link" inputMode="url"
           autoFocus className={field} value={gallery} onChange={(event) => setGallery(event.target.value)} />
       )}
-      {open && nudge.id === "busy" && <div className="max-w-md"><BusyCalendar value={days} onChange={setDays} /></div>}
       {open && nudge.id === "split" && (
         <div className="grid max-w-md grid-cols-3 gap-2">
           {split.map((part, index) => (

@@ -125,6 +125,7 @@ export type CreatorCardModel = {
   event_gallery_url?: string | null;
   /** ISO dates (YYYY-MM-DD) the creator marked as booked. Public: dates only. */
   busy_dates?: string[];
+  availability_confirmed_at?: string | null;
   /** Suggested payment split shown on the page and on bookings. */
   payment_split?: import("@/lib/payment-split").SplitPart[] | null;
   /** Portfolio rule the uploads were checked against. */

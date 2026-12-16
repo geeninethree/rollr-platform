@@ -10,13 +10,13 @@ const config: Config = {
   theme: {
     borderRadius: {
       none: "0",
-      sm: "2px",
-      DEFAULT: "2px",
-      md: "2px",
-      lg: "3px",
-      xl: "4px",
-      "2xl": "4px",
-      "3xl": "4px",
+      sm: "var(--radius-sm)",
+      DEFAULT: "var(--radius)",
+      md: "var(--radius)",
+      lg: "14px",
+      xl: "var(--radius-lg)",
+      "2xl": "var(--radius-lg)",
+      "3xl": "var(--radius-lg)",
       full: "9999px",
     },
     extend: {

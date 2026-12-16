@@ -26,6 +26,7 @@ import { ProfileShareCard } from "@/components/share/profile-share-card";
 import { ImageUploadField } from "@/components/studio/image-upload-field";
 import { StudioStepper } from "@/components/studio/studio-stepper";
 import { FinishLater } from "@/components/studio/finish-later";
+import { AvailabilityCheck } from "@/components/studio/availability-check";
 import { clearDraft, type OnboardingSnapshot } from "@/lib/onboarding";
 import {
   loadCreatorListing,
@@ -116,7 +117,11 @@ export default function StudioPage() {
       const response = DEMO_DATA && await fetch("/api/onboarding", { cache: "no-store" }).catch(() => null);
       const signup: OnboardingSnapshot | null = response && response.ok ? await response.json() : null;
       if (signup?.draft) {
-        let initial = { ...onboardingToStudio(signup.draft), listing_status: signup.published ? "published" as const : "draft" as const };
+        let initial = {
+          ...onboardingToStudio(signup.draft),
+          listing_status: signup.published ? "published" as const : "draft" as const,
+          availability_confirmed_at: signup.availabilityConfirmedAt,
+        };
         try {
           const saved = localStorage.getItem(`rollr.studio.demo.${signup.id}`);
           if (saved && signup.published) initial = JSON.parse(saved);
@@ -606,6 +611,7 @@ export default function StudioPage() {
   }
 
   async function saveNudge(patch: Partial<StudioDraft>) {
+    if (saving) return false;
     const next = { ...draft, ...patch };
     if (demoStudio) return saveDemo(next);
     const supabase = getSupabaseBrowserClient();
@@ -614,22 +620,55 @@ export default function StudioPage() {
     setError(null);
     setStatusMsg(null);
     try {
-      if (patch.busy_dates) {
-        const { error } = await supabase.rpc("replace_creator_busy_dates", {
-          p_listing_id: listingId, p_days: patch.busy_dates,
-        });
-        if (error) throw error;
-        setDraft(next);
-      } else {
-        const result = await saveCreatorListing(supabase, userId, next);
-        if (!result.ok || !result.draft) throw new Error(result.error);
-        setDraft(result.draft);
-      }
+      const result = await saveCreatorListing(supabase, userId, next);
+      if (!result.ok || !result.draft) throw new Error(result.error);
+      setDraft(result.draft);
       setStatusMsg("Changes saved.");
       return true;
     } catch {
       setError("Couldn’t save your changes. Try again.");
       return false;
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function saveAvailability(days?: string[]) {
+    if (demoStudio) {
+      return saveDemo({
+        ...draft,
+        busy_dates: days ?? draft.busy_dates,
+        availability_confirmed_at: new Date().toISOString(),
+      }) ? "saved" : "error";
+    }
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || !listingId || !userId) return "error";
+    setSaving(true);
+    try {
+      const { data, error } = await supabase.rpc("confirm_creator_availability", {
+        p_listing_id: listingId,
+        p_confirmed_at: draft.availability_confirmed_at ?? null,
+        p_days: days ?? null,
+      });
+      if (error) return "error";
+      if (!data) {
+        const latest = await loadCreatorListing(supabase, userId);
+        if (latest.error || latest.listingId !== listingId) return "error";
+        setDraft((previous) => ({
+          ...previous,
+          busy_dates: latest.draft.busy_dates,
+          availability_confirmed_at: latest.draft.availability_confirmed_at,
+        }));
+        return "changed";
+      }
+      setDraft((previous) => ({
+        ...previous,
+        busy_dates: days ?? previous.busy_dates,
+        availability_confirmed_at: data,
+      }));
+      return "saved";
+    } catch {
+      return "error";
     } finally {
       setSaving(false);
     }
@@ -681,7 +720,13 @@ export default function StudioPage() {
           </div>
         </div>
 
-        {draft.listing_status === "published" && <FinishLater draft={draft} onStep={goToStep} onSave={saveNudge} />}
+        {draft.listing_status === "published" && (
+          <>
+            <AvailabilityCheck busyDates={draft.busy_dates ?? []} confirmedAt={draft.availability_confirmed_at}
+              saving={saving} onSave={saveAvailability} />
+            <FinishLater draft={draft} onStep={goToStep} onSave={saveNudge} />
+          </>
+        )}
 
         {trial?.kind === "free" && (
           <p className="border border-line px-4 py-3 text-sm text-paper">

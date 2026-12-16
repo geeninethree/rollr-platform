@@ -43,6 +43,7 @@ type Row = {
   paid_until?: string | null;
   cv?: unknown;
   creator_busy_dates?: { day: string }[] | null;
+  availability_confirmed_at?: string | null;
   edit_starting_price: number | null;
   portfolio_url: string | null;
   instagram_url: string | null;
@@ -207,6 +208,7 @@ export function rowToCreatorCard(row: Row): CreatorCardModel {
   base.paid_until = row.paid_until ?? null;
   base.cv = parseCv(row.cv);
   base.busy_dates = (row.creator_busy_dates ?? []).map((d) => d.day);
+  base.availability_confirmed_at = row.availability_confirmed_at;
 
   return { ...base, quality_score: computeQualityScore(base) };
 }
@@ -235,6 +237,7 @@ trial_ends_at,
 paid_until,
 cv,
 creator_busy_dates ( day ),
+availability_confirmed_at,
 edit_starting_price,
 portfolio_url,
 instagram_url,

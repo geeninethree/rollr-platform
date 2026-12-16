@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, Pencil } from "lucide-react";
+import { BusyCalendar } from "@/components/availability/busy-calendar";
 import { ShareSheet } from "@/components/showcase/share-sheet";
 import { SignupPhone } from "@/components/onboarding/signup-phone";
 import { SignupWork } from "@/components/onboarding/signup-work";
@@ -14,7 +15,7 @@ import { onboardingPublishIssue } from "@/lib/creator-listing";
 import { spring } from "@/lib/motion";
 import {
   normalizeHandle, normalizedPresence, onboardingGuide, onboardingHandle, onboardingPrice,
-  onboardingRule, ONBOARDING_ROLES, workLinks, type OnboardingRole,
+  onboardingRule, AVAILABILITY_STEP, ONBOARDING_ROLES, SIGNUP_DONE_STEP, workLinks, type OnboardingRole,
 } from "@/lib/onboarding";
 import { PLAN_COPY } from "@/lib/plans";
 import { rulesForRole } from "@/lib/portfolio-rules";
@@ -24,8 +25,8 @@ import { draftToCreator, onboardingToStudio } from "@/lib/studio";
 import { cn } from "@/lib/utils";
 
 const TIME = ["About 2 min left", "About 2 min left", "About 90 sec left",
-  "About 1 min left", "About 1 min left", "Almost done"];
-const INPUT = "h-14 w-full min-w-0 border-b border-line bg-transparent text-xl outline-none focus:border-primary";
+  "About 1 min left", "About 1 min left", "Almost done", "Last step"];
+const INPUT = "h-14 w-full min-w-0 rounded-md border border-line bg-transparent px-3 text-xl outline-none focus:border-primary";
 const PRIMARY = "flex min-h-12 w-full items-center justify-center rounded-sm bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-50";
 const OUTLINE = "inline-flex min-h-12 items-center justify-center rounded-sm border border-line px-3 text-sm hover:border-primary";
 
@@ -36,7 +37,7 @@ function Chip({ picked, children, onClick }: {
 }) {
   return (
     <button type="button" aria-pressed={picked} onClick={onClick}
-      className={cn(OUTLINE, picked && "border-primary bg-primary text-primary-foreground")}>{children}</button>
+      className={cn(OUTLINE, "rounded-full", picked && "border-primary bg-primary text-primary-foreground")}>{children}</button>
   );
 }
 
@@ -56,7 +57,7 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
   const presence = normalizedPresence(draft.presence);
   const handle = onboardingHandle(draft);
   const verified = Boolean(snapshot);
-  const done = step === 6;
+  const done = step === SIGNUP_DONE_STEP;
   const published = Boolean(snapshot?.published);
   const issue = onboardingPublishIssue(draft, verified);
   const handleTaken = snapshot?.missing === "Choose another ROLLR link.";
@@ -64,12 +65,12 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
   const canNext = [
     Boolean(rule), Boolean(draft.name.trim() && CITIES.some((city) => city.name === (cityQuery ?? draft.city))),
     Boolean(presence && handle.length >= 2), verified, Boolean(rule) && !uploading,
-    Boolean(onboardingPrice(draft.price)),
+    Boolean(onboardingPrice(draft.price)), true,
   ][step];
 
   function go(next: number) {
     setDirection(next >= step ? 1 : -1);
-    patch(next === 2 && step === 6 ? { step: next, submitted: false } : { step: next });
+    patch({ step: next, ...(done && { submitted: false }) });
   }
 
   function selectRole(role: OnboardingRole) {
@@ -87,11 +88,16 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
       patch({ presence: presence ?? "", step: verified ? 4 : 3 });
     } else if (step === 4) {
       patch({ price: draft.price || String(guide?.suggested ?? ""), step: 5 });
-    } else if (step === 5) {
-      patch({ submitted: true, step: 6 });
+    } else if (step === AVAILABILITY_STEP) {
+      finish(draft.busyDates ?? []);
     } else {
       go(step + 1);
     }
+  }
+
+  function finish(busyDates?: string[]) {
+    setDirection(1);
+    patch({ busyDates, submitted: true, step: SIGNUP_DONE_STEP });
   }
 
   if (!ready) return <div className="min-h-[100svh]" />;
@@ -99,7 +105,7 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
   const title = [
     "What do you do?", "Your name and city", "Instagram or website",
     "Your WhatsApp number", rule?.kind === "clip" ? "Your best films" : rule?.kind === "before_after" ? "Your best edits" : "Your best photos",
-    "Your starting price", published ? "You’re live." : missing ? "You’re almost live." : "Getting your page ready",
+    "Your starting price", "Any dates booked?", published ? "You’re live." : missing ? "You’re almost live." : "Getting your page ready",
   ][step];
 
   const creator = done ? draftToCreator(onboardingToStudio(draft)) : null;
@@ -115,10 +121,10 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
 
   return (
     <div className="min-h-[100svh]">
-      <div role="progressbar" aria-label="Signup progress" aria-valuenow={Math.min(step + 1, 6)} aria-valuemax={6}
+      <div role="progressbar" aria-label="Signup progress" aria-valuenow={Math.min(step + 1, SIGNUP_DONE_STEP)} aria-valuemax={SIGNUP_DONE_STEP}
         className="h-[3px] overflow-hidden bg-line">
         <motion.div className="h-full origin-left bg-primary" style={{ width: "100%" }}
-          animate={{ scaleX: Math.min(step + 1, 6) / 6 }} transition={reduce ? { duration: 0 } : spring.sheet} />
+          animate={{ scaleX: Math.min(step + 1, SIGNUP_DONE_STEP) / SIGNUP_DONE_STEP }} transition={reduce ? { duration: 0 } : spring.sheet} />
       </div>
       <div className="mx-auto w-full max-w-lg px-5 pb-12 pt-4 sm:px-8">
         <header className="mb-7 flex h-12 items-center justify-between">
@@ -133,7 +139,7 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
         <motion.section key={step} aria-labelledby="signup-title"
           initial={reduce ? false : { opacity: 0, x: direction * 12 }}
           animate={{ opacity: 1, x: 0 }} transition={reduce ? { duration: 0 } : spring.sheet}
-          className="min-h-[27rem] space-y-6">
+          className="min-h-[27rem] space-y-6 rounded-xl">
           <h1 id="signup-title" tabIndex={-1}
             ref={(node) => { if (node && !node.parentElement?.querySelector("[autofocus]") &&
               (!document.activeElement || document.activeElement === document.body)) node.focus({ preventScroll: true }); }}
@@ -143,7 +149,7 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
           ) : done ? (
             <>
               {missing && !published && <p role="status" className="text-paper-dim">{missing}</p>}
-              <div aria-label="Showcase preview" className="border border-line bg-secondary">
+              <div aria-label="Showcase preview" className="overflow-hidden rounded-xl border border-line bg-secondary">
                 {previewPhotos.length > 0 && (
                   <div className="grid grid-flow-col auto-cols-fr gap-px bg-line">
                     {previewPhotos.map((photo) => (
@@ -257,7 +263,7 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
                     enterKeyHint="next" className={INPUT} maxLength={1024}
                     value={draft.presence} onChange={(event) => patch({ presence: event.target.value })} />
                   {editingHandle ? (
-                    <label className="flex min-h-12 items-center border-b border-line font-mono text-sm">
+                    <label className="flex min-h-12 items-center rounded-md border border-line px-3 font-mono text-sm focus-within:border-primary">
                       <span className="shrink-0 text-paper-dim">rollr.in/@</span>
                       <input aria-label="Your ROLLR handle" autoFocus className="h-12 min-w-0 grow bg-transparent outline-none"
                         autoComplete="off" autoCapitalize="none" spellCheck={false} enterKeyHint="next"
@@ -277,7 +283,7 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
               {step === 4 && rule && <SignupWork draft={draft} rule={rule} patch={patch} busy={uploading} onBusy={setUploading} />}
               {step === 5 && guide && (
                 <>
-                  <label className="flex min-h-14 items-center gap-2 border-b border-line font-mono text-xl focus-within:border-primary">
+                  <label className="flex min-h-14 items-center gap-2 rounded-md border border-line px-3 font-mono text-xl focus-within:border-primary">
                     <span>₹</span>
                     <input aria-label="Starting price in rupees" autoFocus inputMode="numeric" enterKeyHint="done"
                       className="h-14 min-w-0 grow bg-transparent outline-none" value={draft.price}
@@ -295,11 +301,20 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
                   <p className="text-sm text-paper-dim">{PLAN_COPY.early}</p>
                 </>
               )}
+              {step === AVAILABILITY_STEP && (
+                <div className="space-y-3 rounded-xl border border-line p-3">
+                  <p className="text-sm text-paper-dim">Tap the days you’re already booked, or continue if you’re free.</p>
+                  <BusyCalendar value={draft.busyDates ?? []} onChange={(busyDates) => patch({ busyDates })} />
+                </div>
+              )}
               <div className={step === 4 ? "sticky bottom-0 bg-background py-2" : undefined}>
                 <button type="submit" disabled={!canNext} className={PRIMARY}>
-                  {uploading ? "Uploading…" : step === 5 ? "Finish" : "Continue"}
+                  {uploading ? "Uploading…" : step === AVAILABILITY_STEP ? "Confirm and finish" : "Continue"}
                 </button>
               </div>
+              {step === AVAILABILITY_STEP && (
+                <button type="button" onClick={() => finish()} className={OUTLINE}>Skip for now</button>
+              )}
               {step === 0 && !verified && (
                 <button type="button" onClick={() => go(3)} className="min-h-12 text-sm text-paper-dim underline">
                   Already started? Sign in with WhatsApp

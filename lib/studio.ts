@@ -39,6 +39,7 @@ export type StudioDraft = {
   cv?: CreatorCV;
   payment_split?: SplitPart[];
   busy_dates?: string[];
+  availability_confirmed_at?: string | null;
   full_name: string;
   tagline: string;
   bio: string;
@@ -172,6 +173,8 @@ export function draftToCreator(draft: StudioDraft): CreatorCardModel {
     response_label: "Usually replies within a day",
     service_modes: draft.service_modes,
     shoot_media: draft.shoot_media,
+    busy_dates: draft.busy_dates,
+    availability_confirmed_at: draft.availability_confirmed_at,
     handle: draft.handle,
     portfolio_rule_id: draft.portfolio_rule_id,
     edit_starting_price: synced.edit_starting_price,
@@ -215,6 +218,7 @@ export function onboardingToStudio(draft: OnboardingDraft): StudioDraft {
   return {
     ...emptyStudioDraft(),
     full_name: draft.name.trim(),
+    busy_dates: draft.busyDates,
     cities: [draft.city],
     handle: onboardingHandle(draft),
     sub_regions: [],

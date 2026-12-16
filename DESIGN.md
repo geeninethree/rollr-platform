@@ -4,7 +4,7 @@ name: ROLLR — Contact Sheet
 description: >
   A darkroom contact sheet for Mumbai's photographers, videographers and editors. Near-black canvas,
   the creators' photos supply the colour, condensed uppercase display type, monospace "frame metadata",
-  one amber accent. Hard edges, hairline rules, no glow. Portfolio first, WhatsApp-direct, 0% commission.
+  one amber accent. Hairline rules, no glow. Portfolio first, WhatsApp-direct, 0% commission.
 colors:
   ink: "#0b0b0a"        # page (hsl 60 4% 4%)
   ink-2: "#14130f"      # raised surface: sheets, contact-sheet backing
@@ -18,7 +18,7 @@ typography:
   display: { family: "Archivo (wdth axis)", wdth: 62–75, weight: 800–900, case: uppercase }
   body:    { family: Archivo, wdth: 100, weight: [400, 500, 600] }
   meta:    { family: JetBrains Mono, size: 10–13, use: "frame numbers, prices, areas, dates, counts" }
-radius: { none: 0, sm: 2px, md: 4px }   # max 4px. Pills only for avatars and the grease circle.
+radius: { none: 0, sm: 12px, md: 12px, lg: 14px, xl: 16px, full: 9999px }
 spacing: 4px base; section gaps 40 / 56 / 96
 ---
 
@@ -28,16 +28,17 @@ spacing: 4px base; section gaps 40 / 56 / 96
 ## Rules
 1. The photo is the hero. Never put a stock image where a creator's work can go. Sample data only behind `NEXT_PUBLIC_DEMO_DATA=1`.
 2. One accent (amber). Red is a mark (circle, dot, strike), never a button.
-3. Primary CTA = amber fill, ink text, 2px radius. Secondary = 1px hairline outline. No gradient, glow or shadow buttons.
+3. Primary CTA = amber fill, ink text, 12px radius. Secondary = 1px hairline outline. No gradient, glow or shadow buttons.
 4. Price appears once per surface: **"Starts from ₹X"**. Packages are the only price model.
 5. Cards are not boxes: image + caption under it, separated by whitespace and hairlines.
 6. Every number (price, rating, count, date) is set in mono.
 7. Mobile first: bottom tab bar, sticky "Check availability" on showcase pages, bottom sheets (drag to dismiss).
 8. Subtle film grain (`.bg-noise`, 6% opacity) is the only texture.
+9. Use 12px corners on input boxes, 16px corners on photo cards and signup and brief panels, and pill shapes on small labels and filter chips.
 
 ## Avoid ("generic AI look")
 - Radial-gradient haze backgrounds, glassmorphism/backdrop-blur panels, glows, heavy drop shadows.
-- Rounded-2xl cards, pill buttons, nested cards, gradient text, emoji bullets.
+- Nested cards, gradient text, emoji bullets.
 - Purple/indigo/teal accents; more than one accent.
 - Letter-spaced uppercase overlines in the body sans (labels go in mono).
 - Icon-in-a-circle feature grids, "✨" copy, three-column "How it works" with stock icons.

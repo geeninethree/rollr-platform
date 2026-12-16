@@ -42,7 +42,7 @@ function Slot({
   children: React.ReactNode;
 }) {
   return (
-    <span className="group relative inline-block whitespace-nowrap align-baseline">
+    <span className="group relative inline-block max-w-full align-baseline [overflow-wrap:anywhere] sm:whitespace-nowrap">
       <span
         aria-hidden
         className="border-b-[3px] border-primary text-primary transition-colors duration-200 group-hover:border-foreground group-focus-within:border-foreground"
@@ -178,14 +178,14 @@ export function SentenceSearch({
           aria-pressed={Boolean(filters.freeWeekend)}
           onClick={() => onChange({ ...filters, freeWeekend: !filters.freeWeekend })}
           className={cn(
-            "relative inline-flex h-9 items-center gap-2 border px-3 font-mono text-[11px] uppercase tracking-wider transition-colors duration-200 active:scale-[0.97]",
+            "relative inline-flex min-h-9 max-w-full flex-wrap items-center gap-x-2 gap-y-0 rounded-full border px-3 py-1 font-mono text-[11px] uppercase tracking-wider transition-colors duration-200 active:scale-[0.97]",
             filters.freeWeekend
               ? "border-primary text-primary-foreground"
               : "border-border text-foreground/70 hover:border-foreground/50"
           )}
         >
           {filters.freeWeekend && (
-            <motion.span layoutId="free-weekend" transition={spring.snappy} className="absolute inset-0 bg-primary" />
+            <motion.span layoutId="free-weekend" transition={spring.snappy} className="absolute inset-0 rounded-full bg-primary" />
           )}
           <span className="relative">● Free this weekend</span>
           {weekend && (
