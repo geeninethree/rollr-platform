@@ -1,5 +1,5 @@
-import { startsFrom } from "@/lib/pricing";
-import type { BriefType, CreatorCardModel, ServiceMode } from "@/lib/types";
+import { startsFrom, type PackageMode } from "@/lib/pricing";
+import type { BriefType, CreatorCardModel, ServiceMode, ShootMedium } from "@/lib/types";
 
 export function formatPriceInr(price: number) {
   return new Intl.NumberFormat("en-IN", {
@@ -100,20 +100,27 @@ export function creatorToClientWhatsAppUrl(input: {
 
 /** Starts-from for coverage (packages are the only price model). */
 export function shootPrice(creator: CreatorCardModel) {
-  return startsFrom(creator.pricing_packages, "shoot");
+  return displayPriceForMode(creator, "shoot");
 }
 
 /** Starts-from for editing. */
 export function editPrice(creator: CreatorCardModel) {
-  return startsFrom(creator.pricing_packages, "edit");
+  return displayPriceForMode(creator, "edit");
 }
 
 /** Lowest package floor across categories (or mode fallback). */
 export function displayPriceForMode(
   creator: CreatorCardModel,
-  mode: "shoot" | "edit"
+  mode: PackageMode,
+  categories?: string[],
+  medium?: ShootMedium
 ) {
-  return mode === "edit" ? editPrice(creator) : shootPrice(creator);
+  const offered = mode === "edit" ? [...creator.categories, ...(creator.edit_specialties ?? [])] : creator.categories;
+  const matching = categories?.length ? categories.filter((category) => offered.includes(category)) : offered;
+  if (categories?.length && !matching.length) return 0;
+  return startsFrom(creator.pricing_packages, mode, {
+    categories: matching, medium, multipleMedia: (creator.shoot_media?.length ?? 0) > 1,
+  });
 }
 
 export function priceLabelFrom(price: number) {

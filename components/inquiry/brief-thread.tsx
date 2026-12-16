@@ -17,6 +17,10 @@ export function BriefThread({ id, side }: { id: string; side: BriefSide }) {
   const [error, setError] = useState("");
   const [sendError, setSendError] = useState("");
   const [body, setBody] = useState("");
+  const [rating, setRating] = useState("5");
+  const [reviewBody, setReviewBody] = useState("");
+  const [reviewError, setReviewError] = useState("");
+  const [reviewBusy, setReviewBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const refreshed = useRef(0);
   const inputId = useId();
@@ -64,6 +68,29 @@ export function BriefThread({ id, side }: { id: string; side: BriefSide }) {
   }, [load, pending]);
 
   const afterVerification = useCallback(() => { void load(); }, [load]);
+
+  async function saveReview(action: "confirm_booking" | "review") {
+    setReviewBusy(true);
+    setReviewError("");
+    try {
+      const response = await fetch(endpoint, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, rating: Number(rating), body: reviewBody }),
+      });
+      if (response.status === 401) {
+        await load();
+        return;
+      }
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      await load();
+    } catch (err) {
+      setReviewError(err instanceof Error ? err.message : "Couldn’t save your response. Try again.");
+    } finally {
+      setReviewBusy(false);
+    }
+  }
 
   async function send(event: React.FormEvent) {
     event.preventDefault();
@@ -124,6 +151,41 @@ export function BriefThread({ id, side }: { id: string; side: BriefSide }) {
       {brief.status === "accepted" && !whatsappUrl && (
         <p className="text-sm text-muted-foreground">WhatsApp is unavailable for this brief.</p>
       )}
+      {thread.review === "verify" && (
+        <details className="border-t border-line py-3">
+          <summary className="cursor-pointer text-sm text-primary">Verify WhatsApp to review your booking</summary>
+          <ClientOnboarding onVerified={afterVerification} />
+        </details>
+      )}
+      {thread.review === "confirm" && (
+        <div className="space-y-2 border-t border-line py-3">
+          <p className="text-sm text-paper-dim">Did this booking happen?</p>
+          <Button type="button" variant="outline" className="min-h-11" disabled={reviewBusy}
+            onClick={() => void saveReview("confirm_booking")}>Yes, confirm booking</Button>
+        </div>
+      )}
+      {thread.review === "write" && (
+        <form className="space-y-3 border-t border-line py-3" onSubmit={(event) => {
+          event.preventDefault();
+          void saveReview("review");
+        }}>
+          <label className="grid gap-1 text-sm">
+            Your rating
+            <select value={rating} onChange={(event) => setRating(event.target.value)}
+              className="min-h-11 max-w-40 rounded-sm border border-line bg-ink px-3 font-mono">
+              {[5, 4, 3, 2, 1].map((value) => <option key={value} value={value}>{value} {value === 1 ? "star" : "stars"}</option>)}
+            </select>
+          </label>
+          <label className="grid gap-1 text-sm">
+            Your review (optional)
+            <textarea rows={3} maxLength={2000} value={reviewBody} onChange={(event) => setReviewBody(event.target.value)}
+              className="rounded-sm border border-line bg-background px-3 py-2" />
+          </label>
+          <Button type="submit" className="min-h-11" disabled={reviewBusy}>Post review</Button>
+        </form>
+      )}
+      {thread.review === "submitted" && <p role="status" className="text-sm">Your review is posted.</p>}
+      {reviewError && <p role="alert" className="text-sm text-grease">{reviewError}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line">
         <h3 className="text-sm font-semibold">Messages</h3>
         <Button type="button" variant="ghost" className="min-h-11" onClick={() => void load()}>Refresh</Button>

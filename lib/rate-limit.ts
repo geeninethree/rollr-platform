@@ -14,6 +14,7 @@ export async function limit(key: string, max: number, windowSeconds: number): Pr
     });
     if (!error) return data === true;
     console.warn("[rate-limit] database unavailable", error.code);
+    return false;
   }
   return memoryLimit(key, max, windowSeconds * 1000).ok;
 }

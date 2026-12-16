@@ -36,9 +36,9 @@ export function useOnboardingDraft(resume: boolean, uploading: boolean) {
   const latest = useRef(draft);
   latest.current = draft;
 
-  const adopt = useCallback((remote: OnboardingSnapshot | null, afterCheck = false) => {
+  const adopt = useCallback((remote: OnboardingSnapshot | null, afterCheck = false, fresh = false) => {
     const local = loadDraft();
-    const current = afterCheck ? latest.current : local.draft;
+    const current = fresh ? EMPTY_DRAFT : afterCheck ? latest.current : local.draft;
     let next = current;
     if (remote) {
       const localPending = local.owner === remote.id && local.version === remote.version && local.dirty;
@@ -72,12 +72,12 @@ export function useOnboardingDraft(resume: boolean, uploading: boolean) {
     return () => { active = false; };
   }, [adopt]);
 
-  const verify = useCallback(async () => {
-    const data = await request({ action: "resume" });
+  const verify = useCallback(async (newListing = false) => {
+    const data = await request({ action: newListing ? "start_new" : "resume" });
     if (!data) throw new Error("Verify your WhatsApp number again.");
     setError("");
-    adopt(data, true);
-  }, [adopt]);
+    adopt(data, true, newListing && Boolean(snapshot?.listingId));
+  }, [adopt, snapshot?.listingId]);
 
   const patch = useCallback((update: Partial<OnboardingDraft> | ((previous: OnboardingDraft) => OnboardingDraft)) => {
     setDraft((previous) => typeof update === "function" ? update(previous) : { ...previous, ...update });

@@ -1,3 +1,6 @@
+import { EDIT_SPECIALTIES, SHOOT_CATEGORIES } from "@/lib/categories";
+import type { ShootMedium } from "@/lib/types";
+
 /**
  * Creator pricing: named packages (primary) + optional category floors (legacy/derived).
  * Guides are soft hints for Mumbai event work — creators set their own numbers.
@@ -23,6 +26,8 @@ export type PricingPackage = {
   category?: string;
   /** Default shoot — use edit for post packages */
   mode?: PackageMode;
+  scope?: "service" | "add_on";
+  medium?: ShootMedium | "both";
 };
 
 export type PriceGuide = {
@@ -49,6 +54,8 @@ export function newPricingPackage(
     unit: partial?.unit ?? "Starting package",
     category: partial?.category || undefined,
     mode,
+    scope: partial?.scope,
+    medium: partial?.medium,
   };
 }
 
@@ -74,7 +81,7 @@ export function packageMatchesMode(
   const m = pkg.mode || "shoot";
   if (mode === "shoot") return m === "shoot" || m === "both";
   if (mode === "edit") return m === "edit" || m === "both";
-  return true;
+  return m === "both";
 }
 
 export function packagesForMode(
@@ -130,17 +137,9 @@ export function categoryPricesFromPackages(
 ): CategoryPrices {
   const next: CategoryPrices = {};
   for (const cat of categories) {
-    const matching = packages.filter(
-      (p) => p.category === cat && (Number(p.price) || 0) > 0
-    );
-    if (matching.length) {
-      next[cat] = Math.min(...matching.map((p) => Number(p.price) || 0));
-    }
-  }
-  // If no category tags, fold lowest package into first category for directory floors
-  if (Object.keys(next).length === 0 && categories[0]) {
-    const floor = minPackagePrice(packages);
-    if (floor > 0) next[categories[0]] = floor;
+    const prices = [startsFrom(packages, "shoot", { categories: [cat] }), startsFrom(packages, "edit", { categories: [cat] })];
+    const valid = prices.filter((price) => price > 0);
+    if (valid.length) next[cat] = Math.min(...valid);
   }
   return next;
 }
@@ -197,6 +196,8 @@ export function normalizePackages(
         unit: String(r.unit || "Starting package").slice(0, 60),
         category: r.category ? String(r.category).slice(0, 80) : undefined,
         mode,
+        scope: r.scope === "add_on" ? "add_on" : r.scope === "service" ? "service" : undefined,
+        medium: r.medium === "photo" || r.medium === "video" || r.medium === "both" ? r.medium : undefined,
       });
     })
     .filter(Boolean) as PricingPackage[];
@@ -386,10 +387,33 @@ export function ensurePackages(input: {
   return out;
 }
 
-/** The single "starts from" number for a mode. 0 = on request. */
+export function minimumPackagePrice(category: string, mode: PackageMode) {
+  const valid = mode === "edit"
+    ? EDIT_SPECIALTIES.some((item) => item === category)
+    : SHOOT_CATEGORIES.some((item) => item === category);
+  if (!valid) return 0;
+  const floor = (scope: "shoot" | "edit") => Math.ceil(getPriceGuide(category, scope).suggested * 0.4 / 500) * 500;
+  return mode === "both" ? floor("shoot") + floor("edit") : floor(mode);
+}
+
+const PARTIAL_PACKAGE = /\b(?:add[ -]?ons?|extras?|per hour|hourly|deposit|booking fee|travel fee|overtime|sample|test edit)\b/i;
+
+/** The lowest complete package for the requested service. Zero means on request. */
 export function startsFrom(
   packages: PricingPackage[] | undefined | null,
-  mode: "shoot" | "edit"
+  mode: PackageMode,
+  context?: { categories?: string[]; medium?: ShootMedium; multipleMedia?: boolean }
 ): number {
-  return minPackagePrice(packages, mode);
+  const prices = (packages ?? []).filter((pkg) => {
+    if (!pkg.name.trim() || !pkg.category || pkg.scope === "add_on" || !packageMatchesMode(pkg, mode)) return false;
+    if (PARTIAL_PACKAGE.test(`${pkg.name} ${pkg.unit ?? ""}`)) return false;
+    if (context?.categories && !context.categories.includes(pkg.category)) return false;
+    if (context?.medium && mode !== "edit") {
+      if (pkg.medium && pkg.medium !== "both" && pkg.medium !== context.medium) return false;
+      if (!pkg.medium && context.multipleMedia) return false;
+    }
+    const floor = minimumPackagePrice(pkg.category, pkg.mode ?? "shoot");
+    return floor > 0 && Number.isFinite(pkg.price) && pkg.price >= floor;
+  }).map((pkg) => pkg.price);
+  return prices.length ? Math.min(...prices) : 0;
 }

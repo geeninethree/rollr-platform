@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { planState } from "@/lib/plans";
 import { listingStatusEmail, sendEmail } from "@/lib/email";
 import {
   clientIp,
@@ -79,7 +80,7 @@ export async function POST(req: Request) {
 
     const { data: listing, error: listingError } = await service
       .from("creator_profiles")
-      .select("id, listing_status, profiles(full_name)")
+      .select("id, listing_status, sub_status, trial_ends_at, paid_until, profiles(full_name)")
       .eq("id", body.listing_id)
       .maybeSingle();
     if (listingError || !listing || listing.listing_status !== body.status) {
@@ -96,7 +97,7 @@ export async function POST(req: Request) {
       );
     }
 
-    if (typeof to !== "string" || !to) {
+    if (typeof to !== "string" || !to || /@(?:phone\.rollr\.invalid|unknown\.local)$/i.test(to)) {
       return NextResponse.json({
         ok: false,
         error: "Creator email not found",
@@ -122,6 +123,7 @@ export async function POST(req: Request) {
     const mail = listingStatusEmail({
       creatorName,
       status: body.status,
+      plan: planState(listing),
       profileUrl:
         body.status === "published"
           ? `${site}/creators/${body.listing_id}`

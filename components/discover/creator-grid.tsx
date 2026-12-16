@@ -6,6 +6,7 @@ type CreatorGridProps = {
   creators: CreatorCardModel[];
   surface?: ServiceMode;
   medium?: ShootMedium;
+  categories?: string[];
   eventDate?: string;
   onClearFilters?: () => void;
   emptyTitle?: string;
@@ -16,6 +17,7 @@ export function CreatorGrid({
   creators,
   surface = "shoot",
   medium,
+  categories,
   eventDate,
   onClearFilters,
   emptyTitle = "No creators match",
@@ -48,6 +50,7 @@ export function CreatorGrid({
             creator={creator}
             surface={surface}
             medium={medium}
+            categories={categories}
             eventDate={eventDate}
             index={i}
           />

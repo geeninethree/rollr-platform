@@ -60,7 +60,7 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
   const published = Boolean(snapshot?.published);
   const issue = onboardingPublishIssue(draft, verified);
   const handleTaken = snapshot?.missing === "Choose another ROLLR link.";
-  const missing = issue?.message || (handleTaken ? snapshot?.missing : undefined);
+  const missing = issue?.message || snapshot?.missing;
   const canNext = [
     Boolean(rule), Boolean(draft.name.trim() && CITIES.some((city) => city.name === (cityQuery ?? draft.city))),
     Boolean(presence && handle.length >= 2), verified, Boolean(rule) && !uploading,
@@ -186,6 +186,10 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
                   </div>
                   {copyStatus && <p role="status" className="break-all text-sm">{copyStatus}</p>}
                   <Link href="/studio" className={OUTLINE}>Open Studio</Link>
+                  <button type="button" className={OUTLINE} onClick={() => {
+                    setCopyStatus("");
+                    void verify(true).catch((err: Error) => setCopyStatus(err.message));
+                  }}>Start another listing</button>
                   <ShareSheet open={share} onClose={() => setShare(false)} url={url} handle={handle}
                     name={draft.name} line={fullPreview || roleNames} downloadsOnly />
                 </div>
@@ -222,7 +226,7 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
               )}
               {step === 1 && (
                 <>
-                  <input aria-label="Your name or studio name" placeholder="Your name or studio name"
+                  <input aria-label="Your name" placeholder="Your name"
                     autoFocus autoComplete="name" enterKeyHint="next" maxLength={80} className={INPUT}
                     value={draft.name} onChange={(event) => patch({ name: event.target.value })} />
                   <label className="block space-y-1 text-sm text-paper-dim">
@@ -288,6 +292,7 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
                     })}
                   </div>
                   <p className="text-sm text-paper-dim">{PLAN_COPY.short}</p>
+                  <p className="text-sm text-paper-dim">{PLAN_COPY.early}</p>
                 </>
               )}
               <div className={step === 4 ? "sticky bottom-0 bg-background py-2" : undefined}>

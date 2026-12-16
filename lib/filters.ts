@@ -96,8 +96,8 @@ export function filterCreators(
       if (!hit) return false;
     }
 
-    const price = displayPriceForMode(creator, mode);
-    if (filters.under15k && price > 15000) {
+    const price = displayPriceForMode(creator, mode, filters.categories, medium);
+    if (filters.under15k && (!price || price > 15000)) {
       return false;
     }
     if (filters.budgetBand && !fitsBudget(price, bandById(filters.budgetBand))) {

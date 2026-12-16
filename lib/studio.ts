@@ -11,7 +11,7 @@ import {
   minCategoryPrice,
   minPackagePrice,
   packagesFromCategoryPrices,
-  syncCategoryPrices,
+  startsFrom,
   type PricingPackage,
 } from "@/lib/pricing";
 import type {
@@ -129,26 +129,12 @@ export function withSyncedPricing(
     draft.categories
   );
   const fromPrice =
-    minPackagePrice(packages) ||
-    minCategoryPrice(category_prices) ||
-    draft.starting_price ||
-    0;
+    startsFrom(packages, "shoot", { categories: draft.categories });
   const editFloor =
-    minPackagePrice(packages, "edit") ||
-    Number(draft.edit_starting_price) ||
-    0;
+    startsFrom(packages, "edit");
   return {
     pricing_packages: packages,
-    category_prices:
-      Object.keys(category_prices).length > 0
-        ? category_prices
-        : draft.categories.length
-          ? syncCategoryPrices(
-              draft.categories,
-              draft.category_prices || {},
-              "shoot"
-            )
-          : {},
+    category_prices,
     starting_price: fromPrice,
     edit_starting_price: editFloor,
   };
@@ -175,9 +161,9 @@ export function draftToCreator(draft: StudioDraft): CreatorCardModel {
     cities: draft.cities ?? [CITIES[0].name],
     sub_regions: draft.sub_regions,
     categories: draft.categories,
+    edit_specialties: synced.pricing_packages.flatMap((pkg) => pkg.mode === "edit" && pkg.category ? [pkg.category] : []),
     is_featured: draft.listing_status === "published",
-    sub_status:
-      draft.listing_status === "published" ? "active" : "inactive",
+    sub_status: "inactive",
     cover_url: draft.cover_url || "",
     portfolio: draft.works.filter((w) => w.role !== "edit").map((w) => w.url),
     tagline: draft.tagline || "Your tagline",
@@ -188,7 +174,7 @@ export function draftToCreator(draft: StudioDraft): CreatorCardModel {
     shoot_media: draft.shoot_media,
     handle: draft.handle,
     portfolio_rule_id: draft.portfolio_rule_id,
-    edit_starting_price: synced.edit_starting_price || draft.edit_starting_price,
+    edit_starting_price: synced.edit_starting_price,
     edit_portfolio: draft.works
       .filter((w) => w.role === "edit" || w.role === "both")
       .map((w) => w.url),
@@ -240,7 +226,8 @@ export function onboardingToStudio(draft: OnboardingDraft): StudioDraft {
     edit_starting_price: mode === "edit" ? price : 0,
     category_prices: {},
     pricing_packages: price && rule ? [{
-      id: "start-package", name: `${rule.label} package`, price, mode: serviceModes.length > 1 ? "both" : mode,
+      id: "start-package", name: `${rule.label} package`, price, mode, scope: "service",
+      medium: mode === "shoot" ? (rule.role === "videographer" ? "video" : "photo") : undefined,
       category: rule.categories[0], unit: onboardingGuide(rule).unit,
     }] : [],
     links: {

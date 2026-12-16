@@ -7,7 +7,7 @@ const links = [
   { href: "/videographers", label: "Videographers" },
   { href: "/editors", label: "Editors" },
   { href: "/job-board", label: "Job board" },
-  { href: "/list", label: "List free" },
+  { href: "/list", label: "List your work" },
   { href: "/guides/clients", label: "Client guide" },
   { href: "/guides/creators", label: "Creator guide" },
   { href: "/terms", label: "Terms" },

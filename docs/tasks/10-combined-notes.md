@@ -1,0 +1,20 @@
+# Task 10 combined notes
+
+The working tree combines phone-first signup, saved drafts, Studio handoff and full-size direct uploads with the trial and paid listing rules. It also keeps private rate-card tokens, contact masking, shortlist checks and fresh showcase image lookups. All six conflicted files are resolved on disk. The merge index still reports them as unmerged because the sandbox cannot write to `.git`.
+
+Migration `00028_creator_onboarding_draft.sql` and `00029_full_size_originals.sql` retain their numbers. Listing trials moved to `00030_listing_trials.sql` and rate-card privacy moved to `00031_public_rate_card_privacy.sql`. The new rules are in migrations `00032` through `00035`. [Task 06 signup notes](06-breezy-signup-notes.md) now record the flow and its checks.
+
+## Gautam’s decisions
+
+1. **Reviews.** The original client opens their accepted brief, verifies the same WhatsApp number and confirms the booking happened before posting one review. A brief tied to a signed-in client also requires that account. The database excludes the creator’s account and known phone. Old invitations point to My Briefs and carry no permission. Old reviews stay hidden because the earlier flow did not establish who wrote them.
+2. **Repeat trials.** A fresh signup can use a previously used number. Normalized names, phone numbers, emails, business names, handles, and shared portfolio links or signup photo fingerprints can send a listing to admin review. The admin sees the matches and can approve a genuine team or recycled number with a reason. A previous signup stops using a number that has moved to a new signup. Matching compares recorded details and exact photos or links.
+3. **Starting prices.** Complete, named packages supply the advertised price for their own category and service. Add-ons, deposits, hourly prices, and prices below the category minimum are excluded. The minimum uses 40% of the category guide, rounded up to ₹500. Shoot-and-edit briefs use a combined package. Categories without a qualifying package show price on request.
+4. **Brief spam.** New briefs share a cap of 20 per creator in a rolling hour, alongside the existing sender limits. Pending briefs expire after seven days or once their event date has passed. The database blocks late acceptance and chat replies. If the configured database limiter is unavailable, sending stops.
+5. **Trial length.** The first 10 listings by first publication get 30 days. Later listings get 15. Existing publications count by their recorded dates, with creation time and ID breaking ties. A republished listing keeps its place and expiry. Paid access remains ₹299 a month.
+6. **Payment corrections.** Admins can extend, shorten, or remove a mistaken paid-through date. The database records the admin, old date, new date, reason, and time. Recording an ordinary payment still only extends paid access.
+
+## Checks
+
+- `npx tsc --noEmit`, `npm run lint`, and the demo `npm run build` passed with `NEXT_PUBLIC_DEMO_DATA=1`. The sandbox has Next.js 14.2.35 installed while the lockfile specifies 15.5.29. The isolated build used bundled fonts after Google Fonts access failed. The image smoke tests also used a test-only Windows URL fix for that installed Next.js version.
+- Eleven contact masking checks and five product demo checks passed. Signup and pricing checks covered draft resume, package scope and minimums, watermarked uploads, publishing, and the story image. The trial smoke test covered the first ten publications, the eleventh, and a repeat number held for review. The mocked direct-upload test passed for a 6000 × 4000 JPEG. HEIC was skipped without a usable fixture.
+- The database checks in `supabase/tests/09-public-rate-card-privacy.sql` and `supabase/tests/10-combined.sql` still need a disposable Supabase database. The existing fresh-install issue in migration `00022` refers to a missing `creator_profiles.updated_at` column. Live migrations, real WhatsApp and direct storage uploads, and browser interaction remain unverified.

@@ -11,6 +11,7 @@ import {
   type MotionValue,
 } from "motion/react";
 import { ArrowUpRight, BadgeCheck, Globe, Share2, Star } from "lucide-react";
+import { NOT_TAKING_BOOKINGS } from "@/lib/plans";
 import { SendBriefDialog } from "@/components/inquiry/send-brief-dialog";
 import { creatorPhotoTransitionName } from "@/components/creators/creator-card";
 import { Counter } from "@/components/showcase/counter";
@@ -246,10 +247,12 @@ export function Showcase({
   creator,
   reviews,
   url,
+  acceptingBriefs,
 }: {
   creator: CreatorCardModel;
   reviews: Review[];
   url: string;
+  acceptingBriefs: boolean;
 }) {
   const reduce = useReducedMotion();
   const mode = hasService(creator, "shoot") ? "shoot" : "edit";
@@ -361,21 +364,25 @@ export function Showcase({
                 <p className="font-mono text-sm text-paper">
                   {price > 0 ? <>Starts from <span className="text-primary">{formatPriceInr(price)}</span></> : "Price on request"}
                 </p>
-                {nextFree.length > 0 && (
+                {acceptingBriefs && nextFree.length > 0 && (
                   <p className="font-mono text-[11px] uppercase tracking-wider text-paper/60">
                     Next free: {nextFree.map(shortDay).join(" · ")}
                   </p>
                 )}
               </div>
-              <Magnetic className="w-full sm:w-auto">
-                <button
-                  type="button"
-                  onClick={() => openBrief()}
-                  className="h-14 w-full bg-primary px-8 text-base font-bold text-primary-foreground transition-transform duration-200 active:scale-[0.97] sm:w-auto"
-                >
-                  {ctaLabel}
-                </button>
-              </Magnetic>
+              {acceptingBriefs ? (
+                <Magnetic className="w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={() => openBrief()}
+                    className="h-14 w-full bg-primary px-8 text-base font-bold text-primary-foreground transition-transform duration-200 active:scale-[0.97] sm:w-auto"
+                  >
+                    {ctaLabel}
+                  </button>
+                </Magnetic>
+              ) : (
+                <p className="text-sm text-paper">{NOT_TAKING_BOOKINGS}</p>
+              )}
             </motion.div>
           </motion.div>
         </div>
@@ -522,11 +529,11 @@ export function Showcase({
             ))}
           </ul>
           {creator.pricing_notes && <p className="mt-4 max-w-xl text-sm text-foreground/60">{creator.pricing_notes}</p>}
-          <p className="mt-4 text-sm text-foreground/70">You’ll get a final quote after your brief. You pay {creator.full_name.split(" ")[0]} directly.</p>
+          {acceptingBriefs && <p className="mt-4 text-sm text-foreground/70">You’ll get a final quote after your brief. You pay {creator.full_name.split(" ")[0]} directly.</p>}
         </section>
 
         {/* ── 7. Availability strip ─────────────────────── */}
-        <section>
+        {acceptingBriefs && <section>
           <SectionHead k="05" title="Availability" />
           <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-7 sm:px-0">
             {strip.map((d, i) => {
@@ -556,7 +563,7 @@ export function Showcase({
             })}
           </div>
           <p className="mt-3 font-mono text-[11px] uppercase tracking-wider text-foreground/50">Tap a free day to send a brief for it. Struck-through days are booked.</p>
-        </section>
+        </section>}
 
         {/* ── 8. Delivery + payment split ─────────────────────── */}
         <section className="grid gap-12 lg:grid-cols-2">
@@ -614,7 +621,7 @@ export function Showcase({
         </section>
 
         {/* ── 11. Contact ─────────────────────── */}
-        <section className="text-center">
+        {acceptingBriefs && <section className="text-center">
           <p className="frame-no">CONTACT</p>
           <h2 className="display-xl mx-auto mt-3 max-w-[12ch] text-6xl sm:text-8xl">Got a date? Send a brief.</h2>
           <p className="mx-auto mt-4 max-w-md text-[15px] text-foreground/65">
@@ -625,7 +632,7 @@ export function Showcase({
               Send brief
             </button>
           </Magnetic>
-        </section>
+        </section>}
       </div>
 
       <footer className="border-t border-border py-6 text-center">
@@ -635,9 +642,12 @@ export function Showcase({
       </footer>
 
       {/* Mobile sticky CTA after the hero */}
-      <MobileStickyCta progress={hp} price={price} onClick={() => openBrief()} label={ctaLabel} reduce={Boolean(reduce)} />
-
-      <SendBriefDialog creator={creator} open={briefOpen} onOpenChange={setBriefOpen} presetEventDate={briefDate} surface={mode} />
+      {acceptingBriefs && (
+        <>
+          <MobileStickyCta progress={hp} price={price} onClick={() => openBrief()} label={ctaLabel} reduce={Boolean(reduce)} />
+          <SendBriefDialog creator={creator} open={briefOpen} onOpenChange={setBriefOpen} presetEventDate={briefDate} surface={mode} />
+        </>
+      )}
       <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} url={url} handle={creator.handle ?? creator.id} name={creator.full_name} line={[role, area].filter(Boolean).join(", ")} />
       <Lightbox state={lb} onClose={() => setLb(null)} onIndex={(i) => setLb((s) => (s ? { ...s, index: i } : s))} />
     </div>

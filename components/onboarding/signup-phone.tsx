@@ -8,19 +8,21 @@ import { TURNSTILE_SITE_KEY } from "@/lib/turnstile";
 const KEY = "rollr.signup.phone";
 const primary = "flex min-h-12 w-full items-center justify-center rounded-sm bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-50";
 
-export function SignupPhone({ name, onVerified }: { name: string; onVerified: () => Promise<void> }) {
+export function SignupPhone({ name, onVerified }: { name: string; onVerified: (newListing?: boolean) => Promise<void> }) {
   const [phone, setPhone] = useState("");
   const [attempt, setAttempt] = useState<PhoneStart | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [token, setToken] = useState("");
   const [challenge, setChallenge] = useState(0);
+  const [newListing, setNewListing] = useState(false);
   const checking = useRef(false);
 
   useEffect(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "null");
       if (saved?.phone) setPhone(saved.phone);
+      if (saved?.newListing) setNewListing(true);
       if (Date.parse(saved?.attempt?.expiresAt) > Date.now()) setAttempt(saved.attempt);
     } catch {
       // The number can be entered again if session storage is unavailable.
@@ -29,7 +31,7 @@ export function SignupPhone({ name, onVerified }: { name: string; onVerified: ()
 
   function remember(value: string, check: PhoneStart | null) {
     try {
-      sessionStorage.setItem(KEY, JSON.stringify({ phone: value, attempt: check }));
+      sessionStorage.setItem(KEY, JSON.stringify({ phone: value, attempt: check, newListing }));
     } catch {
       // Verification also works without session storage.
     }
@@ -43,13 +45,13 @@ export function SignupPhone({ name, onVerified }: { name: string; onVerified: ()
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Couldn’t check WhatsApp. Try again.");
       if (!data.verified || signal?.aborted) return false;
-      await onVerified();
+      await onVerified(newListing);
       try { sessionStorage.removeItem(KEY); } catch { /* Optional storage. */ }
       return true;
     } finally {
       checking.current = false;
     }
-  }, [onVerified]);
+  }, [newListing, onVerified]);
 
   useEffect(() => {
     if (!attempt || attempt.provider === "demo") return;
@@ -154,6 +156,10 @@ export function SignupPhone({ name, onVerified }: { name: string; onVerified: ()
               remember(event.target.value, null);
             }} />
           <Turnstile key={challenge} onToken={setToken} action="phone_verify" />
+          <label className="flex min-h-12 items-center gap-2 text-sm text-paper-dim">
+            <input type="checkbox" checked={newListing} onChange={(event) => setNewListing(event.target.checked)} />
+            Start a new listing if this number already has one
+          </label>
           <button type="submit" className={primary} disabled={pending || (Boolean(TURNSTILE_SITE_KEY) && !token)}>
             {pending ? "Getting your code…" : "Get my code"}
           </button>

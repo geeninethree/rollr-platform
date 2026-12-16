@@ -1,6 +1,6 @@
 "use client";
 
-import { FEATURE_FLAGS, PLAN_COPY } from "@/lib/plans";
+import { FEATURE_FLAGS, PLAN_COPY, TRIAL_DAYS } from "@/lib/plans";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -67,7 +67,7 @@ const included = [
 ];
 
 const comparison = [
-  { feature: "Monthly price", rollr: `${PLAN_COPY.price} after 2 free weeks`, typical: "15–30% of each job" },
+  { feature: "Monthly price", rollr: `${PLAN_COPY.price} after ${TRIAL_DAYS} free days`, typical: "15–30% of each job" },
   { feature: "Commission on bookings", rollr: "0%", typical: "High" },
   { feature: "Client briefs", rollr: "Unlimited", typical: "Often capped or pay-per-lead" },
   { feature: "Contact control", rollr: "You accept first", typical: "Number often public" },
@@ -422,7 +422,7 @@ export default function ListProfilePage() {
                 Recruiter · multi-job board · ₹399/mo
               </h2>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Creators list here for {PLAN_COPY.price}. Agencies and frequent hires post
+                Creators get {TRIAL_DAYS} free days, then pay {PLAN_COPY.price}. Agencies and frequent hires post
                 open jobs on the{" "}
                 <Link
                   href="/job-board"

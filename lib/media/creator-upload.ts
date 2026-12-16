@@ -41,7 +41,7 @@ export async function uploadHandle(userId: string, phone?: string) {
 
   if (phone) {
     const { data, error } = await svc.from("creator_onboarding").select("profile_id, draft")
-      .eq("phone", phone).maybeSingle();
+      .eq("phone", phone).is("retired_at", null).maybeSingle();
     if (error) throw error;
     if (data?.profile_id !== userId) return { error: uploadError("Verify your WhatsApp number again.", 401) };
     return { handle: data.draft ? onboardingHandle(readOnboardingDraft(data.draft)) : null };

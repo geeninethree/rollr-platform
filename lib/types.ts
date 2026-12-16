@@ -10,7 +10,7 @@ export type ShootMedium = "photo" | "video";
 /** Client brief intent */
 export type BriefType = "shoot" | "edit" | "full_package";
 
-export type InquiryStatus = "pending" | "accepted" | "declined";
+export type InquiryStatus = "pending" | "accepted" | "declined" | "expired";
 
 /** Vetting pipeline (local/mock until Supabase) */
 export type ListingStatus =
@@ -131,6 +131,8 @@ export type CreatorCardModel = {
   portfolio_rule_id?: string | null;
   /** When the listing first went live (free-period clock). */
   published_at?: string | null;
+  trial_ends_at?: string | null;
+  paid_until?: string | null;
   /** Optional visual-CV fields (never block publish). */
   cv?: CreatorCV | null;
 };
@@ -198,6 +200,9 @@ export type Inquiry = {
   client_name: string;
   client_whatsapp: string;
   client_email?: string;
+  client_verified?: boolean;
+  client_user_id?: string | null;
+  client_confirmed_at?: string | null;
   brief_type: BriefType;
   event_date: string;
   location: string;

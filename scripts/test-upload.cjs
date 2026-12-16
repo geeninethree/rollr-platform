@@ -165,6 +165,7 @@ async function testRoutes(original) {
   let privatePath;
   let reads = 0;
   let derivative;
+  let onboardingRetired = false;
   const backend = {
     name: "r2",
     async createSignedUpload(key, type, size) {
@@ -199,8 +200,16 @@ async function testRoutes(original) {
       clientIp: () => "127.0.0.1",
       getRouteSupabase: async () => ({ auth: { getUser: async () => ({ data: { user } }) } }),
       getServiceSupabase: () => ({ from: (table) => ({
-        select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: table === "creator_onboarding"
-          ? { profile_id: owner, draft: { handle: "frame.test" } } : { instagram_handle: "frame.test" } }) }) }),
+        select: () => ({ eq: () => ({
+          is: (column, value) => {
+            assert.equal(column, "retired_at");
+            assert.equal(value, null);
+            return { maybeSingle: async () => ({
+              data: onboardingRetired ? null : { profile_id: owner, draft: { handle: "frame.test" } },
+            }) };
+          },
+          maybeSingle: async () => ({ data: { instagram_handle: "frame.test" } }),
+        }) }),
       }) }),
     },
     "@/lib/storage-backend": { getStorageBackend: () => backend },
@@ -226,6 +235,9 @@ async function testRoutes(original) {
   }
   assert.equal(privatePath, undefined);
   const headers = { "x-rollr-upload": "onboarding" };
+  onboardingRetired = true;
+  assert.equal((await post(sign, photo, headers)).status, 401);
+  onboardingRetired = false;
   const signed = await post(sign, { ...photo, kind: "avatar" }, headers);
   assert.equal(signed.status, 200);
   const { uploadId, token } = await signed.json();

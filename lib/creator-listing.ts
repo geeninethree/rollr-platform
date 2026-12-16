@@ -9,14 +9,15 @@ import {
   normalizeExternalUrl,
 } from "@/lib/portfolio";
 import {
-  minCategoryPrice,
-  minPackagePrice,
+  minimumPackagePrice,
   normalizePackages,
   packagesFromCategoryPrices,
   syncCategoryPrices,
+  startsFrom,
 } from "@/lib/pricing";
 import { markReferralEarnedOnPublish } from "@/lib/referrals";
-import type { PortfolioItem, ServiceMode, ListingStatus } from "@/lib/types";
+import type { ListingAccess } from "@/lib/plans";
+import type { PortfolioItem, ServiceMode, ListingStatus, SubscriptionStatus } from "@/lib/types";
 import {
   draftToCreator,
   emptyStudioDraft,
@@ -37,6 +38,10 @@ export function onboardingPublishIssue(draft: OnboardingDraft, phoneVerified: bo
   const work = workIssue(rule, photos, draft.clips, draft.filmLink);
   if (work) return { step: 4, message: work };
   if (!onboardingPrice(draft.price)) return { step: 5, message: "Set your starting price." };
+  const minimum = minimumPackagePrice(rule.categories[0], rule.role === "editor" ? "edit" : "shoot");
+  if (onboardingPrice(draft.price) < minimum) {
+    return { step: 5, message: `Your starting package should be at least ₹${minimum.toLocaleString("en-IN")}.` };
+  }
   return null;
 }
 
@@ -64,7 +69,9 @@ export type CreatorListingRow = {
   sub_regions: string[] | null;
   categories: string[] | null;
   is_featured: boolean | null;
-  sub_status: string | null;
+  sub_status: SubscriptionStatus | null;
+  trial_ends_at?: string | null;
+  paid_until?: string | null;
   tagline: string | null;
   service_modes: string[] | null;
   edit_starting_price: number | null;
@@ -132,7 +139,7 @@ export async function ensureCreatorRole(
 export async function loadCreatorListing(
   supabase: SupabaseClient,
   userId: string
-): Promise<{ draft: StudioDraft; listingId: string | null; error?: string }> {
+): Promise<{ draft: StudioDraft; listingId: string | null; access?: ListingAccess; error?: string }> {
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("full_name, avatar_url, role")
@@ -246,7 +253,16 @@ export async function loadCreatorListing(
     updated_at: new Date().toISOString(),
   };
 
-  return { draft, listingId: row.id };
+  return {
+    draft,
+    listingId: row.id,
+    access: {
+      listing_status: draft.listing_status,
+      sub_status: row.sub_status,
+      trial_ends_at: row.trial_ends_at,
+      paid_until: row.paid_until,
+    },
+  };
 }
 
 export type SaveListingResult = {
@@ -274,7 +290,9 @@ export async function saveCreatorListing(
     const clips = works.flatMap((work) => work.media_type === "video" && work.video_url ? [work.video_url] : []);
     const issue = workIssue(rule, images.size, clips, draft.links.showreel_url);
     if (issue) return { ok: false, error: issue };
-    if (!minPackagePrice(draft.pricing_packages, mode)) return { ok: false, error: "Set your starting price." };
+    if (!startsFrom(draft.pricing_packages, mode, { categories: draft.categories })) {
+      return { ok: false, error: "Add a starting package for your category. Check the minimum shown under Pricing." };
+    }
   }
   await ensureCreatorRole(supabase, userId, draft.full_name.trim() || undefined);
 
@@ -298,22 +316,16 @@ export async function saveCreatorListing(
   }
 
   const synced = withSyncedPricing(draft);
-  const fromPrice =
-    minPackagePrice(synced.pricing_packages) ||
-    minCategoryPrice(synced.category_prices) ||
-    0;
-
   const payload: Record<string, unknown> = {
     profile_id: userId,
     bio: draft.bio.trim() || null,
-    starting_price: fromPrice || 0,
+    starting_price: synced.starting_price,
     cities: draft.cities ?? [CITIES[0].name],
     sub_regions: draft.sub_regions,
     categories: draft.categories,
     tagline: draft.tagline.trim() || null,
     service_modes: draft.service_modes,
-    edit_starting_price:
-      synced.edit_starting_price || draft.edit_starting_price || 0,
+    edit_starting_price: synced.edit_starting_price,
     portfolio_url: normalizeExternalUrl(draft.links.portfolio_url ?? "") || null,
     instagram_url: normalizeExternalUrl(draft.links.instagram_url ?? "") || null,
     showreel_url: normalizeExternalUrl(draft.links.showreel_url ?? "") || null,
@@ -334,7 +346,6 @@ export async function saveCreatorListing(
     }),
     // Featured flag reserved for later tiers — not auto on publish
     is_featured: false,
-    sub_status: listingStatus === "published" ? "active" : "inactive",
   };
 
   const { data: existing } = await supabase
@@ -430,7 +441,7 @@ export async function saveCreatorListing(
   const nextDraft: StudioDraft = {
     ...draft,
     ...synced,
-    starting_price: fromPrice,
+    starting_price: synced.starting_price,
     listing_status: listingStatus,
     updated_at: new Date().toISOString(),
   };

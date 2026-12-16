@@ -7,11 +7,12 @@ const globals = globalThis as typeof globalThis & {
     drafts: Map<string, OnboardingSnapshot>;
     listings: Map<string, CreatorCardModel>;
     photos: Map<string, Uint8Array<ArrayBuffer>>;
+    trialIdentities: Set<string>;
   };
 };
 
 export const onboardingDemo = globals.rollrOnboardingDemo ??= {
-  drafts: new Map(), listings: new Map(), photos: new Map(),
+  drafts: new Map(), listings: new Map(), photos: new Map(), trialIdentities: new Set(),
 };
 
 export function demoOnboardingCreator(handle: string) {

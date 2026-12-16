@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { PLAN_COPY, TRIAL_DAYS } from "@/lib/plans";
 import { usePathname } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { ChevronDown, Menu, X } from "lucide-react";
@@ -38,7 +39,7 @@ const publicLinks = [
 ];
 
 const creatorLinks = [
-  { href: "/list", label: "List free (alpha)", desc: "Pricing · ₹299/mo later" },
+  { href: "/list", label: "List your work", desc: `${TRIAL_DAYS} days free, then ${PLAN_COPY.price}` },
   { href: "/studio", label: "Portfolio", desc: "Build your listing" },
   {
     href: "/tools",
@@ -313,7 +314,7 @@ export function Navbar() {
                 variant="outline"
                 className={cn(onList && "border-primary text-primary")}
               >
-                <Link href="/start">List free</Link>
+                <Link href="/start">List your work</Link>
               </Button>
             </>
           )}

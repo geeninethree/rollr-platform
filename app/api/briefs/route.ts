@@ -3,9 +3,12 @@ import { DEMO_DATA } from "@/lib/demo";
 import { readVerifiedPhone } from "@/lib/auth-phone";
 import { bandById, fitsBudget } from "@/lib/budget";
 import { isBusy } from "@/lib/busy-dates";
-import { BRIEF_ID, briefActor, briefJson, creatorPhone, demoBriefs, maskContact, ownedBriefs, publicBrief } from "@/lib/briefs-server";
+import { maskContact } from "@/lib/brief-contact";
+import { briefHasExpired, CREATOR_BRIEFS_PER_HOUR } from "@/lib/brief-thread";
+import { BRIEF_ID, briefActor, briefJson, creatorPhone, demoBriefs, ownedBriefs, publicBrief } from "@/lib/briefs-server";
 import { displayPriceForMode } from "@/lib/format";
 import { getCreatorById } from "@/lib/mock-data";
+import { creatorIsListed, NOT_TAKING_BOOKINGS } from "@/lib/plans";
 import { notifyNewBrief } from "@/lib/notify";
 import { hashRateKey, limit } from "@/lib/rate-limit";
 import { clientIp, getRouteSupabase, getServiceSupabase } from "@/lib/server-supabase";
@@ -71,6 +74,7 @@ export async function POST(req: Request) {
   const band = bandById(bandId);
   const svc = getServiceSupabase();
   const demo = DEMO_DATA && !svc;
+  if (!svc && !demo) return briefJson({ ok: false, error: "Briefs are unavailable." }, 503);
   if (!creatorId || (!demo && !BRIEF_ID.test(creatorId)) || !field("message") || field("message").length > 4000 || message.length > 4000) {
     return NextResponse.json({ ok: false, error: "Missing fields" }, { status: 400 });
   }
@@ -91,7 +95,8 @@ export async function POST(req: Request) {
   }
 
   const ipKey = await hashRateKey(ip);
-  if (!(await limit(`brief:ip:${ipKey}`, 10, 3600)) || !(await limit(`brief:wa:${await hashRateKey(digits)}`, 8, 86400))) {
+  if (!(await limit(`brief:ip:${ipKey}`, 10, 3600)) || !(await limit(`brief:wa:${await hashRateKey(digits)}`, 8, 86400)) ||
+      (demo && !(await limit(`brief:creator:${creatorId}`, CREATOR_BRIEFS_PER_HOUR, 3600)))) {
     return NextResponse.json(
       { ok: false, error: "Too many briefs from here. Try again in a while." },
       { status: 429 }
@@ -114,14 +119,20 @@ export async function POST(req: Request) {
       message,
       status: "pending" as const,
   };
+  if (briefHasExpired(new Date().toISOString(), date)) {
+    return briefJson({ ok: false, error: "Choose a date that has not passed." }, 409);
+  }
   if (!svc) {
-    if (!demo) return NextResponse.json({ ok: false, error: "Briefs are unavailable." }, { status: 503 });
     const creator = getCreatorById(creatorId);
     if (!creator || creator.listing_status !== "published") {
       return briefJson({ ok: false, error: "This creator is not live on the directory yet." }, 409);
     }
+    if (!creatorIsListed(creator)) {
+      return briefJson({ ok: false, error: NOT_TAKING_BOOKINGS }, 409);
+    }
     if (date && isBusy(creator.busy_dates, date)) return briefJson({ ok: false, error: "They’re booked on that date. Pick another date." }, 409);
-    if (band && !fitsBudget(displayPriceForMode(creator, type === "edit" ? "edit" : "shoot"), band)) {
+    if (band && !fitsBudget(displayPriceForMode(creator, fields.brief_type === "full_package" ? "both" : fields.brief_type,
+      fields.category ? [fields.category] : undefined), band)) {
       return briefJson({ ok: false, error: "This budget is below their starting price." }, 409);
     }
     const id = crypto.randomUUID();
@@ -147,7 +158,10 @@ export async function POST(req: Request) {
   if (error) {
     const m = error.message || "";
     const map: [string, string, number][] = [
+      ["CREATOR_FLOOD_LIMIT", "This creator has received too many briefs. Try again later.", 429],
       ["RATE_LIMIT", "Too many briefs from this contact. Try again later.", 429],
+      ["BRIEF_EXPIRED", "Choose a date that has not passed.", 409],
+      ["CREATOR_NOT_TAKING_BOOKINGS", NOT_TAKING_BOOKINGS, 409],
       ["CREATOR_NOT_PUBLIC", "This creator is not live on the directory yet.", 409],
       ["CREATOR_NOT_FOUND", "This creator is not live on the directory yet.", 409],
       ["BUDGET_BELOW_STARTS_FROM", "This budget is below their starting price.", 409],

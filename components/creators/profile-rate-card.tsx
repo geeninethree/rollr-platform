@@ -1,13 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { IndianRupee, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Loader2 } from "lucide-react";
 import {
   fetchPublicRateCardForCreator,
   formatRateMoney,
-  publicRateCardPath,
   type RateCard,
 } from "@/lib/rate-cards";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -57,7 +54,6 @@ export function ProfileRateCard({
 
   if (!card || card.packages.length === 0) return null;
 
-  const publicPath = publicRateCardPath(card.public_token);
 
   return (
     <section className="surface-panel space-y-4 p-5 sm:p-6">
@@ -73,16 +69,10 @@ export function ProfileRateCard({
             <p className="mt-1 text-sm text-white/40">{card.creator_tagline}</p>
           )}
         </div>
-        <Button asChild size="sm" variant="outline">
-          <Link href={publicPath}>
-            <IndianRupee className="h-3.5 w-3.5" />
-            Full rate card
-          </Link>
-        </Button>
       </div>
 
       <ul className="divide-y divide-white/[0.06]">
-        {card.packages.slice(0, 6).map((pkg, i) => (
+        {card.packages.map((pkg, i) => (
           <li
             key={i}
             className="flex flex-wrap items-start justify-between gap-3 py-3 first:pt-0 last:pb-0"
@@ -108,12 +98,6 @@ export function ProfileRateCard({
           </li>
         ))}
       </ul>
-
-      {card.packages.length > 6 && (
-        <p className="text-xs text-white/35">
-          +{card.packages.length - 6} more on full rate card
-        </p>
-      )}
 
       <p className="text-[11px] leading-relaxed text-white/30">
         Indicative packages from {creatorName}. Final quote after brief · pay

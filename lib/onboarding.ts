@@ -27,6 +27,7 @@ export type OnboardingDraft = {
   step: number;
 };
 export type OnboardingSnapshot = {
+  trialEndsAt?: string;
   id: string;
   version: number;
   draft: OnboardingDraft | null;

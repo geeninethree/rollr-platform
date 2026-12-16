@@ -8,8 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { briefTypeLabel, formatDateIn } from "@/lib/format";
 import { fetchMyInquiries, INQUIRIES_CHANGED } from "@/lib/inquiries";
-import { markJobCompleteAndCreateReviewLink } from "@/lib/reviews";
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { Inquiry } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -76,33 +74,7 @@ export function CreatorInbox({ initialBrief, demo }: { initialBrief?: string; de
     }
   }
 
-  async function requestReview(inquiry: Inquiry) {
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
-    const result = await markJobCompleteAndCreateReviewLink(supabase, inquiry.id);
-    if (result.error || !result.url) {
-      setError(result.error || "Couldn’t create a review link.");
-      return;
-    }
-    const text = `Hi ${inquiry.client_name}, thanks for working with me via ROLLR. If you have a minute, please leave a review: ${result.url}`;
-    try {
-      await navigator.clipboard.writeText(result.url);
-    } catch {
-      // The review link is also in the WhatsApp message.
-    }
-    try {
-      const response = await fetch(`/api/briefs/${inquiry.id}?as=creator`, { cache: "no-store" });
-      const { whatsappUrl } = await response.json();
-      if (!response.ok || !whatsappUrl) throw new Error();
-      const url = new URL(whatsappUrl);
-      url.searchParams.set("text", text);
-      window.open(url.href, "_blank", "noopener,noreferrer");
-    } catch {
-      setError(`Couldn’t open WhatsApp. Review link: ${result.url}`);
-    }
-  }
-
-  const filters: Filter[] = ["all", "pending", "accepted", "declined"];
+  const filters: Filter[] = ["all", "pending", "accepted", "declined", "expired"];
   const visible = items?.filter((brief) => filter === "all" || brief.status === filter);
   return (
     <div className="page-shell max-w-3xl space-y-5 py-8 sm:py-12">
@@ -150,8 +122,6 @@ export function CreatorInbox({ initialBrief, demo }: { initialBrief?: string; de
                     )}
                     {brief.status === "accepted" && !demo && (
                       <>
-                        <Button type="button" variant="outline" className="min-h-11"
-                          onClick={() => void requestReview(brief)}>Request review</Button>
                         {["Invoice", "Quote", "Booking", "Delivery"].map((label) => (
                           <Button key={label} asChild variant="ghost" className="min-h-11">
                             <Link href={`/${label.toLowerCase()}${label === "Delivery" ? "" : "s"}?inquiry=${brief.id}`}>{label}</Link>

@@ -13,7 +13,9 @@ import {
 } from "@/components/ui/card";
 import { checkIsAdmin } from "@/lib/admin";
 import {
+  correctCreatorPayment,
   fetchListingsByStatus,
+  recordCreatorPayment,
   setListingStatus,
   type AdminListingRow,
 } from "@/lib/admin-listings";
@@ -35,7 +37,7 @@ const WAITLIST_STATUSES: WaitlistStatus[] = [
   "rejected",
 ];
 
-type Tab = "waitlist" | "listings";
+type Tab = "waitlist" | "listings" | "payments";
 
 export default function AdminPage() {
   const [loading, setLoading] = useState(true);
@@ -44,6 +46,8 @@ export default function AdminPage() {
   const [tab, setTab] = useState<Tab>("listings");
   const [rows, setRows] = useState<WaitlistSignup[]>([]);
   const [listings, setListings] = useState<AdminListingRow[]>([]);
+  const [published, setPublished] = useState<AdminListingRow[]>([]);
+  const [paymentMessage, setPaymentMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -88,12 +92,13 @@ export default function AdminPage() {
       return;
     }
 
-    const [wl, li] = await Promise.all([
+    const [wl, li, live] = await Promise.all([
       fetchWaitlist(supabase),
       fetchListingsByStatus(supabase, "pending_review"),
+      fetchListingsByStatus(supabase, "previously_published"),
     ]);
-    if (wl.error || li.error) {
-      const raw = wl.error || li.error || "";
+    if (wl.error || li.error || live.error) {
+      const raw = wl.error || li.error || live.error || "";
       const lower = raw.toLowerCase();
       let hint = "";
       if (
@@ -107,6 +112,7 @@ export default function AdminPage() {
     } else setError(null);
     setRows(wl.rows);
     setListings(li.rows);
+    setPublished(live.rows);
     setLoading(false);
   }, []);
 
@@ -144,12 +150,14 @@ export default function AdminPage() {
     );
   }
 
-  async function setListing(id: string, status: "published" | "rejected" | "draft") {
+  async function setListing(id: string, status: "published" | "rejected" | "draft", reason?: string) {
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     setBusyId(id);
-    const result = await setListingStatus(supabase, id, status);
+    const result = await setListingStatus(supabase, id, status, reason);
     if (result.error) {
+      const refreshed = await fetchListingsByStatus(supabase);
+      if (!refreshed.error) setListings(refreshed.rows);
       setBusyId(null);
       setError(result.error);
       return;
@@ -174,8 +182,54 @@ export default function AdminPage() {
     } catch {
       /* non-blocking */
     }
+    if (status === "published") {
+      const { rows, error } = await fetchListingsByStatus(supabase, "previously_published");
+      if (error) setError(error);
+      else setPublished(rows);
+    }
     setBusyId(null);
     setListings((prev) => prev.filter((l) => l.id !== id));
+  }
+
+  async function markPaid(id: string, through: string, correction: boolean, reason: string) {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    const end = new Date(`${through}T00:00:00Z`);
+    const validDate = Number.isFinite(end.getTime());
+    if (!validDate && !correction) {
+      setError("Choose a paid-through date.");
+      return;
+    }
+    if (correction && !reason.trim()) {
+      setError("Add a reason for changing the paid-through date.");
+      return;
+    }
+    if (validDate) end.setUTCDate(end.getUTCDate() + 1);
+
+    setBusyId(id);
+    setError(null);
+    setPaymentMessage(null);
+    if (correction) {
+      const paidUntil = validDate ? end.toISOString() : null;
+      const error = await correctCreatorPayment(supabase, id, paidUntil, reason);
+      if (error) setError(error);
+      else {
+        setPublished((rows) => rows.map((row) => row.id === id
+          ? { ...row, sub_status: paidUntil ? "active" : "inactive", paid_until: paidUntil } : row));
+        setPaymentMessage("Paid-through date corrected.");
+      }
+      setBusyId(null);
+      return;
+    }
+    const { paidUntil, error } = await recordCreatorPayment(supabase, id, end.toISOString());
+    if (error) setError(error);
+    if (paidUntil) {
+      setPublished((rows) => rows.map((row) =>
+        row.id === id ? { ...row, sub_status: "active", paid_until: paidUntil } : row
+      ));
+      setPaymentMessage("Payment recorded.");
+    }
+    setBusyId(null);
   }
 
   if (loading) {
@@ -274,6 +328,7 @@ where email = '${email}';`}
             [
               ["listings", `Listings (${listings.length})`],
               ["waitlist", `Waitlist (${rows.length})`],
+              ["payments", "Listing payments"],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -281,7 +336,7 @@ where email = '${email}';`}
               type="button"
               onClick={() => setTab(key)}
               className={cn(
-                "rounded-full border px-3 py-1 text-xs font-medium",
+                "rounded-sm border px-3 py-1 text-xs font-medium",
                 tab === key
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-secondary text-muted-foreground"
@@ -299,6 +354,52 @@ where email = '${email}';`}
           >
             {error}
           </p>
+        )}
+
+        {tab === "payments" && (
+          <section className="space-y-3">
+            {paymentMessage && <p role="status" className="text-sm">{paymentMessage}</p>}
+            {published.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No published listings.</p>
+            ) : (
+              <ul className="divide-y divide-line border-y border-line">
+                {published.map((row) => (
+                  <li key={row.id} className="flex flex-wrap items-end justify-between gap-4 py-4">
+                    <div>
+                      <p>{row.profiles?.full_name || row.tagline || row.id}</p>
+                      {row.sub_status === "active" && row.paid_until && (
+                        <p className="font-mono text-xs text-muted-foreground">
+                          Paid through {new Date(Date.parse(row.paid_until) - 1).toISOString().slice(0, 10)} UTC
+                        </p>
+                      )}
+                    </div>
+                    <form
+                      className="flex flex-wrap items-end gap-2"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        const data = new FormData(event.currentTarget);
+                        const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+                        void markPaid(row.id, String(data.get("through") ?? ""),
+                          submitter?.value === "correct", String(data.get("reason") ?? ""));
+                      }}
+                    >
+                      <label className="grid gap-1 text-xs text-muted-foreground">
+                        Access through (UTC)
+                        <input type="date" name="through" className="h-9 rounded-sm border border-line bg-ink px-2 font-mono text-paper" />
+                      </label>
+                      <Button size="sm" disabled={busyId !== null}>Mark paid</Button>
+                      <label className="grid gap-1 text-xs text-paper-dim">
+                        Correction reason
+                        <input name="reason" maxLength={500} className="h-9 rounded-sm border border-line bg-ink px-2 text-paper" />
+                      </label>
+                      <Button size="sm" value="correct" variant="outline" disabled={busyId !== null}>Correct date</Button>
+                      <p className="w-full text-xs text-paper-dim">Leave the date empty to remove paid access when correcting.</p>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         )}
 
         {tab === "listings" && (
@@ -335,20 +436,41 @@ where email = '${email}';`}
                         {(row.sub_regions || []).slice(0, 4).join(", ") ||
                           "No areas"}
                       </p>
+                      {row.trialReview && (
+                        <form className="space-y-2 border-y border-line py-3" onSubmit={(event) => {
+                          event.preventDefault();
+                          const reason = new FormData(event.currentTarget).get("reason");
+                          if (typeof reason === "string" && reason.trim()) void setListing(row.id, "published", reason);
+                        }}>
+                          <p>Possible duplicate listing. Matched by {row.trialReview.matched_fields.join(", ")}.</p>
+                          <div className="flex flex-wrap gap-2">
+                            {row.trialReview.matched_ids.map((id) => (
+                              <Link className="font-mono text-xs text-primary" key={id} href={`/creators/${id}`} target="_blank">
+                                Earlier listing {id.slice(0, 8)}
+                              </Link>
+                            ))}
+                          </div>
+                          <label className="grid gap-1 text-xs text-paper-dim">
+                            Why should this listing get a trial?
+                            <input name="reason" required maxLength={500} className="h-9 rounded-sm border border-line bg-ink px-2 text-paper" />
+                          </label>
+                          <Button size="sm" disabled={busyId !== null}>Allow trial and publish</Button>
+                        </form>
+                      )}
                       <div className="flex flex-wrap gap-2">
                         <Button asChild size="sm" variant="outline">
                           <Link href={`/creators/${row.id}`} target="_blank">
                             Preview
                           </Link>
                         </Button>
-                        <Button
+                        {!row.trialReview && <Button
                           size="sm"
                           className="font-semibold"
                           disabled={busyId === row.id}
                           onClick={() => void setListing(row.id, "published")}
                         >
                           Approve &amp; publish
-                        </Button>
+                        </Button>}
                         <Button
                           size="sm"
                           variant="outline"

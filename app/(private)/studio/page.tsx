@@ -31,13 +31,14 @@ import {
   loadCreatorListing,
   saveCreatorListing,
 } from "@/lib/creator-listing";
-import { SHOOT_CATEGORIES } from "@/lib/categories";
+import { EDIT_SPECIALTIES, SHOOT_CATEGORIES } from "@/lib/categories";
 import { LOCATIONS } from "@/lib/cities";
 import { parseWorkLink } from "@/lib/links";
 import {
   formatFromPrice,
   getPriceGuide,
-  minPackagePrice,
+  minimumPackagePrice,
+  startsFrom,
   newPricingPackage,
   packagesToRateCardPackages,
   syncCategoryPrices,
@@ -45,6 +46,7 @@ import {
   type PricingPackage,
 } from "@/lib/pricing";
 import { createRateCard } from "@/lib/rate-cards";
+import { PLAN_COPY, planState, type ListingAccess } from "@/lib/plans";
 import { uploadCreatorImage, UPLOAD_SIZE_HINT } from "@/lib/storage";
 import {
   STUDIO_STEPS,
@@ -91,6 +93,8 @@ export default function StudioPage() {
   const [stepErrors, setStepErrors] = useState<string[]>([]);
   const [step, setStep] = useState<StudioStepId>("about");
   const [userId, setUserId] = useState<string | null>(null);
+  const [access, setAccess] = useState<ListingAccess>();
+  const [paymentNotice, setPaymentNotice] = useState(false);
   const [listingId, setListingId] = useState<string | null>(null);
   const [signupPending, setSignupPending] = useState(false);
   const [demoStudio, setDemoStudio] = useState<string | null>(null);
@@ -118,6 +122,7 @@ export default function StudioPage() {
           if (saved && signup.published) initial = JSON.parse(saved);
         } catch { /* Device storage is optional. */ }
         setDraft(initial);
+          setAccess({ listing_status: initial.listing_status, sub_status: "inactive", trial_ends_at: signup.trialEndsAt });
         setDemoStudio(signup.id);
         setSignupPending(!signup.listingId);
         if (signup.listingId) clearDraft();
@@ -160,6 +165,7 @@ export default function StudioPage() {
     setDraft(initial);
     setWorkRole(initial.portfolio_rule_id === "edit" ? "edit" : "shoot");
     setListingId(result.listingId);
+    setAccess(result.access);
 
     // Resume last step, or jump to first incomplete
     try {
@@ -337,6 +343,7 @@ export default function StudioPage() {
           unit: seed?.unit || guide.unit,
           category: seed?.category,
           mode,
+          scope: "service",
         }),
       ];
       const synced = withSyncedPricing({ ...d, pricing_packages });
@@ -381,6 +388,7 @@ export default function StudioPage() {
       name: label,
       price: guide.suggested,
       unit: guide.unit,
+      category: label,
       mode: "edit",
     });
   }
@@ -576,7 +584,7 @@ export default function StudioPage() {
     setStatusMsg(
       opts?.submitForReview
         ? result.draft?.listing_status === "published"
-          ? "Listing updated and still live."
+          ? "Listing updated."
           : result.draft?.listing_status === "pending_review"
             ? "Submitted for review. You’ll go live after ROLLR approves your portfolio."
             : "Saved as draft — finish remaining steps, then submit again."
@@ -646,6 +654,8 @@ export default function StudioPage() {
     );
   }
 
+  const trial = access && planState({ ...access, listing_status: draft.listing_status });
+
   return (
     <div className="bg-grid-fade">
       <div className="page-shell min-w-0 space-y-8 pb-20 pt-8 sm:pt-10">
@@ -672,6 +682,23 @@ export default function StudioPage() {
         </div>
 
         {draft.listing_status === "published" && <FinishLater draft={draft} onStep={goToStep} onSave={saveNudge} />}
+
+        {trial?.kind === "free" && (
+          <p className="border border-line px-4 py-3 text-sm text-paper">
+            <span className="font-mono">{trial.daysLeft}</span>{" "}
+            {trial.daysLeft === 1 ? "day" : "days"} left of your free trial. Then{" "}
+            <span className="font-mono">{PLAN_COPY.amount}</span> a month.
+          </p>
+        )}
+        {trial?.kind === "due" && (
+          <div className="space-y-2 border border-line px-4 py-3 text-sm text-paper">
+            <p>Your listing is hidden. Pay <span className="font-mono">{PLAN_COPY.amount}</span> to show it again.</p>
+            <Button type="button" size="sm" onClick={() => setPaymentNotice(true)}>
+              Pay <span className="font-mono">{PLAN_COPY.amount}</span>
+            </Button>
+            {paymentNotice && <p role="status">Online payments aren’t available yet.</p>}
+          </div>
+        )}
 
         <div className="h-1 overflow-hidden rounded-full bg-white/[0.06]">
           <div
@@ -1001,7 +1028,7 @@ export default function StudioPage() {
                             </div>
                             <div className="space-y-1">
                               <label className="text-[11px] text-muted-foreground">
-                                Category (optional)
+                                Category
                               </label>
                               <select
                                 value={pkg.category || ""}
@@ -1012,21 +1039,43 @@ export default function StudioPage() {
                                 }
                                 className="flex h-9 w-full rounded-md border border-input bg-background/50 px-3 text-sm"
                               >
-                                <option value="">None / custom</option>
-                                {draft.categories.map((c) => (
-                                  <option key={c} value={c}>
-                                    {c}
-                                  </option>
-                                ))}
-                                {SHOOT_CATEGORIES.filter(
-                                  (c) => !draft.categories.includes(c)
-                                ).map((c) => (
+                                <option value="">Choose a category</option>
+                                {(pkg.mode === "edit" ? EDIT_SPECIALTIES : draft.categories.filter((category) =>
+                                  SHOOT_CATEGORIES.some((item) => item === category))).map((c) => (
                                   <option key={c} value={c}>
                                     {c}
                                   </option>
                                 ))}
                               </select>
                             </div>
+                            <label className="grid gap-1 text-xs text-paper-dim">
+                              Package scope
+                              <select value={pkg.scope ?? "service"} onChange={(event) => updatePackage(pkg.id, {
+                                scope: event.target.value === "add_on" ? "add_on" : "service",
+                              })} className="h-9 rounded-sm border border-line bg-ink px-2 text-paper">
+                                <option value="service">Complete package</option>
+                                <option value="add_on">Add-on</option>
+                              </select>
+                            </label>
+                            {pkg.mode !== "edit" && (draft.shoot_media?.length ?? 0) > 1 && (
+                              <label className="grid gap-1 text-xs text-paper-dim">
+                                Coverage
+                                <select value={pkg.medium ?? ""} onChange={(event) => {
+                                  const value = event.target.value;
+                                  updatePackage(pkg.id, { medium: value === "photo" || value === "video" || value === "both" ? value : undefined });
+                                }} className="h-9 rounded-sm border border-line bg-ink px-2 text-paper">
+                                  <option value="">Choose coverage</option>
+                                  <option value="photo">Photography</option>
+                                  <option value="video">Videography</option>
+                                  <option value="both">Photography and videography</option>
+                                </select>
+                              </label>
+                            )}
+                            {pkg.category && pkg.scope !== "add_on" && minimumPackagePrice(pkg.category, pkg.mode ?? "shoot") > 0 && (
+                              <p className="text-xs text-paper-dim">
+                                Minimum starting price <span className="font-mono">₹{minimumPackagePrice(pkg.category, pkg.mode ?? "shoot").toLocaleString("en-IN")}</span>
+                              </p>
+                            )}
                           </div>
                         </li>
                       ))}
@@ -1153,12 +1202,11 @@ export default function StudioPage() {
                       Directory card shows{" "}
                       <span className="font-medium text-foreground">
                         {formatFromPrice(
-                          minPackagePrice(draft.pricing_packages) ||
-                            draft.starting_price
+                          startsFrom(draft.pricing_packages, draft.service_modes.includes("shoot") ? "shoot" : "edit",
+                            draft.service_modes.includes("shoot") ? { categories: draft.categories } : undefined)
                         )}
                       </span>{" "}
-                      (lowest package with a price). Leave ₹ blank for “on
-                      request” packages.
+                      based on complete packages that meet the category minimum.
                     </p>
                   </div>
                 )}

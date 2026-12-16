@@ -16,6 +16,7 @@ type CreatorCardProps = {
   creator: CreatorCardModel;
   surface?: ServiceMode;
   medium?: ShootMedium;
+  categories?: string[];
   eventDate?: string;
   index?: number;
 };
@@ -40,6 +41,7 @@ export function CreatorCard({
   creator,
   surface = "shoot",
   medium,
+  categories,
   index = 0,
 }: CreatorCardProps) {
   const reduce = useReducedMotion();
@@ -47,7 +49,7 @@ export function CreatorCard({
   const tagline = isEdit
     ? (creator.edit_tagline ?? creator.tagline)
     : creator.tagline;
-  const price = displayPriceForMode(creator, surface);
+  const price = displayPriceForMode(creator, surface, categories, medium);
   const cover = coverForMode(creator, surface);
 
   const frames = useMemo(() => {

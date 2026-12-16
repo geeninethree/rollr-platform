@@ -1,3 +1,4 @@
+import { PLAN_COPY } from "@/lib/plans";
 import { LegalShell } from "@/components/legal/legal-shell";
 
 export const metadata = {
@@ -9,8 +10,7 @@ export default function RefundsPage() {
   return (
     <LegalShell title="Refund & billing policy" updated="9 August 2026">
       <p>
-        This policy covers <strong>platform listing fees</strong> (e.g. ₹299/mo
-        creator membership). It does <strong>not</strong> cover money paid by
+        This policy covers <strong>platform listing fees</strong> ({PLAN_COPY.monthly} after the free trial). It does <strong>not</strong> cover money paid by
         clients to creators for shoots or edits — those are private contracts.
       </p>
 

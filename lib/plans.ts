@@ -1,76 +1,52 @@
-/**
- * Listing plan config. Single source of truth for price + free period.
- * No billing integration yet: this only drives plan state and UI copy.
- */
+import type { ListingStatus, SubscriptionStatus } from "@/lib/types";
+
+export const TRIAL_DAYS = 15;
+export const EARLY_TRIAL_DAYS = 30;
+export const EARLY_TRIAL_CREATORS = 10;
 export const LISTING_PLAN = {
-  /** Free days every new creator gets from first publish. */
-  freeDays: 15,
-  /** Monthly price in INR after the free period. */
   price: 299,
   currency: "INR",
-  /**
-   * Keep the free period running until the creator has received at least
-   * one real brief (so nobody pays before ROLLR has sent them work).
-   */
-  extendUntilFirstBrief: true,
-  /** No card needed to start. */
-  cardRequired: false,
 } as const;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+export const TRIAL_SECONDS = TRIAL_DAYS * DAY_MS / 1000;
 
 /** Old upsells kept off the UI. Flip to re-enable later. */
 export const FEATURE_FLAGS = {
-  recruiterPlan: false, // ₹399 recruiter tier
-  referralCredits: false, // ₹50 referral credits
+  recruiterPlan: false,
+  referralCredits: false,
 } as const;
 
-export type PlanState =
-  | { kind: "free"; daysLeft: number; endsOn: Date; extendedForBrief: boolean }
-  | { kind: "due"; price: number }
-  | { kind: "not_listed" };
-
-const DAY = 24 * 60 * 60 * 1000;
-
-export function planState(input: {
-  publishedAt?: string | Date | null;
-  briefsReceived: number;
-  now?: Date;
-}): PlanState {
-  if (!input.publishedAt) return { kind: "not_listed" };
-  const now = input.now ?? new Date();
-  const start = new Date(input.publishedAt);
-  const endsOn = new Date(start.getTime() + LISTING_PLAN.freeDays * DAY);
-  const daysLeft = Math.ceil((endsOn.getTime() - now.getTime()) / DAY);
-  if (daysLeft > 0) {
-    return { kind: "free", daysLeft, endsOn, extendedForBrief: false };
-  }
-  if (LISTING_PLAN.extendUntilFirstBrief && input.briefsReceived < 1) {
-    return { kind: "free", daysLeft: 0, endsOn, extendedForBrief: true };
-  }
-  return { kind: "due", price: LISTING_PLAN.price };
-}
-
-const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
-
-/** Plain copy, no hard sell. */
-export const PLAN_COPY = {
-  short: `Free for ${LISTING_PLAN.freeDays} days. No card needed.`,
-  long: `Free for ${LISTING_PLAN.freeDays} days, then ${inr(LISTING_PLAN.price)}/month.${
-    LISTING_PLAN.extendUntilFirstBrief
-      ? " If you haven’t had a real brief by then, it stays free until you do."
-      : ""
-  } 0% commission on every job.`,
-  price: `${inr(LISTING_PLAN.price)}/month`,
+export type ListingAccess = {
+  listing_status: ListingStatus;
+  sub_status: SubscriptionStatus | null;
+  trial_ends_at?: string | null;
+  paid_until?: string | null;
 };
 
-export function planStatusLine(s: PlanState): string {
-  switch (s.kind) {
-    case "not_listed":
-      return PLAN_COPY.short;
-    case "free":
-      return s.extendedForBrief
-        ? "Still free: we’ll start billing only after your first real brief."
-        : `Free listing · ${s.daysLeft} day${s.daysLeft === 1 ? "" : "s"} left`;
-    case "due":
-      return `Listing is ${PLAN_COPY.price}. No commission on jobs.`;
+export function planState(listing: ListingAccess, now = Date.now()) {
+  if (listing.listing_status !== "published") return { kind: "not_listed" } as const;
+  if (listing.sub_status === "active" && Date.parse(listing.paid_until ?? "") > now) {
+    return { kind: "paid" } as const;
   }
+  const daysLeft = Math.ceil((Date.parse(listing.trial_ends_at ?? "") - now) / DAY_MS);
+  if (daysLeft > 0) return { kind: "free", daysLeft } as const;
+  return { kind: "due" } as const;
 }
+
+export function creatorIsListed(listing: ListingAccess, now = Date.now()) {
+  const { kind } = planState(listing, now);
+  return kind === "free" || kind === "paid";
+}
+
+export const NOT_TAKING_BOOKINGS = "Not taking bookings right now.";
+
+const amount = `₹${LISTING_PLAN.price.toLocaleString("en-IN")}`;
+export const PLAN_COPY = {
+  short: `Free for ${TRIAL_DAYS} days. No card needed.`,
+  early: `The first ${EARLY_TRIAL_CREATORS} creators to go live get ${EARLY_TRIAL_DAYS} days free.`,
+  long: `Free for ${TRIAL_DAYS} days, or ${EARLY_TRIAL_DAYS} days for the first ${EARLY_TRIAL_CREATORS} creators to go live. Then ${amount} a month. 0% commission on every job.`,
+  price: `${amount}/month`,
+  monthly: `${amount} a month`,
+  amount,
+};

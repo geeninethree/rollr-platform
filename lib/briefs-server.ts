@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
 import { normalizePhone, readVerifiedPhone } from "@/lib/auth-phone";
+import { maskContact } from "@/lib/brief-contact";
 import { DEMO_DATA } from "@/lib/demo";
 import { getRouteSupabase, getServiceSupabase } from "@/lib/server-supabase";
-import type { BriefMessage, BriefSide, BriefSummary } from "@/lib/brief-thread";
+import { briefHasExpired, type BriefMessage, type BriefSide, type BriefSummary } from "@/lib/brief-thread";
 import type { Inquiry } from "@/lib/types";
 
-export const INQUIRY_FIELDS = "id, creator_id, creator_name, client_name, client_whatsapp, client_email, brief_type, event_date, location, category, budget, message, status, created_at, updated_at";
+export const INQUIRY_FIELDS = "id, creator_id, creator_name, client_name, client_whatsapp, client_email, brief_type, event_date, location, category, budget, message, status, created_at, updated_at, client_verified, client_user_id, client_confirmed_at";
 export const BRIEF_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
-type DemoBrief = { brief: Inquiry; messages: BriefMessage[] };
+type DemoBrief = { brief: Inquiry; messages: BriefMessage[]; reviewed?: boolean };
 const demoGlobal = globalThis as typeof globalThis & { rollrDemoBriefs?: Map<string, DemoBrief> };
 export const demoBriefs = (demoGlobal.rollrDemoBriefs ??= new Map<string, DemoBrief>());
 export const DEMO_CREATOR_PHONE = "919000000000";
@@ -18,13 +19,6 @@ export function briefJson(data: object, status = 200) {
     status,
     headers: { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" },
   });
-}
-
-export function maskContact(text: string) {
-  return text
-    .replace(/[\u200B-\u200D\u2060\uFEFF]/g, "")
-    .replace(/[\w.+%-]+@[\w.-]+\.[a-z]{2,}/gi, "[email hidden]")
-    .replace(/\+?\d(?:[\s().-]*\d){7,}/g, "[phone hidden]");
 }
 
 export function whatsappNumber(raw: string | null | undefined) {
@@ -39,7 +33,7 @@ export function publicBrief(row: Inquiry): BriefSummary {
     client_name: safe(row.client_name), brief_type: row.brief_type,
     event_date: row.event_date ?? "", location: safe(row.location ?? ""),
     category: safe(row.category ?? ""), budget: row.budget ? safe(row.budget) : undefined,
-    message: safe(row.message), status: row.status,
+    message: safe(row.message), status: row.status === "pending" && briefHasExpired(row.created_at, row.event_date) ? "expired" : row.status,
     created_at: row.created_at, updated_at: row.updated_at,
   };
 }
@@ -77,7 +71,11 @@ export function ownedBriefs(actor: BriefActor & { svc: NonNullable<BriefActor["s
 }
 
 export async function creatorPhone(svc: NonNullable<BriefActor["svc"]>, userId: string) {
+  const signup = await svc.from("creator_onboarding").select("phone, retired_at").eq("profile_id", userId).maybeSingle();
+  if (signup.error) throw new Error("Couldn’t load the WhatsApp number.");
+  if (signup.data && !signup.data.retired_at) return whatsappNumber(signup.data.phone);
   const { data, error } = await svc.from("profiles").select("phone").eq("id", userId).maybeSingle();
   if (error) throw new Error("Couldn’t load the WhatsApp number.");
-  return whatsappNumber(data?.phone);
+  const phone = whatsappNumber(data?.phone);
+  return phone === signup.data?.phone ? null : phone;
 }

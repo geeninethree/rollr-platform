@@ -5,6 +5,7 @@ import { loadShowcaseCreator, showcasePath, siteOrigin } from "@/lib/showcase";
 import { onboardingDemo } from "@/lib/onboarding-demo";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 const fontFiles = [
   { name: "Archivo", file: "ArchivoBlack-Regular.ttf", weight: 900 },
@@ -27,7 +28,7 @@ async function storyJpeg(photo: Uint8Array) {
 export async function GET(_req: Request, { params }: { params: Promise<{ handle: string }> }) {
   const { handle } = await params;
   const { creator, isDemo } = await loadShowcaseCreator(handle);
-  if (!creator) return new Response("Not found", { status: 404 });
+  if (!creator) return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
   const origin = creator.id.startsWith("demo-") && isDemo ? new URL(_req.url).origin : siteOrigin();
   const photoId = creator.cover_url.match(/^\/api\/onboarding\/photo\/([a-f0-9-]+)$/i)?.[1];
   const photo = isDemo && photoId ? onboardingDemo.photos.get(photoId) : undefined;
@@ -35,6 +36,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ handle:
     fonts: await storyFonts(), hero: photo ? await storyJpeg(photo) : undefined, convertWebp: storyJpeg,
   });
   res.headers.set("Content-Disposition", `attachment; filename="rollr-${encodeURIComponent(creator.handle ?? creator.id)}-story.png"`);
-  res.headers.set("Cache-Control", "public, max-age=300");
+  res.headers.set("Cache-Control", "no-store");
   return res;
 }

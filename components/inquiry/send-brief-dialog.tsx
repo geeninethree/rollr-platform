@@ -150,7 +150,8 @@ export function SendBriefDialog({
 
   const startsFromPrice = displayPriceForMode(
     creator,
-    briefType === "edit" ? "edit" : "shoot"
+    briefType === "full_package" ? "both" : briefType,
+    category ? [category] : undefined
   );
   const band = bandById(budgetBand);
   const budgetMismatch = Boolean(band) && !fitsBudget(startsFromPrice, band);

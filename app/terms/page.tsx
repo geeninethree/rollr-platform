@@ -1,3 +1,4 @@
+import { PLAN_COPY, TRIAL_DAYS } from "@/lib/plans";
 import { LegalShell } from "@/components/legal/legal-shell";
 
 export const metadata = {
@@ -30,7 +31,7 @@ export default function TermsPage() {
           client and creator. ROLLR does not currently process job payments.
         </li>
         <li>
-          Platform listing fees (₹299/mo when billing is live) are separate from
+          Platform listing fees are separate from
           job invoices.
         </li>
       </ul>
@@ -51,8 +52,9 @@ export default function TermsPage() {
       <h2>3. Creator listings</h2>
       <ul>
         <li>
-          Published listings appear in the public directory. You can update or
-          unpublish via Portfolio (subject to product features).
+          Published listings appear in the directory during the trial or a paid
+          period. After that, direct links still open the portfolio and new
+          briefs are paused. You can update or unpublish via Portfolio.
         </li>
         <li>
           We may remove listings that are spam, misleading, infringing,
@@ -83,9 +85,9 @@ export default function TermsPage() {
       <h2>5. Fees</h2>
       <ul>
         <li>
-          Creator membership is advertised at <strong>₹299/month</strong> with{" "}
-          <strong>0% commission</strong> on jobs. Billing may not be live during
-          alpha.
+          Your first {TRIAL_DAYS} days are free from the day your listing goes live. {PLAN_COPY.early}
+          Membership then costs <strong>{PLAN_COPY.monthly}</strong>.
+          ROLLR takes <strong>0% commission</strong> on jobs.
         </li>
         <li>
           Waitlist registration does not create a paid subscription or charge a

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PLAN_COPY } from "@/lib/plans";
 import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth/auth-form";
 import { Logo } from "@/components/brand/logo";
@@ -73,7 +74,7 @@ export default async function SignupPage({ searchParams: query }: PageProps) {
             </h1>
             <p className="mt-1.5 text-sm text-white/40">
               {asCreator
-                ? "List free in alpha · 0% commission on every job."
+                ? PLAN_COPY.long
                 : asRecruiter
                   ? "Post multiple open jobs · multi-job when live."
                   : "Client · creator · or recruiter — pick your path."}
