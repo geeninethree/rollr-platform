@@ -3,6 +3,7 @@ import type { ListingStatus, SubscriptionStatus } from "@/lib/types";
 export const TRIAL_DAYS = 15;
 export const EARLY_TRIAL_DAYS = 30;
 export const EARLY_TRIAL_CREATORS = 10;
+export const GRACE_DAYS = 2;
 export const LISTING_PLAN = {
   price: 299,
   currency: "INR",
@@ -26,17 +27,33 @@ export type ListingAccess = {
 
 export function planState(listing: ListingAccess, now = Date.now()) {
   if (listing.listing_status !== "published") return { kind: "not_listed" } as const;
-  if (listing.sub_status === "active" && Date.parse(listing.paid_until ?? "") > now) {
+  const paidUntil = Date.parse(listing.paid_until ?? "");
+  if (listing.sub_status === "active" && paidUntil > now) {
     return { kind: "paid" } as const;
   }
-  const daysLeft = Math.ceil((Date.parse(listing.trial_ends_at ?? "") - now) / DAY_MS);
-  if (daysLeft > 0) return { kind: "free", daysLeft } as const;
+  const trialEndsAt = Date.parse(listing.trial_ends_at ?? "");
+  if (trialEndsAt > now) {
+    return { kind: "free", daysLeft: Math.ceil((trialEndsAt - now) / DAY_MS) } as const;
+  }
+
+  const endedAt = Math.max(
+    Number.isNaN(trialEndsAt) ? -Infinity : trialEndsAt,
+    Number.isNaN(paidUntil) ? -Infinity : paidUntil,
+  );
+  const graceEndsAt = endedAt + GRACE_DAYS * DAY_MS;
+  if (endedAt <= now && now < graceEndsAt) {
+    return {
+      kind: "grace",
+      daysLeft: Math.ceil((graceEndsAt - now) / DAY_MS),
+      after: endedAt === paidUntil ? "paid" : "trial",
+    } as const;
+  }
   return { kind: "due" } as const;
 }
 
 export function creatorIsListed(listing: ListingAccess, now = Date.now()) {
   const { kind } = planState(listing, now);
-  return kind === "free" || kind === "paid";
+  return kind === "free" || kind === "paid" || kind === "grace";
 }
 
 export const NOT_TAKING_BOOKINGS = "Not taking bookings right now.";

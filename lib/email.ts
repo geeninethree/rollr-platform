@@ -421,7 +421,7 @@ export function listingStatusEmail(input: {
   plan: ReturnType<typeof planState>;
 }): EmailPayload {
   if (input.status === "published") {
-    const live = input.plan.kind === "free" || input.plan.kind === "paid";
+    const live = input.plan.kind === "free" || input.plan.kind === "paid" || input.plan.kind === "grace";
     const subject = live ? "You're live on ROLLR" : "Your ROLLR portfolio was approved";
     const listingLine = live
       ? "Your portfolio was approved and is now live on ROLLR."

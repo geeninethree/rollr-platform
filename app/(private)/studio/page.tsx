@@ -690,6 +690,13 @@ export default function StudioPage() {
             <span className="font-mono">{PLAN_COPY.amount}</span> a month.
           </p>
         )}
+        {trial?.kind === "grace" && (
+          <p className="border border-line px-4 py-3 text-sm text-paper">
+            {trial.after === "paid" ? "Your paid month has ended." : "Your free trial has ended."}{" "}
+            You&apos;re still listed for <span className="font-mono">{trial.daysLeft}</span> more{" "}
+            {trial.daysLeft === 1 ? "day" : "days"}.
+          </p>
+        )}
         {trial?.kind === "due" && (
           <div className="space-y-2 border border-line px-4 py-3 text-sm text-paper">
             <p>Your listing is hidden. Pay <span className="font-mono">{PLAN_COPY.amount}</span> to show it again.</p>
