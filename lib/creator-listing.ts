@@ -13,7 +13,8 @@ import {
   syncCategoryPrices,
 } from "@/lib/pricing";
 import { markReferralEarnedOnPublish } from "@/lib/referrals";
-import type { PortfolioItem, ServiceMode, ListingStatus } from "@/lib/types";
+import type { ListingAccess } from "@/lib/plans";
+import type { PortfolioItem, ServiceMode, ListingStatus, SubscriptionStatus } from "@/lib/types";
 import {
   draftToCreator,
   emptyStudioDraft,
@@ -30,7 +31,9 @@ export type CreatorListingRow = {
   sub_regions: string[] | null;
   categories: string[] | null;
   is_featured: boolean | null;
-  sub_status: string | null;
+  sub_status: SubscriptionStatus | null;
+  trial_ends_at?: string | null;
+  paid_until?: string | null;
   tagline: string | null;
   service_modes: string[] | null;
   edit_starting_price: number | null;
@@ -92,7 +95,7 @@ export async function ensureCreatorRole(
 export async function loadCreatorListing(
   supabase: SupabaseClient,
   userId: string
-): Promise<{ draft: StudioDraft; listingId: string | null; error?: string }> {
+): Promise<{ draft: StudioDraft; listingId: string | null; access?: ListingAccess; error?: string }> {
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("full_name, avatar_url, role")
@@ -197,7 +200,16 @@ export async function loadCreatorListing(
     updated_at: new Date().toISOString(),
   };
 
-  return { draft, listingId: row.id };
+  return {
+    draft,
+    listingId: row.id,
+    access: {
+      listing_status: draft.listing_status,
+      sub_status: row.sub_status,
+      trial_ends_at: row.trial_ends_at,
+      paid_until: row.paid_until,
+    },
+  };
 }
 
 export type SaveListingResult = {
@@ -262,7 +274,6 @@ export async function saveCreatorListing(
     pricing_notes: draft.pricing_notes?.trim().slice(0, 1000) || null,
     // Featured flag reserved for later tiers — not auto on publish
     is_featured: false,
-    sub_status: listingStatus === "published" ? "active" : "inactive",
   };
 
   const { data: existing } = await supabase

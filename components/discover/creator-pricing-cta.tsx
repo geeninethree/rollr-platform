@@ -7,6 +7,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PLAN_COPY, TRIAL_DAYS } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 
 type CreatorPricingCtaProps = {
@@ -35,7 +36,7 @@ export function CreatorPricingCta({
           <div>
             <p className="text-sm font-semibold leading-snug tracking-tight text-foreground">
               Unlimited briefs. Zero commission.{" "}
-              <span className="text-gold">₹299/mo</span>
+              <span className="font-mono text-amber">{TRIAL_DAYS} days free, then {PLAN_COPY.price}</span>
             </p>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
               Leads + business kit (quotes, invoices, rate cards). Keep every
@@ -98,7 +99,7 @@ export function CreatorPricingCta({
           </p>
           <p className="mt-1 text-lg font-semibold">
             Unlimited briefs. Zero commission.{" "}
-            <span className="text-gold">₹299/mo</span>
+            <span className="font-mono text-amber">{TRIAL_DAYS} days free, then {PLAN_COPY.price}</span>
           </p>
         </div>
         <Button asChild className="font-semibold">

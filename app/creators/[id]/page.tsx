@@ -3,6 +3,7 @@ import { CreatorProfile } from "@/components/creators/creator-profile";
 import { DEMO_DATA } from "@/lib/demo";
 import { fetchCreatorById } from "@/lib/directory";
 import { getCreatorById } from "@/lib/mock-data";
+import { showcasePath } from "@/lib/showcase";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type { ServiceMode } from "@/lib/types";
 import { listingStatusLabel } from "@/lib/user-messages";
@@ -42,8 +43,8 @@ export default async function CreatorProfilePage({
   const creator = await loadCreator(id);
   if (!creator) notFound();
   // Published creators live at their showcase URL; old links redirect.
-  if (creator.handle && creator.listing_status === "published") {
-    permanentRedirect(`/@${creator.handle}`);
+  if (creator.listing_status === "published") {
+    permanentRedirect(showcasePath(creator.handle || creator.id));
   }
 
   // Directory only lists published; direct URL allows admin preview of pending.
@@ -53,13 +54,11 @@ export default async function CreatorProfilePage({
 
   return (
     <>
-      {creator.listing_status !== "published" && (
-        <div className="border-b border-primary/40 px-4 py-2 text-center font-mono text-[11px] uppercase tracking-wider text-primary">
-          Preview only —{" "}
-          <strong>{listingStatusLabel(creator.listing_status)}</strong>. Not
-          shown in the public directory yet.
-        </div>
-      )}
+      <div className="border-b border-primary/40 px-4 py-2 text-center font-mono text-[11px] uppercase tracking-wider text-primary">
+        Preview only —{" "}
+        <strong>{listingStatusLabel(creator.listing_status)}</strong>. Not
+        shown in the public directory yet.
+      </div>
       <CreatorProfile
         creator={creator}
         initialTab={initialTab}

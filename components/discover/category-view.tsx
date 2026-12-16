@@ -83,8 +83,7 @@ export function CategoryView({
 
       <Reveal className="flex flex-col items-start justify-between gap-4 border-t border-border pt-8 sm:flex-row sm:items-center">
         <p className="max-w-lg text-[15px] text-foreground/70">
-          Work in {cityNames}? List free while we&apos;re in
-          alpha. Clients brief you first; your number stays private.
+          Work in {cityNames}? {PLAN_COPY.short} Clients brief you first; your number stays private.
         </p>
         <Link
           href="/start"

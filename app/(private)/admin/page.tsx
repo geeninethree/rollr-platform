@@ -14,6 +14,7 @@ import {
 import { checkIsAdmin } from "@/lib/admin";
 import {
   fetchListingsByStatus,
+  recordCreatorPayment,
   setListingStatus,
   type AdminListingRow,
 } from "@/lib/admin-listings";
@@ -35,7 +36,7 @@ const WAITLIST_STATUSES: WaitlistStatus[] = [
   "rejected",
 ];
 
-type Tab = "waitlist" | "listings";
+type Tab = "waitlist" | "listings" | "payments";
 
 export default function AdminPage() {
   const [loading, setLoading] = useState(true);
@@ -44,6 +45,8 @@ export default function AdminPage() {
   const [tab, setTab] = useState<Tab>("listings");
   const [rows, setRows] = useState<WaitlistSignup[]>([]);
   const [listings, setListings] = useState<AdminListingRow[]>([]);
+  const [published, setPublished] = useState<AdminListingRow[]>([]);
+  const [paymentMessage, setPaymentMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -88,12 +91,13 @@ export default function AdminPage() {
       return;
     }
 
-    const [wl, li] = await Promise.all([
+    const [wl, li, live] = await Promise.all([
       fetchWaitlist(supabase),
       fetchListingsByStatus(supabase, "pending_review"),
+      fetchListingsByStatus(supabase, "published"),
     ]);
-    if (wl.error || li.error) {
-      const raw = wl.error || li.error || "";
+    if (wl.error || li.error || live.error) {
+      const raw = wl.error || li.error || live.error || "";
       const lower = raw.toLowerCase();
       let hint = "";
       if (
@@ -107,6 +111,7 @@ export default function AdminPage() {
     } else setError(null);
     setRows(wl.rows);
     setListings(li.rows);
+    setPublished(live.rows);
     setLoading(false);
   }, []);
 
@@ -174,8 +179,34 @@ export default function AdminPage() {
     } catch {
       /* non-blocking */
     }
+    if (status === "published") {
+      const { rows, error } = await fetchListingsByStatus(supabase, "published");
+      if (error) setError(error);
+      else setPublished(rows);
+    }
     setBusyId(null);
     setListings((prev) => prev.filter((l) => l.id !== id));
+  }
+
+  async function markPaid(id: string, through: string) {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    const end = new Date(`${through}T00:00:00Z`);
+    if (!Number.isFinite(end.getTime())) return;
+    end.setUTCDate(end.getUTCDate() + 1);
+
+    setBusyId(id);
+    setError(null);
+    setPaymentMessage(null);
+    const { paidUntil, error } = await recordCreatorPayment(supabase, id, end.toISOString());
+    if (error) setError(error);
+    if (paidUntil) {
+      setPublished((rows) => rows.map((row) =>
+        row.id === id ? { ...row, sub_status: "active", paid_until: paidUntil } : row
+      ));
+      setPaymentMessage("Payment recorded.");
+    }
+    setBusyId(null);
   }
 
   if (loading) {
@@ -274,6 +305,7 @@ where email = '${email}';`}
             [
               ["listings", `Listings (${listings.length})`],
               ["waitlist", `Waitlist (${rows.length})`],
+              ["payments", "Listing payments"],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -281,7 +313,7 @@ where email = '${email}';`}
               type="button"
               onClick={() => setTab(key)}
               className={cn(
-                "rounded-full border px-3 py-1 text-xs font-medium",
+                "rounded-sm border px-3 py-1 text-xs font-medium",
                 tab === key
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-secondary text-muted-foreground"
@@ -299,6 +331,44 @@ where email = '${email}';`}
           >
             {error}
           </p>
+        )}
+
+        {tab === "payments" && (
+          <section className="space-y-3">
+            {paymentMessage && <p role="status" className="text-sm">{paymentMessage}</p>}
+            {published.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No published listings.</p>
+            ) : (
+              <ul className="divide-y divide-line border-y border-line">
+                {published.map((row) => (
+                  <li key={row.id} className="flex flex-wrap items-end justify-between gap-4 py-4">
+                    <div>
+                      <p>{row.profiles?.full_name || row.tagline || row.id}</p>
+                      {row.sub_status === "active" && row.paid_until && (
+                        <p className="font-mono text-xs text-muted-foreground">
+                          Paid through {new Date(Date.parse(row.paid_until) - 1).toISOString().slice(0, 10)} UTC
+                        </p>
+                      )}
+                    </div>
+                    <form
+                      className="flex flex-wrap items-end gap-2"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        const through = new FormData(event.currentTarget).get("through");
+                        if (typeof through === "string") void markPaid(row.id, through);
+                      }}
+                    >
+                      <label className="grid gap-1 text-xs text-muted-foreground">
+                        Access through (UTC)
+                        <input type="date" name="through" required className="h-9 rounded-sm border border-line bg-ink px-2 font-mono text-paper" />
+                      </label>
+                      <Button size="sm" disabled={busyId !== null}>Mark paid</Button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         )}
 
         {tab === "listings" && (

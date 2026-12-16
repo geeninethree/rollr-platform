@@ -6,6 +6,7 @@ import { isBusy } from "@/lib/busy-dates";
 import { BRIEF_ID, briefActor, briefJson, creatorPhone, demoBriefs, maskContact, ownedBriefs, publicBrief } from "@/lib/briefs-server";
 import { displayPriceForMode } from "@/lib/format";
 import { getCreatorById } from "@/lib/mock-data";
+import { creatorIsListed, NOT_TAKING_BOOKINGS } from "@/lib/plans";
 import { notifyNewBrief } from "@/lib/notify";
 import { hashRateKey, limit } from "@/lib/rate-limit";
 import { clientIp, getRouteSupabase, getServiceSupabase } from "@/lib/server-supabase";
@@ -120,6 +121,9 @@ export async function POST(req: Request) {
     if (!creator || creator.listing_status !== "published") {
       return briefJson({ ok: false, error: "This creator is not live on the directory yet." }, 409);
     }
+    if (!creatorIsListed(creator)) {
+      return briefJson({ ok: false, error: NOT_TAKING_BOOKINGS }, 409);
+    }
     if (date && isBusy(creator.busy_dates, date)) return briefJson({ ok: false, error: "They’re booked on that date. Pick another date." }, 409);
     if (band && !fitsBudget(displayPriceForMode(creator, type === "edit" ? "edit" : "shoot"), band)) {
       return briefJson({ ok: false, error: "This budget is below their starting price." }, 409);
@@ -148,6 +152,7 @@ export async function POST(req: Request) {
     const m = error.message || "";
     const map: [string, string, number][] = [
       ["RATE_LIMIT", "Too many briefs from this contact. Try again later.", 429],
+      ["CREATOR_NOT_TAKING_BOOKINGS", NOT_TAKING_BOOKINGS, 409],
       ["CREATOR_NOT_PUBLIC", "This creator is not live on the directory yet.", 409],
       ["CREATOR_NOT_FOUND", "This creator is not live on the directory yet.", 409],
       ["BUDGET_BELOW_STARTS_FROM", "This budget is below their starting price.", 409],

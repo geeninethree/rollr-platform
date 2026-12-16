@@ -40,6 +40,8 @@ type Row = {
   payment_split?: unknown;
   portfolio_rule_id?: string | null;
   published_at?: string | null;
+  trial_ends_at?: string | null;
+  paid_until?: string | null;
   cv?: unknown;
   creator_busy_dates?: { day: string }[] | null;
   edit_starting_price: number | null;
@@ -206,130 +208,67 @@ export function rowToCreatorCard(row: Row): CreatorCardModel {
     typeof label === "string" && typeof percent === "number" && typeof when === "string" ? [{ label, percent, when }] : []);
   base.portfolio_rule_id = row.portfolio_rule_id ?? null;
   base.published_at = row.published_at ?? null;
+  base.trial_ends_at = row.trial_ends_at ?? null;
+  base.paid_until = row.paid_until ?? null;
   base.cv = parseCv(row.cv);
   base.busy_dates = (row.creator_busy_dates ?? []).map((d) => d.day);
 
   return { ...base, quality_score: computeQualityScore(base) };
 }
 
-/** Published listings only — no mock data. */
+const CREATOR_FIELDS = `
+id,
+profile_id,
+bio,
+starting_price,
+cities,
+sub_regions,
+categories,
+is_featured,
+sub_status,
+tagline,
+service_modes,
+shoot_media,
+handle,
+instagram_handle,
+website_url,
+event_gallery_url,
+payment_split,
+portfolio_rule_id,
+published_at,
+trial_ends_at,
+paid_until,
+cv,
+creator_busy_dates ( day ),
+edit_starting_price,
+portfolio_url,
+instagram_url,
+showreel_url,
+cover_url,
+listing_status,
+works,
+category_prices,
+pricing_packages,
+pricing_notes,
+rating_avg,
+review_count,
+profiles!inner (
+  full_name,
+  avatar_url
+)
+`;
+
+/** Public directory listings with a current trial or paid period. */
 export async function fetchPublishedCreators(
   supabase: SupabaseClient
 ): Promise<{ creators: CreatorCardModel[]; error?: string }> {
   const { data, error } = await supabase
-    .from("creator_profiles")
-    .select(
-      `
-      id,
-      profile_id,
-      bio,
-      starting_price,
-      cities,
-      sub_regions,
-      categories,
-      is_featured,
-      sub_status,
-      tagline,
-      service_modes,
-      shoot_media,
-      handle,
-      instagram_handle,
-      website_url,
-      event_gallery_url,
-      payment_split,
-      portfolio_rule_id,
-      published_at,
-      cv,
-      creator_busy_dates ( day ),
-      edit_starting_price,
-      portfolio_url,
-      instagram_url,
-      showreel_url,
-      cover_url,
-      listing_status,
-      works,
-      category_prices,
-      pricing_packages,
-      pricing_notes,
-      rating_avg,
-      review_count,
-      profiles!inner (
-        full_name,
-        avatar_url
-      )
-    `
-    )
-    .eq("listing_status", "published")
+    .from("listed_creators")
+    .select(CREATOR_FIELDS)
     .order("review_count", { ascending: false });
 
-  if (error) {
-    // Fallback without optional pricing columns if migrations not applied
-    if (
-      error.message.includes("category_prices") ||
-      error.message.includes("pricing_packages") ||
-      error.message.includes("pricing_notes") ||
-      error.message.includes("column")
-    ) {
-      const retry = await supabase
-        .from("creator_profiles")
-        .select(
-          `
-          id,
-          profile_id,
-          bio,
-          starting_price,
-          cities,
-          sub_regions,
-          categories,
-          is_featured,
-          sub_status,
-          tagline,
-          service_modes,
-          shoot_media,
-          handle,
-          instagram_handle,
-          website_url,
-          event_gallery_url,
-          payment_split,
-          portfolio_rule_id,
-          published_at,
-          cv,
-          creator_busy_dates ( day ),
-          edit_starting_price,
-          portfolio_url,
-          instagram_url,
-          showreel_url,
-          cover_url,
-          listing_status,
-          works,
-          profiles!inner (
-            full_name,
-            avatar_url
-          )
-        `
-        )
-        .eq("listing_status", "published");
-
-      if (retry.error) {
-        return { creators: [], error: retry.error.message };
-      }
-
-      const creators = (retry.data || []).map((r) =>
-        rowToCreatorCard({
-          ...(r as unknown as Row),
-          category_prices: null,
-        })
-      );
-      return { creators };
-    }
-
-    return { creators: [], error: error.message };
-  }
-
-  const creators = (data || []).map((r) =>
-    rowToCreatorCard(r as unknown as Row)
-  );
-  return { creators };
+  if (error) return { creators: [], error: error.message };
+  return { creators: (data ?? []).map((row) => rowToCreatorCard(row as unknown as Row)) };
 }
 
 /** Read all published showcase identifiers, including past the PostgREST row limit. */
@@ -338,9 +277,8 @@ export async function fetchPublishedShowcaseHandles(supabase: SupabaseClient) {
   let lastId: string | undefined;
   for (;;) {
     let query = supabase
-      .from("creator_profiles")
+      .from("listed_creators")
       .select("id, handle, profiles!inner(full_name)")
-      .eq("listing_status", "published")
       .order("id")
       .limit(500);
     if (lastId) query = query.gt("id", lastId);
@@ -363,6 +301,7 @@ export async function fetchCreatorByHandle(
   return fetchCreatorById(supabase, handle.toLowerCase(), isId ? "id" : "handle");
 }
 
+/** Direct showcase lookups include published profiles whose access has ended. */
 export async function fetchCreatorById(
   supabase: SupabaseClient,
   id: string,
@@ -370,108 +309,11 @@ export async function fetchCreatorById(
 ): Promise<{ creator: CreatorCardModel | null; error?: string }> {
   const { data, error } = await supabase
     .from("creator_profiles")
-    .select(
-      `
-      id,
-      profile_id,
-      bio,
-      starting_price,
-      cities,
-      sub_regions,
-      categories,
-      is_featured,
-      sub_status,
-      tagline,
-      service_modes,
-      shoot_media,
-      handle,
-      instagram_handle,
-      website_url,
-      event_gallery_url,
-      payment_split,
-      portfolio_rule_id,
-      published_at,
-      cv,
-      creator_busy_dates ( day ),
-      edit_starting_price,
-      portfolio_url,
-      instagram_url,
-      showreel_url,
-      cover_url,
-      listing_status,
-      works,
-      category_prices,
-      pricing_packages,
-      pricing_notes,
-      rating_avg,
-      review_count,
-      profiles!inner (
-        full_name,
-        avatar_url
-      )
-    `
-    )
+    .select(CREATOR_FIELDS)
+    .eq("listing_status", "published")
     .eq(column, id)
     .maybeSingle();
 
-  if (error) {
-    // Retry without optional pricing columns
-    const retry = await supabase
-      .from("creator_profiles")
-      .select(
-        `
-        id,
-        profile_id,
-        bio,
-        starting_price,
-        cities,
-        sub_regions,
-        categories,
-        is_featured,
-        sub_status,
-        tagline,
-        service_modes,
-        shoot_media,
-        handle,
-        instagram_handle,
-        website_url,
-        event_gallery_url,
-        payment_split,
-        portfolio_rule_id,
-        published_at,
-        cv,
-        creator_busy_dates ( day ),
-        edit_starting_price,
-        portfolio_url,
-        instagram_url,
-        showreel_url,
-        cover_url,
-        listing_status,
-        works,
-        profiles!inner (
-          full_name,
-          avatar_url
-        )
-      `
-      )
-      .eq(column, id)
-      .maybeSingle();
-
-    if (retry.error) return { creator: null, error: retry.error.message };
-    if (!retry.data || retry.data.listing_status !== "published") return { creator: null };
-    return {
-      creator: rowToCreatorCard({
-        ...(retry.data as unknown as Row),
-        category_prices: null,
-      }),
-    };
-  }
-
-  if (!data) return { creator: null };
-  // RLS only returns published (or owner/admin). Treat non-published as missing for public.
-  const row = data as unknown as Row;
-  if (row.listing_status !== "published") {
-    return { creator: null };
-  }
-  return { creator: rowToCreatorCard(row) };
+  if (error) return { creator: null, error: error.message };
+  return { creator: data ? rowToCreatorCard(data as unknown as Row) : null };
 }

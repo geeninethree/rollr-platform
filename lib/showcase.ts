@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { DEMO_DATA } from "@/lib/demo";
 import { fetchCreatorByHandle } from "@/lib/directory";
+import { creatorIsListed } from "@/lib/plans";
 import { MOCK_CREATORS } from "@/lib/mock-data";
 import { fetchPublishedReviews, type Review } from "@/lib/reviews";
 import { getSupabasePublicClient } from "@/lib/supabase/public";
@@ -36,22 +37,22 @@ const DEMO_REVIEWS: Omit<VerifiedReview, "creator_id">[] = [
 ];
 
 /** Public creator data shared by the page, metadata and image routes. */
-export const loadShowcaseCreator = cache(async (handle: string): Promise<{ creator: CreatorCardModel | null; isDemo: boolean }> => {
+export const loadShowcaseCreator = cache(async (handle: string): Promise<{ creator: CreatorCardModel | null; isDemo: boolean; acceptingBriefs: boolean }> => {
   const h = handle.toLowerCase().replace(/^@/, "");
   const supabase = getSupabasePublicClient();
   if (supabase) {
     const { creator } = await fetchCreatorByHandle(supabase, h);
-    if (creator) return { creator, isDemo: false };
+    if (creator) return { creator, isDemo: false, acceptingBriefs: creatorIsListed(creator) };
   }
   if (DEMO_DATA) {
     const sample = MOCK_CREATORS.find((c) => c.handle === h || c.id === h);
-    if (sample) return { creator: sample, isDemo: true };
+    if (sample) return { creator: sample, isDemo: true, acceptingBriefs: creatorIsListed(sample) };
   }
-  return { creator: null, isDemo: false };
+  return { creator: null, isDemo: false, acceptingBriefs: false };
 });
 
 export async function loadShowcase(handle: string) {
-  const { creator, isDemo } = await loadShowcaseCreator(handle);
+  const { creator, isDemo, acceptingBriefs } = await loadShowcaseCreator(handle);
   let reviews: VerifiedReview[] = [];
   if (creator && isDemo && creator.review_count > 0) {
     reviews = DEMO_REVIEWS.map((review) => ({ ...review, creator_id: creator.id }));
@@ -62,7 +63,7 @@ export async function loadShowcase(handle: string) {
       reviews = raw.filter((review) => Boolean(review.inquiry_id)).map((review) => ({ ...review, verified: true }));
     }
   }
-  return { creator, reviews, isDemo };
+  return { creator, reviews, isDemo, acceptingBriefs };
 }
 
 export { siteOrigin } from "@/lib/site";

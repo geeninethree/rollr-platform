@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PLAN_COPY, TRIAL_DAYS } from "@/lib/plans";
 import { LegalShell } from "@/components/legal/legal-shell";
 import { Button } from "@/components/ui/button";
 import { BUSINESS_KIT_BULLETS } from "@/lib/business-kit";
@@ -15,9 +16,9 @@ export default function CreatorGuidePage() {
       <p>
         You&apos;re a photographer, videographer, or editor. This is how you
         get a live profile on ROLLR, receive client briefs, run the job with
-        built-in tools, and keep 100% of what you charge — membership is{" "}
-        <strong>₹299/mo</strong> when billing is live (alpha: list via
-        portfolio; no payment taken yet).
+        built-in tools, and keep 100% of what you charge. Your listing is free
+        for {TRIAL_DAYS} days from first publication, then costs <strong>{PLAN_COPY.monthly}</strong>.
+        Online payments are coming later.
       </p>
 
       <h2>1. Join (pick a path)</h2>

@@ -131,6 +131,8 @@ export type CreatorCardModel = {
   portfolio_rule_id?: string | null;
   /** When the listing first went live (free-period clock). */
   published_at?: string | null;
+  trial_ends_at?: string | null;
+  paid_until?: string | null;
   /** Optional visual-CV fields (never block publish). */
   cv?: CreatorCV | null;
 };

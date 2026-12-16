@@ -48,7 +48,7 @@ spacing: 4px base; section gaps 40 / 56 / 96
 - Internal identifiers stay as-is and are NOT user-facing: `shootersOnly`, `ServiceMode "shoot"`, `hasService(c,"shoot")`, `shootPrice`, `shoot_media`, `inferShootMedia`.
 - Plain, short, Mumbai-direct. "Send brief", "Check availability", "Free this weekend", "Booked through ROLLR".
 - Money in words where it matters: "₹7,500 to confirm the date", not "30% advance".
-- Plan copy is fixed: **"Free for 2 weeks. No card needed."** (`lib/plans.ts`).
+- Plan copy is fixed: **"Free for 15 days. No card needed."** (`lib/plans.ts`).
 
 ## Motion (lib/motion.ts)
 Apple-like: critically damped springs, opacity + small transforms only, 60fps.

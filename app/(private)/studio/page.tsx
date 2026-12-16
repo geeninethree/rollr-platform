@@ -42,6 +42,7 @@ import {
   type PricingPackage,
 } from "@/lib/pricing";
 import { createRateCard } from "@/lib/rate-cards";
+import { PLAN_COPY, planState, type ListingAccess } from "@/lib/plans";
 import { uploadCreatorImage, UPLOAD_SIZE_HINT } from "@/lib/storage";
 import {
   STUDIO_STEPS,
@@ -87,6 +88,8 @@ export default function StudioPage() {
   const [stepErrors, setStepErrors] = useState<string[]>([]);
   const [step, setStep] = useState<StudioStepId>("about");
   const [userId, setUserId] = useState<string | null>(null);
+  const [access, setAccess] = useState<ListingAccess>();
+  const [paymentNotice, setPaymentNotice] = useState(false);
   const [listingId, setListingId] = useState<string | null>(null);
   const [workUrl, setWorkUrl] = useState("");
   const [workRole, setWorkRole] = useState<"shoot" | "edit" | "both">("shoot");
@@ -124,6 +127,7 @@ export default function StudioPage() {
     }
     setDraft(result.draft);
     setListingId(result.listingId);
+    setAccess(result.access);
 
     // Resume last step, or jump to first incomplete
     try {
@@ -523,7 +527,7 @@ export default function StudioPage() {
     setStatusMsg(
       opts?.submitForReview
         ? result.draft?.listing_status === "published"
-          ? "Listing updated and still live."
+          ? "Listing updated."
           : result.draft?.listing_status === "pending_review"
             ? "Submitted for review. You’ll go live after ROLLR approves your portfolio."
             : "Saved as draft — finish remaining steps, then submit again."
@@ -539,6 +543,8 @@ export default function StudioPage() {
       </div>
     );
   }
+
+  const trial = access && planState({ ...access, listing_status: draft.listing_status });
 
   return (
     <div className="bg-grid-fade">
@@ -564,6 +570,23 @@ export default function StudioPage() {
             </Button>
           </div>
         </div>
+
+        {trial?.kind === "free" && (
+          <p className="border border-line px-4 py-3 text-sm text-paper">
+            <span className="font-mono">{trial.daysLeft}</span>{" "}
+            {trial.daysLeft === 1 ? "day" : "days"} left of your free trial. Then{" "}
+            <span className="font-mono">{PLAN_COPY.amount}</span> a month.
+          </p>
+        )}
+        {trial?.kind === "due" && (
+          <div className="space-y-2 border border-line px-4 py-3 text-sm text-paper">
+            <p>Your listing is hidden. Pay <span className="font-mono">{PLAN_COPY.amount}</span> to show it again.</p>
+            <Button type="button" size="sm" onClick={() => setPaymentNotice(true)}>
+              Pay <span className="font-mono">{PLAN_COPY.amount}</span>
+            </Button>
+            {paymentNotice && <p role="status">Online payments aren’t available yet.</p>}
+          </div>
+        )}
 
         <div className="h-1 overflow-hidden rounded-full bg-white/[0.06]">
           <div

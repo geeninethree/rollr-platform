@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { TRIAL_SECONDS } from "@/lib/plans";
 import { markReferralEarnedOnPublish } from "@/lib/referrals";
-import type { ListingStatus } from "@/lib/types";
+import type { ListingStatus, SubscriptionStatus } from "@/lib/types";
 
 export type AdminListingRow = {
   id: string;
@@ -10,6 +11,8 @@ export type AdminListingRow = {
   sub_regions: string[] | null;
   categories: string[] | null;
   created_at?: string;
+  sub_status: SubscriptionStatus | null;
+  paid_until: string | null;
   profiles: {
     full_name: string;
     email: string;
@@ -31,6 +34,8 @@ export async function fetchListingsByStatus(
       sub_regions,
       categories,
       created_at,
+      sub_status,
+      paid_until,
       profiles ( full_name )
     `
     )
@@ -60,19 +65,35 @@ export async function setListingStatus(
   listingId: string,
   status: ListingStatus
 ): Promise<{ ok: boolean; error?: string }> {
+  if (status === "published") {
+    const { data: profileId, error } = await supabase.rpc("admin_publish_creator", {
+      p_creator_id: listingId,
+      p_trial_seconds: TRIAL_SECONDS,
+    });
+    if (error) return { ok: false, error: error.message };
+    await markReferralEarnedOnPublish(supabase, profileId as string);
+    return { ok: true };
+  }
+
   const { data, error } = await supabase
     .from("creator_profiles")
-    .update({
-      listing_status: status,
-      sub_status: status === "published" ? "active" : "inactive",
-    })
+    .update({ listing_status: status })
     .eq("id", listingId)
     .select("profile_id")
     .maybeSingle();
 
   if (error) return { ok: false, error: error.message };
-  if (status === "published" && data?.profile_id) {
-    await markReferralEarnedOnPublish(supabase, data.profile_id as string);
-  }
-  return { ok: true };
+  return data ? { ok: true } : { ok: false, error: "Listing not found." };
+}
+
+export async function recordCreatorPayment(
+  supabase: SupabaseClient,
+  listingId: string,
+  paidUntil: string
+): Promise<{ paidUntil?: string; error?: string }> {
+  const { data, error } = await supabase.rpc("record_creator_payment", {
+    p_creator_id: listingId,
+    p_paid_until: paidUntil,
+  });
+  return error ? { error: error.message } : { paidUntil: data as string };
 }

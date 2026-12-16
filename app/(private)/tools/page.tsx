@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BUSINESS_KIT_TOOLS } from "@/lib/business-kit";
+import { PLAN_COPY } from "@/lib/plans";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -86,8 +87,7 @@ export default function ToolsPage() {
               Preview only — tools unlock after creator signup
             </p>
             <p className="mt-1 text-muted-foreground">
-              Alpha listing is free. Same account powers Inbox, portfolio, and
-              this kit.{" "}
+              {PLAN_COPY.long}{" "}
               <Link href="/list" className="font-medium text-primary hover:underline">
                 See pricing & plan →
               </Link>

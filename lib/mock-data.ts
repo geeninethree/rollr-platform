@@ -1,3 +1,4 @@
+import { creatorIsListed, TRIAL_SECONDS } from "@/lib/plans";
 import type { CreatorCardModel, CreatorCV, JobBrief } from "@/lib/types";
 import { ensurePackages } from "@/lib/pricing";
 import {
@@ -486,16 +487,24 @@ function withPortfolio(c: CreatorSeed): CreatorCardModel {
   base.event_gallery_url =
     c.event_gallery_url ?? `https://${slug}.pixieset.com/full-event/`;
   base.busy_dates = c.busy_dates ?? demoBusyDates(c.id);
-  base.published_at = "2026-10-01T00:00:00.000Z";
+  // Keep one expired showcase available for demoing direct visits.
+  const trialLength = TRIAL_SECONDS * 1000;
+  const trialStart = DEMO_NOW - (c.id === "c1" ? 2 * trialLength : trialLength / 5);
+  base.published_at = new Date(trialStart).toISOString();
+  base.trial_ends_at = new Date(trialStart + trialLength).toISOString();
+  base.paid_until = null;
   base.cv = MOCK_CV[c.id] ?? null;
   return { ...base, quality_score: computeQualityScore(base) };
 }
+
+const DEMO_NOW = Date.now();
 
 export const MOCK_CREATORS: CreatorCardModel[] =
   MOCK_CREATORS_RAW.map(withPortfolio);
 
 export function getPublishedCreators() {
-  return MOCK_CREATORS.filter((c) => c.listing_status === "published");
+  const now = Date.now();
+  return MOCK_CREATORS.filter((creator) => creatorIsListed(creator, now));
 }
 
 export const MOCK_JOBS: JobBrief[] = [

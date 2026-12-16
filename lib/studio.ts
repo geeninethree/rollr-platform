@@ -161,8 +161,7 @@ export function draftToCreator(draft: StudioDraft): CreatorCardModel {
     sub_regions: draft.sub_regions,
     categories: draft.categories,
     is_featured: draft.listing_status === "published",
-    sub_status:
-      draft.listing_status === "published" ? "active" : "inactive",
+    sub_status: "inactive",
     cover_url: draft.cover_url || "",
     portfolio: draft.works.filter((w) => w.role !== "edit").map((w) => w.url),
     tagline: draft.tagline || "Your tagline",

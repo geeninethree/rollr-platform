@@ -422,7 +422,7 @@ export function OnboardingFlow({ initialStep, demo }: { initialStep?: number; de
             {step.id === "done" && (
               <>
                 <Big>Preview your page.</Big>
-                <Hint>{PLAN_COPY.short} {PLAN_COPY.long.replace(PLAN_COPY.short, "")}</Hint>
+                <Hint>{PLAN_COPY.short}</Hint>
                 <div className="mt-8 border border-border">
                   {d.uploads[0] && (
                     <div className="media-frame relative aspect-[16/10] bg-secondary">

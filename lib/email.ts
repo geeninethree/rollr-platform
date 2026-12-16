@@ -1,3 +1,4 @@
+import { PLAN_COPY, type planState } from "@/lib/plans";
 /**
  * Transactional email via Resend (optional).
  * Set RESEND_API_KEY + EMAIL_FROM in env. Without keys, notify is no-op (logged).
@@ -417,17 +418,26 @@ export function listingStatusEmail(input: {
   status: "published" | "rejected" | "draft";
   profileUrl?: string;
   studioUrl: string;
+  plan: ReturnType<typeof planState>;
 }): EmailPayload {
   if (input.status === "published") {
-    const subject = "You're live on ROLLR";
+    const live = input.plan.kind === "free" || input.plan.kind === "paid";
+    const subject = live ? "You're live on ROLLR" : "Your ROLLR portfolio was approved";
+    const listingLine = live
+      ? "Your portfolio was approved and is now live on ROLLR."
+      : "Your portfolio was approved. Visit Studio to see how to show it in the directory again.";
+    const nextLine = input.plan.kind === "free"
+      ? `${input.plan.daysLeft} ${input.plan.daysLeft === 1 ? "day" : "days"} left of your free trial. Then ${PLAN_COPY.monthly}.`
+      : live ? "Clients can send you briefs from your profile." : null;
     const text = [
       `Hi ${input.creatorName},`,
       ``,
-      `Your portfolio was approved and is now live on ROLLR.`,
+      listingLine,
+      nextLine,
       input.profileUrl ? `Profile: ${input.profileUrl}` : null,
       `Update anytime: ${input.studioUrl}`,
       ``,
-      `Clients can send you briefs from your profile. Check Inbox regularly — and WhatsApp them after you accept.`,
+      live ? "Check Inbox for new briefs. You can WhatsApp clients after you accept." : null,
       ``,
       `— ROLLR`,
       siteUrl(),
@@ -437,18 +447,15 @@ export function listingStatusEmail(input: {
 
     const bodyHtml = [
       mutedP(`Hi ${escapeHtml(input.creatorName)},`),
-      mutedP(
-        `Your portfolio was ${strongText("approved")} and is live on the Mumbai directory.`
-      ),
-      mutedP(
-        `Clients can send briefs from your profile. Accept in Inbox, then WhatsApp them. 0% commission on the job.`
-      ),
+      mutedP(escapeHtml(listingLine)),
+      nextLine ? mutedP(escapeHtml(nextLine)) : "",
+      live ? mutedP("Check Inbox for new briefs. You can WhatsApp clients after you accept.") : "",
     ].join("");
 
     const html = emailShell({
-      preheader: "Your portfolio is live on ROLLR",
+      preheader: listingLine,
       eyebrow: "Listing",
-      title: "You're live on ROLLR",
+      title: subject,
       bodyHtml,
       cta: input.profileUrl
         ? { label: "View public profile", href: input.profileUrl }

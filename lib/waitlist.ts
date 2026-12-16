@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 /**
  * Waitlist tracks:
- * - shoot | edit | both → creators (₹299 listing)
+ * - shoot | edit | both → creators (listing waitlist)
  * - recruiter → multi-job board interest (₹399)
  * - hire → general hiring interest (optional)
  */
