@@ -9,6 +9,8 @@ import { coverForMode } from "@/lib/portfolio";
 
 type Props = { params: Promise<{ payload: string }> };
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Our shortlist",
   description: "A shortlist of photographers, videographers and editors on ROLLR.",
@@ -18,7 +20,7 @@ export default async function ShortlistPage({ params }: Props) {
   const { payload } = await params;
   const { handles, date } = decodeShortlist(payload);
   const loaded = await Promise.all(handles.map(loadShowcaseCreator));
-  const creators = loaded.flatMap(({ creator }) => creator ? [creator] : []);
+  const creators = loaded.flatMap(({ creator, acceptingBriefs }) => creator && acceptingBriefs ? [creator] : []);
   const url = `${siteOrigin()}/s/${encodeURIComponent(payload)}`;
   const text = `Our shortlist on ROLLR${date ? ` for ${shortDay(date)}` : ""} — which one do you like?\n${url}`;
 

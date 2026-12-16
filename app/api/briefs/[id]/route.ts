@@ -1,7 +1,8 @@
 import {
   BRIEF_ID, briefActor, briefJson, creatorPhone, DEMO_CREATOR_PHONE, demoBriefs,
-  maskContact, ownedBriefs, publicBrief, whatsappNumber,
+  ownedBriefs, publicBrief, whatsappNumber,
 } from "@/lib/briefs-server";
+import { maskContact } from "@/lib/brief-contact";
 import { MESSAGE_MAX_LENGTH, type BriefMessage, type BriefSide, type BriefThread } from "@/lib/brief-thread";
 import { hashRateKey, limit } from "@/lib/rate-limit";
 import type { Inquiry } from "@/lib/types";
@@ -48,7 +49,7 @@ export async function GET(req: Request, context: Context) {
     }
     const thread: BriefThread = {
       brief: publicBrief(brief),
-      messages: brief.status === "accepted" ? messages : messages.map((item) => ({ ...item, body: maskContact(item.body) })),
+      messages: messages.map((item) => ({ ...item, body: maskContact(item.body) })),
     };
     if (brief.status === "accepted") {
       let phone = side === "creator" ? whatsappNumber(brief.client_whatsapp) : DEMO_CREATOR_PHONE;

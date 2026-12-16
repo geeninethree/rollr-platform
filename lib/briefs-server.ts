@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { normalizePhone, readVerifiedPhone } from "@/lib/auth-phone";
+import { maskContact } from "@/lib/brief-contact";
 import { DEMO_DATA } from "@/lib/demo";
 import { getRouteSupabase, getServiceSupabase } from "@/lib/server-supabase";
 import type { BriefMessage, BriefSide, BriefSummary } from "@/lib/brief-thread";
@@ -18,13 +19,6 @@ export function briefJson(data: object, status = 200) {
     status,
     headers: { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" },
   });
-}
-
-export function maskContact(text: string) {
-  return text
-    .replace(/[\u200B-\u200D\u2060\uFEFF]/g, "")
-    .replace(/[\w.+%-]+@[\w.-]+\.[a-z]{2,}/gi, "[email hidden]")
-    .replace(/\+?\d(?:[\s().-]*\d){7,}/g, "[phone hidden]");
 }
 
 export function whatsappNumber(raw: string | null | undefined) {
