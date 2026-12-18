@@ -22,7 +22,7 @@ export function Footer() {
       <div className="page-shell flex flex-col gap-4 py-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-4">
           <Logo size="sm" />
-          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-foreground/45">
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
             {cityNames} · 0% commission
           </span>
         </div>
@@ -38,7 +38,7 @@ export function Footer() {
           </ul>
         </nav>
       </div>
-      <div className="page-shell pb-5 font-mono text-[10px] uppercase tracking-[0.14em] text-foreground/35">
+      <div className="page-shell pb-5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
         © {new Date().getFullYear()} ROLLR · Alpha · See Terms for platform role &amp; liability
       </div>
     </footer>

@@ -172,7 +172,7 @@ export function CreatorCard({
         <p className="mt-1.5 truncate text-[13px] text-foreground/70">
           {tagline}
         </p>
-        <p className="mt-1 truncate font-mono text-[10px] uppercase tracking-wider text-foreground/45">
+        <p className="mt-1 break-words font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
           {role}
           {extra}
           {area && ` · ${area}`}

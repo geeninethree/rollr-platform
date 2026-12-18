@@ -31,7 +31,7 @@ const draft = (index) => ({
   city: "Mumbai", presence: `@demo_${unique}_${index}`, handle: `demo_${unique}_${index}`,
   clips: [1, 2, 3].map((offset) => `https://vimeo.com/${10000 + index * 10 + offset}`),
   filmLink: `https://vimeo.com/${10000 + index * 10 + 4}`,
-  step: 6, submitted: true, price: "20000",
+  step: 6, submitted: true, price: "20000", busyDates: [],
 });
 
 const save = (request, state, changes) => request("/api/onboarding", {

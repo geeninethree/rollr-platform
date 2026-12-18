@@ -155,7 +155,7 @@ function ChapterScene({
             {[chapter.venue, date].filter(Boolean).join(" · ")}
           </p>
           {chapter.note && <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-foreground/70">{chapter.note}</p>}
-          <p className="mt-4 font-mono text-[11px] uppercase tracking-wider text-foreground/40">{chapter.images.length} frames · tap to view</p>
+          <p className="mt-4 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">{chapter.images.length} frames · tap to view</p>
         </motion.div>
       </div>
       <div className="grid grid-cols-6 gap-2 sm:gap-3">
@@ -349,8 +349,8 @@ export function Showcase({
             <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 to-transparent" />
             {(!showHero || loadedHero !== hero) && (
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-line">
-                <div className="absolute inset-x-6 bottom-1/3 top-[12%] grid place-items-center rounded-xl border border-paper/20 bg-paper/5 sm:inset-x-16">
-                  <span className="display-xl text-[clamp(4rem,16vw,12rem)] leading-none text-paper/35">{initials}</span>
+                <div className="absolute inset-x-6 bottom-[40%] top-[12%] grid place-items-center rounded-xl border border-paper/20 bg-paper/5 sm:inset-x-16">
+                  <span className="display-xl text-[clamp(4rem,16vw,12rem)] leading-none text-paper/45">{initials}</span>
                 </div>
               </div>
             )}
@@ -447,12 +447,12 @@ export function Showcase({
           {(videos.length > 0 || showreel) && (
             <div className="mt-8 flex flex-wrap gap-2">
               {videos.map((video) => (
-                <a key={video.id} href={video.url} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 border border-line px-4">
+                <a key={video.id} href={video.url} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-md border border-line px-4">
                   {video.title} <ArrowUpRight className="h-4 w-4 text-primary" />
                 </a>
               ))}
               {showreel && (
-                <a href={showreel} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 border border-line px-4">
+                <a href={showreel} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-md border border-line px-4">
                   Watch the full film <ArrowUpRight className="h-4 w-4 text-primary" />
                 </a>
               )}
@@ -571,7 +571,7 @@ export function Showcase({
                   whileTap={busy || reduce ? undefined : { scale: 0.95 }}
                   className={cn(
                     "flex h-20 w-16 shrink-0 flex-col justify-between rounded-md border p-2 text-left sm:w-auto",
-                    busy ? "cursor-not-allowed border-border text-foreground/30" : "border-foreground/25 hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                    busy ? "cursor-not-allowed border-border text-muted-foreground" : "border-foreground/25 hover:border-primary hover:bg-primary hover:text-primary-foreground"
                   )}
                   aria-label={`${shortDay(d)} — ${busy ? "booked" : stale ? "ask about this date" : "free, send a brief for this date"}`}
                 >
@@ -603,12 +603,12 @@ export function Showcase({
         {(ig || site) && (
           <section className="flex flex-wrap gap-4">
             {ig && (
-              <a href={instagramUrl(ig)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 border border-border px-4 py-3 font-mono text-sm transition-colors hover:border-foreground">
+              <a href={instagramUrl(ig)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-3 font-mono text-sm transition-colors hover:border-foreground">
                 @{ig} <ArrowUpRight className="h-4 w-4" />
               </a>
             )}
             {site && (
-              <a href={site} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 border border-border px-4 py-3 font-mono text-sm transition-colors hover:border-foreground">
+              <a href={site} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-3 font-mono text-sm transition-colors hover:border-foreground">
                 <Globe className="h-4 w-4" /> {new URL(site).hostname.replace(/^www\./, "")} <ArrowUpRight className="h-4 w-4" />
               </a>
             )}
@@ -623,7 +623,7 @@ export function Showcase({
               const open = faqOpen === i;
               return (
                 <li key={i} className="border-b border-border">
-                  <button type="button" aria-expanded={open} onClick={() => setFaqOpen(open ? null : i)} className="flex w-full items-center justify-between gap-4 py-5 text-left text-lg font-bold uppercase [font-stretch:75%]">
+                  <button type="button" aria-expanded={open} onClick={() => setFaqOpen(open ? null : i)} className="flex w-full items-center justify-between gap-4 py-5 pr-2 text-left text-lg font-bold uppercase [font-stretch:75%]">
                     <span className="min-w-0 [overflow-wrap:anywhere]">{f.q}</span>
                     <motion.span aria-hidden animate={{ rotate: open ? 45 : 0 }} transition={spring.snappy} className="shrink-0 text-primary">
                       <Plus className="size-6" />

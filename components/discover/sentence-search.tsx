@@ -189,7 +189,7 @@ export function SentenceSearch({
           )}
           <span className="relative">● Free this weekend</span>
           {weekend && (
-            <span className="relative opacity-60">
+            <span className={cn("relative", !filters.freeWeekend && "text-muted-foreground")}>
               {shortDay(weekend[0])} – {shortDay(weekend[1])}
             </span>
           )}
@@ -197,8 +197,8 @@ export function SentenceSearch({
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="flex h-11 flex-1 items-center gap-2 border-b border-border focus-within:border-primary">
-          <Search className="h-4 w-4 shrink-0 text-foreground/40" aria-hidden />
+        <div className="flex h-11 flex-1 items-center gap-2 rounded-md border border-border px-3 focus-within:border-primary">
+          <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
           <label htmlFor="ss-query" className="sr-only">
             Search by name or style
           </label>
@@ -207,7 +207,7 @@ export function SentenceSearch({
             value={filters.query}
             onChange={(e) => onChange({ ...filters, query: e.target.value })}
             placeholder="Or search a name, style, venue…"
-            className="h-full w-full bg-transparent text-[15px] outline-none placeholder:text-foreground/35"
+            className="h-full min-w-0 w-full bg-transparent text-[15px] outline-none placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
           />
         </div>
         <div className="flex items-center gap-3">
@@ -219,7 +219,7 @@ export function SentenceSearch({
             type="date"
             value={filters.eventDate}
             onChange={(e) => onChange({ ...filters, eventDate: e.target.value })}
-            className="h-11 border-b border-border bg-transparent font-mono text-sm outline-none focus:border-primary"
+            className="h-11 min-w-0 rounded-md border border-border bg-transparent px-3 font-mono text-sm focus:border-primary"
           />
         </div>
       </div>

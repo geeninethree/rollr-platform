@@ -47,7 +47,7 @@ export function CategoryView({
       >
         <div className="flex items-end justify-between gap-3 border-b border-border pb-3">
           <h2 className="text-2xl sm:text-3xl">{category.label}</h2>
-          <span className="font-mono text-[11px] uppercase tracking-wider text-foreground/45">
+          <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
             Contact sheet · {creators.length}
           </span>
         </div>

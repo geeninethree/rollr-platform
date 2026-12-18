@@ -28,7 +28,7 @@ export function BusyCalendar({
 
   return (
     <div>
-      <div className="grid grid-cols-7 gap-1 pb-1 font-mono text-[10px] uppercase tracking-wider text-foreground/40">
+      <div className="grid grid-cols-7 gap-1 pb-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
           <span key={d} className="text-center">{d}</span>
         ))}
@@ -57,11 +57,11 @@ export function BusyCalendar({
                 "relative flex aspect-square min-h-11 min-w-0 flex-col items-center justify-center rounded-md border font-mono text-sm font-bold transition-colors duration-200",
                 past && "border-transparent text-foreground/20",
                 !past && !busy && "border-border hover:border-foreground/50",
-                busy && "border-grease bg-grease text-paper"
+                busy && "border-grease bg-secondary text-paper"
               )}
             >
               {first && <span className="text-[8px] font-normal uppercase opacity-70">{d.toLocaleDateString("en-IN", { month: "short" })}</span>}
-              {d.getDate()}
+              <span className={cn(busy && "line-through decoration-grease decoration-2")}>{d.getDate()}</span>
             </motion.button>
           );
         })}

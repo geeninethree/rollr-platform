@@ -74,7 +74,7 @@ export function HomeView({ creators }: { creators: CreatorCardModel[] }) {
         </p>
 
         <div className="mt-8 sm:mt-10">
-          <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-foreground/50">
+          <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
             Who do you need?
           </p>
           <CategoryChooser covers={covers} />
