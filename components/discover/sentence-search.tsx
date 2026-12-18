@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { DIRECTORY_CATEGORIES, type CategoryDef } from "@/lib/categories";
@@ -33,6 +33,8 @@ function Slot({
   display,
   onChange,
   children,
+  compact = false,
+  selectRef,
 }: {
   id: string;
   label: string;
@@ -40,20 +42,28 @@ function Slot({
   display: string;
   onChange: (v: string) => void;
   children: React.ReactNode;
+  compact?: boolean;
+  selectRef?: React.Ref<HTMLSelectElement>;
 }) {
   return (
     <span className="group relative inline-block max-w-full align-baseline [overflow-wrap:anywhere] sm:whitespace-nowrap">
       <span
         aria-hidden
-        className="border-b-[3px] border-primary text-primary transition-colors duration-200 group-hover:border-foreground group-focus-within:border-foreground"
+        className={cn(
+          "transition-colors duration-200 group-hover:border-foreground group-focus-within:border-foreground",
+          compact
+            ? "inline-flex min-h-9 items-center rounded-full border border-border px-3 font-mono text-[11px] uppercase tracking-wider text-foreground/70"
+            : "border-b-[3px] border-primary text-primary"
+        )}
       >
         {display}
-        <span className="ml-1 inline-block translate-y-[-0.12em] text-[0.45em] text-primary/80">▾</span>
+        <span className={cn("ml-1 inline-block text-primary/80", !compact && "translate-y-[-0.12em] text-[0.45em]")}>▾</span>
       </span>
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
       <select
+        ref={selectRef}
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -90,10 +100,40 @@ export function SentenceSearch({
   const kind = filters.categories[0] ?? ANY_KIND;
   const area = filters.locations[0] ?? ANY_AREA;
   const kindWord = kind ? kind.toLowerCase() : "";
-  const lead = kindWord || "good";
+  const anyStyle = "any style";
   const active = hasActiveFilters(filters, category.mode);
+  const styleSelect = useRef<HTMLSelectElement>(null);
+  const restoreStyleFocus = useRef(false);
   const [weekend, setWeekend] = useState<[string, string] | null>(null);
   useEffect(() => setWeekend(thisWeekend()), []);
+  useEffect(() => {
+    if (restoreStyleFocus.current) {
+      styleSelect.current?.focus({ preventScroll: true });
+      restoreStyleFocus.current = false;
+    }
+  }, [kind]);
+
+  const stylePicker = (
+    <Slot
+      id="ss-kind"
+      label="Style"
+      value={kind}
+      display={kindWord || anyStyle}
+      compact={!kind}
+      selectRef={styleSelect}
+      onChange={(v) => {
+        restoreStyleFocus.current = Boolean(v) !== Boolean(kind) && document.activeElement === styleSelect.current;
+        onChange({ ...filters, categories: v ? [v] : [] });
+      }}
+    >
+      <option value={ANY_KIND}>{anyStyle}</option>
+      {kinds.map((k) => (
+        <option key={k} value={k}>
+          {k.toLowerCase()}
+        </option>
+      ))}
+    </Slot>
+  );
 
   return (
     <form
@@ -107,23 +147,8 @@ export function SentenceSearch({
       className="space-y-5"
     >
       <p className="font-display text-[2rem] font-extrabold uppercase leading-[1.1] [font-stretch:75%] [font-variation-settings:'wdth'_75] sm:text-5xl lg:text-6xl">
-        <span className="text-foreground/50">I need {article(lead)} </span>
-        <Slot
-          id="ss-kind"
-          label="Kind of work"
-          value={kind}
-          display={lead}
-          onChange={(v) =>
-            onChange({ ...filters, categories: v ? [v] : [] })
-          }
-        >
-          <option value={ANY_KIND}>good</option>
-          {kinds.map((k) => (
-            <option key={k} value={k}>
-              {k.toLowerCase()}
-            </option>
-          ))}
-        </Slot>{" "}
+        <span className="text-foreground/50">I need {article(kindWord || category.singular)} </span>
+        {kind && <>{stylePicker}{" "}</>}
         <Slot
           id="ss-category"
           label="Category"
@@ -173,6 +198,7 @@ export function SentenceSearch({
       </p>
 
       <div className="flex flex-wrap items-center gap-2">
+        {!kind && stylePicker}
         <button
           type="button"
           aria-pressed={Boolean(filters.freeWeekend)}
