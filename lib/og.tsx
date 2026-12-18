@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { ImageResponse } from "next/og";
 import type { CreatorCardModel } from "@/lib/types";
 import { shootMediaOf } from "@/lib/categories";
@@ -8,8 +9,8 @@ let fonts: { name: string; data: ArrayBuffer; weight: 500 | 900; style: "normal"
 async function loadFonts() {
   if (fonts) return fonts;
   const [black, mono] = await Promise.all([
-    fetch(new URL("../assets/og/ArchivoBlack-Regular.ttf", import.meta.url)).then((response) => response.arrayBuffer()),
-    fetch(new URL("../assets/og/JetBrainsMono-Medium.ttf", import.meta.url)).then((response) => response.arrayBuffer()),
+    readFile("assets/og/ArchivoBlack-Regular.ttf").then((buffer) => Uint8Array.from(buffer).buffer),
+    readFile("assets/og/JetBrainsMono-Medium.ttf").then((buffer) => Uint8Array.from(buffer).buffer),
   ]);
   fonts = [
     { name: "Archivo", data: black, weight: 900, style: "normal" },

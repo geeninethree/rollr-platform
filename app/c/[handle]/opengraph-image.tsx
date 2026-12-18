@@ -1,7 +1,7 @@
 import { creatorOgImage } from "@/lib/og";
 import { loadShowcaseCreator } from "@/lib/showcase";
 
-export const runtime = "edge";
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const alt = "ROLLR creator";
 export const size = { width: 1200, height: 630 };
