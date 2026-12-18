@@ -10,7 +10,7 @@ import { thisWeekend, shortDay } from "@/lib/busy-dates";
 import { motion } from "motion/react";
 import { spring } from "@/lib/motion";
 import { EDIT_SPECIALTIES, SHOOT_CATEGORIES } from "@/lib/categories";
-import { LOCATIONS } from "@/lib/cities";
+import { CITY_AREAS } from "@/lib/cities";
 import type { SearchFilters } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -35,6 +35,7 @@ function Slot({
   children,
   compact = false,
   selectRef,
+  selectClassName,
 }: {
   id: string;
   label: string;
@@ -44,6 +45,7 @@ function Slot({
   children: React.ReactNode;
   compact?: boolean;
   selectRef?: React.Ref<HTMLSelectElement>;
+  selectClassName?: string;
 }) {
   return (
     <span className="group relative inline-block max-w-full align-baseline [overflow-wrap:anywhere] sm:whitespace-nowrap">
@@ -67,7 +69,7 @@ function Slot({
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0"
+        className={cn("absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0", selectClassName)}
       >
         {children}
       </select>
@@ -171,13 +173,14 @@ export function SentenceSearch({
           label="Area"
           value={area}
           display={area || "any area"}
+          selectClassName="font-sans text-base font-normal normal-case [font-variation-settings:normal]"
           onChange={(v) => onChange({ ...filters, locations: v ? [v] : [] })}
         >
           <option value={ANY_AREA}>any area</option>
-          {LOCATIONS.map((l) => (
-            <option key={l} value={l}>
-              {l}
-            </option>
+          {CITY_AREAS.map(({ name, areas }) => (
+            <optgroup key={name} label={name}>
+              {areas.map((area) => <option key={area} value={area}>{area}</option>)}
+            </optgroup>
           ))}
         </Slot>{" "}
         <span className="text-foreground/50">for </span>

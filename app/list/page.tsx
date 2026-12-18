@@ -1,6 +1,7 @@
 "use client";
 
 import { FEATURE_FLAGS, PLAN_COPY, TRIAL_DAYS } from "@/lib/plans";
+import { cityNames } from "@/lib/cities";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -134,7 +135,7 @@ export default function ListProfilePage() {
               List your work. Keep 100% of the job.
             </h1>
             <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-foreground/70">
-              For Mumbai photographers, videographers and editors. Clients send
+              For photographers, videographers and editors in {cityNames}. Clients send
               you a brief; your number stays private until you accept.
             </p>
             <p className="mt-6 text-2xl font-bold uppercase [font-stretch:75%]">

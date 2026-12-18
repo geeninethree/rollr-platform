@@ -33,7 +33,7 @@ import {
   saveCreatorListing,
 } from "@/lib/creator-listing";
 import { EDIT_SPECIALTIES, SHOOT_CATEGORIES } from "@/lib/categories";
-import { LOCATIONS } from "@/lib/cities";
+import { areasForCities, CITIES } from "@/lib/cities";
 import { parseWorkLink } from "@/lib/links";
 import {
   formatFromPrice,
@@ -908,7 +908,10 @@ export default function StudioPage() {
                     <div>
                       <p className="mb-2 text-xs text-muted-foreground">Areas</p>
                       <div className="flex flex-wrap gap-1.5">
-                        {LOCATIONS.map((loc) => (
+                        {Array.from(new Set([
+                          ...areasForCities(draft.cities ?? [CITIES[0].name]),
+                          ...draft.sub_regions,
+                        ])).map((loc) => (
                           <button
                             key={loc}
                             type="button"

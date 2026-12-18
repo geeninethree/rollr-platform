@@ -1,5 +1,6 @@
 export const CITIES = [
-  { slug: "mumbai", name: "Mumbai", state: "Maharashtra", country: "India" },
+  { slug: "mumbai", name: "Mumbai", state: "Maharashtra", country: "India", travelArea: "All Mumbai / Travel OK" },
+  { slug: "bangalore", name: "Bangalore", state: "Karnataka", country: "India", travelArea: "All Bangalore / Travel OK" },
 ] as const;
 
 export const cityNames = CITIES.map((city) => city.name).join(", ");
@@ -14,7 +15,7 @@ export const TICKER_AREAS = [
  * Mumbai / MMR areas — individual suburbs for search + portfolio.
  * (No East/West pairs; northern line explicit.)
  */
-export const LOCATIONS = [
+const MUMBAI_AREAS = [
   // South & island
   "South Mumbai",
   "Colaba",
@@ -60,8 +61,42 @@ export const LOCATIONS = [
   // Destinations
   "Alibaug / Lonavala",
   "Remote / Online",
-  "All Mumbai / Travel OK",
+  CITIES[0].travelArea,
 ] as const;
+
+const BANGALORE_AREAS = [
+  "Indiranagar",
+  "Koramangala",
+  "HSR Layout",
+  "Whitefield",
+  "Jayanagar",
+  "JP Nagar",
+  "Malleswaram",
+  "MG Road / Central",
+  "Electronic City",
+  "Hebbal",
+  "Marathahalli",
+  "Bellandur",
+  "Yelahanka",
+  CITIES[1].travelArea,
+] as const;
+
+const AREAS_BY_CITY = {
+  mumbai: MUMBAI_AREAS,
+  bangalore: BANGALORE_AREAS,
+};
+
+export const CITY_AREAS = CITIES.map((city) => ({
+  ...city,
+  areas: AREAS_BY_CITY[city.slug],
+}));
+
+export const LOCATIONS: readonly string[] = CITY_AREAS.flatMap(({ areas }) => [...areas]);
+
+export function areasForCities(cities: readonly string[]): string[] {
+  const groups = CITY_AREAS.filter(({ name }) => cities.includes(name));
+  return (groups.length ? groups : CITY_AREAS).flatMap(({ areas }) => [...areas]);
+}
 
 /** Typeahead aliases → canonical location label */
 export const LOCATION_ALIASES: Record<string, string> = {
@@ -108,6 +143,8 @@ export const LOCATION_ALIASES: Record<string, string> = {
   colaba: "Colaba",
   alibaug: "Alibaug / Lonavala",
   lonavala: "Alibaug / Lonavala",
+  "bengaluru": CITIES[1].travelArea,
+  "malleshwaram": "Malleswaram",
 };
 
 /** Resolve free-text to best location labels for suggestions */

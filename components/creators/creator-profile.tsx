@@ -30,6 +30,7 @@ import {
   priceLabelFrom,
 } from "@/lib/format";
 import { packagesForMode } from "@/lib/pricing";
+import { CITIES } from "@/lib/cities";
 import { coverForMode, workCount } from "@/lib/portfolio";
 import { creatorPhotoTransitionName } from "@/components/creators/creator-card";
 import type { BriefType, CreatorCardModel, ServiceMode } from "@/lib/types";
@@ -186,7 +187,7 @@ export function CreatorProfile({ creator, initialTab, from }: CreatorProfileProp
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <MapPin className="h-3.5 w-3.5 text-primary/90" />
-                        {creator.sub_regions[0] || "Mumbai"}
+                        {creator.sub_regions[0] || creator.cities[0] || CITIES[0].name}
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <Clock3 className="h-3.5 w-3.5 text-primary/90" />
@@ -253,7 +254,7 @@ export function CreatorProfile({ creator, initialTab, from }: CreatorProfileProp
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="h-3.5 w-3.5 text-primary/90" />
-                  {creator.sub_regions[0] || "Mumbai"}
+                  {creator.sub_regions[0] || creator.cities[0] || CITIES[0].name}
                 </span>
               </div>
             </div>

@@ -10,7 +10,7 @@ import { ShareSheet } from "@/components/showcase/share-sheet";
 import { SignupPhone } from "@/components/onboarding/signup-phone";
 import { SignupWork } from "@/components/onboarding/signup-work";
 import { useOnboardingDraft } from "@/components/onboarding/use-onboarding-draft";
-import { CITIES } from "@/lib/cities";
+import { areasForCities, CITIES } from "@/lib/cities";
 import { onboardingPublishIssue } from "@/lib/creator-listing";
 import { spring } from "@/lib/motion";
 import {
@@ -243,16 +243,28 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
                           onChange={(event) => {
                             const value = event.target.value;
                             setCityQuery(value);
-                            if (CITIES.some(({ name }) => name === value)) patch({ city: value });
+                            if (CITIES.some(({ name }) => name === value) && value !== draft.city) {
+                              patch({ city: value, area: undefined });
+                            }
                           }} className={INPUT} />
                         <datalist id="signup-cities">{CITIES.map(({ name }) => <option key={name} value={name} />)}</datalist>
                       </>
                     ) : (
                       <select autoComplete="address-level2" value={draft.city} className={INPUT}
-                        onChange={(event) => patch({ city: event.target.value })}>
+                        onChange={(event) => patch({ city: event.target.value, area: undefined })}>
                         {CITIES.map(({ name }) => <option key={name} value={name} className="bg-ink">{name}</option>)}
                       </select>
                     )}
+                  </label>
+                  <label className="block space-y-1 text-sm text-paper-dim">
+                    <span>Area (optional)</span>
+                    <select value={draft.area ?? ""} className={INPUT}
+                      onChange={(event) => patch({ area: event.target.value || undefined })}>
+                      <option value="" className="bg-ink">Choose an area</option>
+                      {areasForCities([draft.city]).map((area) => (
+                        <option key={area} value={area} className="bg-ink">{area}</option>
+                      ))}
+                    </select>
                   </label>
                 </>
               )}

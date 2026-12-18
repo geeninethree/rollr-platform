@@ -2,6 +2,7 @@ import { displayPriceForMode } from "@/lib/format";
 import { shootMediaOf } from "@/lib/categories";
 import { bandById, fitsBudget } from "@/lib/budget";
 import { freeThisWeekend, isBusy } from "@/lib/busy-dates";
+import { CITIES } from "@/lib/cities";
 import type {
   CreatorCardModel,
   SearchFilters,
@@ -65,6 +66,7 @@ export function filterCreators(
         creator.bio,
         creator.edit_tagline,
         creator.edit_bio,
+        ...creator.cities,
         ...creator.sub_regions,
         ...creator.categories,
         ...(creator.edit_specialties ?? []),
@@ -76,14 +78,16 @@ export function filterCreators(
     }
 
     if (filters.locations.length > 0) {
-      const hit = filters.locations.some((loc) =>
-        creator.sub_regions.some(
+      const hit = filters.locations.some((loc) => {
+        const city = CITIES.find(({ travelArea }) => travelArea === loc);
+        if (city && creator.cities.includes(city.name)) return true;
+        return creator.sub_regions.some(
           (r) =>
             r.toLowerCase() === loc.toLowerCase() ||
             r.toLowerCase().includes(loc.toLowerCase()) ||
             loc.toLowerCase().includes(r.toLowerCase())
-        )
-      );
+        );
+      });
       if (!hit) return false;
     }
 

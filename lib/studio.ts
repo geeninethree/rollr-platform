@@ -221,7 +221,7 @@ export function onboardingToStudio(draft: OnboardingDraft): StudioDraft {
     busy_dates: draft.busyDates,
     cities: [draft.city],
     handle: onboardingHandle(draft),
-    sub_regions: [],
+    sub_regions: draft.area ? [draft.area] : [],
     categories,
     service_modes: serviceModes,
     shoot_media: shootMedia.length ? shootMedia : undefined,

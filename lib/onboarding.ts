@@ -1,4 +1,4 @@
-import { CITIES } from "@/lib/cities";
+import { areasForCities, CITIES } from "@/lib/cities";
 import { instagramUrl, parseInstagram, parseWebsite, parseWorkLink } from "@/lib/links";
 import { ruleById, rulesForRole, type PortfolioRule } from "@/lib/portfolio-rules";
 import { getPriceGuide } from "@/lib/pricing";
@@ -19,6 +19,7 @@ export type OnboardingDraft = {
   ruleId: string;
   name: string;
   city: string;
+  area?: string;
   presence: string;
   handle: string;
   photos: OnboardingPhoto[];
@@ -143,6 +144,8 @@ export function readOnboardingDraft(raw: unknown): OnboardingDraft {
     }
   ))).sort() : undefined;
   const rule = onboardingRule({ ...EMPTY_DRAFT, roles, ruleId: str(d.ruleId, 40) });
+  const city = CITIES.find(({ name }) => name === d.city)?.name ?? CITIES[0].name;
+  const area = str(d.area, 100);
   const photoLimit = rule?.kind === "before_after" ? rule.max * 2 : rule?.kind === "photo" ? rule.max : 0;
   const photos = list(d.photos).slice(0, photoLimit).flatMap((raw) => {
     const p = object(raw);
@@ -153,7 +156,8 @@ export function readOnboardingDraft(raw: unknown): OnboardingDraft {
   });
   return {
     roles, ruleId: rule?.id ?? "", name: str(d.name, 80),
-    city: CITIES.find(({ name }) => name === d.city)?.name ?? CITIES[0].name,
+    city,
+    area: areasForCities([city]).includes(area) ? area : undefined,
     presence: str(d.presence, 1024), handle: normalizeHandle(str(d.handle, 80)),
     photos, clips: list(d.clips).slice(0, rule?.max ?? 0).map((url) => str(url, 1024)),
     editSample: d.editSample === "reels" ? "reels" : "pairs",

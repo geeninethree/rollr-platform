@@ -1,19 +1,20 @@
 import Link from "next/link";
 import { LegalShell } from "@/components/legal/legal-shell";
 import { Button } from "@/components/ui/button";
+import { cityNames } from "@/lib/cities";
 
 export const metadata = {
   title: "Client guide",
   description:
-    "How to find and hire a Mumbai photographer or editor on ROLLR.",
+    `How to find and hire photographers and editors in ${cityNames} on ROLLR.`,
 };
 
 export default function ClientGuidePage() {
   return (
     <LegalShell title="Client guide" updated="11 August 2026">
       <p>
-        You&apos;re hiring. ROLLR is a Mumbai directory of photographers,
-        videographers, and editors — browse profiles, send a short brief, and
+        You&apos;re hiring. ROLLR lists photographers, videographers, and editors
+        in {cityNames}. Browse profiles, send a short brief, and
         talk to them on WhatsApp when they&apos;re free for your job.{" "}
         <strong>0% commission</strong> on the booking.
       </p>

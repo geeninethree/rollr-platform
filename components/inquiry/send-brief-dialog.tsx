@@ -19,7 +19,7 @@ import {
 } from "@/lib/client-brief";
 import { Turnstile } from "@/components/security/turnstile";
 import { SHOOT_CATEGORIES, EDIT_SPECIALTIES } from "@/lib/categories";
-import { CITIES, LOCATIONS } from "@/lib/cities";
+import { areasForCities, CITIES, LOCATIONS } from "@/lib/cities";
 import { ClientOnboarding } from "@/components/onboarding/client-onboarding";
 import { CONTACT_HINT } from "@/lib/brief-thread";
 import type { BriefType, CreatorCardModel } from "@/lib/types";
@@ -65,6 +65,10 @@ export function SendBriefDialog({
   const allowed = useMemo(() => allowedBriefTypes(creator), [creator]);
   const reduce = useReducedMotion();
   const defaultLocation = creator.sub_regions[0] ?? creator.cities[0] ?? CITIES[0].name;
+  const cityLocations = useMemo(() => [
+    ...areasForCities(creator.cities),
+    ...creator.cities,
+  ], [creator.cities]);
 
   const [briefType, setBriefType] = useState<BriefType>(
     defaultType(creator, defaultBriefType, surface)
@@ -108,7 +112,11 @@ export function SendBriefDialog({
       setBudget(saved.budget);
       setMessage(saved.message);
       setEventDate(presetEventDate || saved.event_date || "");
-      setLocation(saved.location || defaultLocation);
+      const knownLocation = LOCATIONS.includes(saved.location) ||
+        CITIES.some(({ name }) => name === saved.location);
+      setLocation(saved.location && (!knownLocation || cityLocations.includes(saved.location))
+        ? saved.location
+        : defaultLocation);
       setSaveForNext(true);
       setUsingSaved(true);
     } else {
@@ -125,7 +133,7 @@ export function SendBriefDialog({
         ? (creator.edit_specialties?.[0] ?? creator.categories[0] ?? "Wedding")
         : (creator.categories[0] ?? "Wedding")
     );
-  }, [open, creator, defaultBriefType, defaultLocation, presetEventDate, surface]);
+  }, [open, creator, cityLocations, defaultBriefType, defaultLocation, presetEventDate, surface]);
 
   useEffect(() => {
     if (submittedId) successHeading.current?.focus();
@@ -164,7 +172,12 @@ export function SendBriefDialog({
           new Set([...(creator.edit_specialties ?? []), ...EDIT_SPECIALTIES])
         )
       : Array.from(new Set([...creator.categories, ...SHOOT_CATEGORIES]));
-  const locationOptions = Array.from(new Set([...LOCATIONS, ...creator.cities, location, "Remote"])).filter(Boolean);
+  const locationOptions = Array.from(new Set([
+    ...cityLocations,
+    defaultLocation,
+    location,
+    "Remote",
+  ])).filter(Boolean);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();

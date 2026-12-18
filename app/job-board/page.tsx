@@ -37,7 +37,7 @@ import {
   type JobPitch,
 } from "@/lib/jobs";
 import { SHOOT_CATEGORIES } from "@/lib/categories";
-import { LOCATIONS } from "@/lib/cities";
+import { CITY_AREAS } from "@/lib/cities";
 import { claimRecruiterPath } from "@/lib/roles";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { BriefType } from "@/lib/types";
@@ -727,10 +727,10 @@ export default function JobBoardPage() {
                           className="flex h-9 w-full rounded-md border border-input bg-background/50 px-3 text-sm"
                           disabled={Boolean(gateMsg) && !isRecruiter}
                         >
-                          {LOCATIONS.map((l) => (
-                            <option key={l} value={l}>
-                              {l}
-                            </option>
+                          {CITY_AREAS.map(({ name, areas }) => (
+                            <optgroup key={name} label={name}>
+                              {areas.map((area) => <option key={area} value={area}>{area}</option>)}
+                            </optgroup>
                           ))}
                         </select>
                       </div>
