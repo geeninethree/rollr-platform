@@ -32,7 +32,7 @@ export const pressScale = 0.97;
 
 /** Scroll reveal: gentle fade-up with blur-to-sharp. */
 export const reveal = {
-  hidden: { opacity: 0, y: 16, filter: "blur(6px)" },
-  shown: { opacity: 1, y: 0, filter: "blur(0px)" },
+  hidden: { opacity: 0, y: 12 },
+  shown: { opacity: 1, y: 0 },
   transition: { duration: duration.slow, ease: ease.out },
 } as const;

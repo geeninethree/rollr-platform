@@ -1,9 +1,19 @@
 export const CITIES = [
   { slug: "mumbai", name: "Mumbai", state: "Maharashtra", country: "India", travelArea: "All Mumbai / Travel OK" },
-  { slug: "bangalore", name: "Bangalore", state: "Karnataka", country: "India", travelArea: "All Bangalore / Travel OK" },
+  { slug: "bangalore", name: "Bengaluru", state: "Karnataka", country: "India", travelArea: "All Bengaluru / Travel OK" },
 ] as const;
 
 export const cityNames = CITIES.map((city) => city.name).join(", ");
+
+/** Bengaluru is the display name. Older saved listings may still say Bangalore. */
+export function sameCity(a: string, b: string): boolean {
+  const norm = (value: string) => {
+    const n = value.trim().toLowerCase();
+    return n === "bangalore" || n === "bengaluru" ? "bengaluru" : n;
+  };
+  return norm(a) === norm(b);
+}
+
 
 export const TICKER_AREAS = [
   "Colaba", "Fort", "Worli", "Lower Parel", "Dadar", "Bandra", "Khar",
@@ -94,7 +104,7 @@ export const CITY_AREAS = CITIES.map((city) => ({
 export const LOCATIONS: readonly string[] = CITY_AREAS.flatMap(({ areas }) => [...areas]);
 
 export function areasForCities(cities: readonly string[]): string[] {
-  const groups = CITY_AREAS.filter(({ name }) => cities.includes(name));
+  const groups = CITY_AREAS.filter(({ name }) => cities.some((city) => sameCity(city, name)));
   return (groups.length ? groups : CITY_AREAS).flatMap(({ areas }) => [...areas]);
 }
 

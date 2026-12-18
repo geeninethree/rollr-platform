@@ -144,7 +144,7 @@ export function readOnboardingDraft(raw: unknown): OnboardingDraft {
     }
   ))).sort() : undefined;
   const rule = onboardingRule({ ...EMPTY_DRAFT, roles, ruleId: str(d.ruleId, 40) });
-  const city = CITIES.find(({ name }) => name === d.city)?.name ?? CITIES[0].name;
+  const city = CITIES.find(({ name }) => name === d.city || (name === "Bengaluru" && typeof d.city === "string" && d.city.toLowerCase() === "bangalore"))?.name ?? CITIES[0].name;
   const area = str(d.area, 100);
   const photoLimit = rule?.kind === "before_after" ? rule.max * 2 : rule?.kind === "photo" ? rule.max : 0;
   const photos = list(d.photos).slice(0, photoLimit).flatMap((raw) => {

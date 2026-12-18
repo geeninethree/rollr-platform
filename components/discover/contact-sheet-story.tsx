@@ -3,14 +3,13 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import {
-  AnimatePresence,
   motion,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useTransform,
 } from "motion/react";
-import { duration, ease, spring } from "@/lib/motion";
+import { duration, ease } from "@/lib/motion";
 import { frameLabel } from "@/components/creators/creator-card";
 import { cn } from "@/lib/utils";
 
@@ -35,8 +34,8 @@ const STEPS = [
   },
 ] as const;
 
-/** Hand-drawn grease-pencil circle. */
-function GreaseCircle({ animate }: { animate: boolean }) {
+/** Hand-drawn grease-pencil circle. Drawn once, then faded by scroll. */
+function GreaseCircle() {
   return (
     <svg
       viewBox="0 0 120 100"
@@ -49,7 +48,7 @@ function GreaseCircle({ animate }: { animate: boolean }) {
         stroke="hsl(var(--grease))"
         strokeWidth="4"
         strokeLinecap="round"
-        initial={animate ? { pathLength: 0, opacity: 0 } : false}
+        initial={{ pathLength: 0, opacity: 0 }}
         animate={{ pathLength: 1, opacity: 1 }}
         transition={{ duration: duration.slow, ease: ease.out }}
       />
@@ -58,9 +57,9 @@ function GreaseCircle({ animate }: { animate: boolean }) {
 }
 
 /**
- * apple.com-style sticky story: the section pins for ~2.5 screens while
- * the contact sheet straightens, scales, and the red circle jumps to the
- * frame that matches each step. Transform/opacity only.
+ * Sticky story: the section pins while the contact sheet straightens and
+ * the copy and grease circle crossfade with scroll, instead of snapping
+ * between steps.
  */
 export function ContactSheetStory({ frames }: { frames: string[] }) {
   const ref = useRef<HTMLElement>(null);
@@ -71,21 +70,25 @@ export function ContactSheetStory({ frames }: { frames: string[] }) {
     offset: ["start start", "end end"],
   });
   useMotionValueEvent(scrollYProgress, "change", (v) => {
-    const s = v < 0.34 ? 0 : v < 0.67 ? 1 : 2;
+    const s = v < 0.34 ? 0 : v < 0.68 ? 1 : 2;
     setStep((prev) => (prev === s ? prev : s));
   });
-  const rotate = useTransform(scrollYProgress, [0, 1], [-5, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], [1.04, 0.96]);
-  const y = useTransform(scrollYProgress, [0, 1], [24, -12]);
+  const rotate = useTransform(scrollYProgress, [0, 1], [-4, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], [1.02, 1]);
+  const y = useTransform(scrollYProgress, [0, 1], [12, -6]);
+  const copy0 = useTransform(scrollYProgress, [0, 0.28, 0.4], [1, 1, 0]);
+  const copy1 = useTransform(scrollYProgress, [0.28, 0.4, 0.62, 0.74], [0, 1, 1, 0]);
+  const copy2 = useTransform(scrollYProgress, [0.62, 0.74, 1], [0, 1, 1]);
+  const copies = [copy0, copy1, copy2];
+  const dim = useTransform(scrollYProgress, [0.62, 0.74, 1], [1, 0.55, 0.5]);
 
   const sheet = Array.from({ length: 9 }, (_, index) => frames.length ? frames[index % frames.length] : undefined);
-  const cur = STEPS[step];
 
   return (
     <section
       ref={ref}
       aria-label="How ROLLR works"
-      className={cn("relative", reduce ? "" : "h-[260vh]")}
+      className={cn("relative", reduce ? "" : "h-[280vh]")}
     >
       <div
         className={cn(
@@ -94,47 +97,55 @@ export function ContactSheetStory({ frames }: { frames: string[] }) {
         )}
       >
         <div className="page-shell grid w-full items-center gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
-          <div className="min-h-[11rem] sm:min-h-[13rem]">
+          <div className="relative min-h-[11rem] sm:min-h-[13rem]">
             <div className="mb-4 flex gap-1.5" aria-hidden>
               {STEPS.map((s, i) => (
-                <span key={s.k} className="relative h-[3px] w-10 bg-foreground/15">
-                  {i === step && (
-                    <motion.span
-                      layoutId={reduce ? undefined : "story-step"}
-                      transition={spring.snappy}
-                      className="absolute inset-0 bg-primary"
-                    />
-                  )}
+                <span key={s.k} className="relative h-[3px] w-10 overflow-hidden bg-foreground/15">
+                  <motion.span
+                    className="absolute inset-0 origin-left bg-primary"
+                    style={reduce ? { scaleX: i === 0 ? 1 : 0 } : { scaleX: copies[i] }}
+                  />
                 </span>
               ))}
             </div>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={cur.k}
-                initial={reduce ? false : { opacity: 0, y: 12, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={reduce ? undefined : { opacity: 0, y: -8, filter: "blur(4px)" }}
-                transition={{ duration: duration.base, ease: ease.out }}
-              >
-                <p className="frame-no">STEP {cur.k}</p>
+            {reduce ? (
+              <div>
+                <p className="frame-no">STEP {STEPS[0].k}</p>
                 <h2 className="display-xl mt-2 text-[2.75rem] sm:text-6xl lg:text-7xl">
-                  {cur.title}
+                  {STEPS[0].title}
                 </h2>
                 <p className="mt-4 max-w-md text-[15px] leading-relaxed text-foreground/70">
-                  {cur.body}
+                  {STEPS[0].body}
                 </p>
-              </motion.div>
-            </AnimatePresence>
-            {reduce && (
-              <ol className="mt-8 space-y-4 border-t border-border pt-6">
-                {STEPS.slice(1).map((s) => (
-                  <li key={s.k}>
-                    <p className="frame-no">STEP {s.k}</p>
-                    <p className="mt-1 text-lg font-bold uppercase [font-stretch:75%]">{s.title}</p>
-                    <p className="text-sm text-foreground/65">{s.body}</p>
-                  </li>
-                ))}
-              </ol>
+                <ol className="mt-8 space-y-4 border-t border-border pt-6">
+                  {STEPS.slice(1).map((s) => (
+                    <li key={s.k}>
+                      <p className="frame-no">STEP {s.k}</p>
+                      <p className="mt-1 text-lg font-bold uppercase [font-stretch:75%]">{s.title}</p>
+                      <p className="text-sm text-foreground/65">{s.body}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : (
+              <div className="grid">
+              {STEPS.map((s, i) => (
+                <motion.div
+                  key={s.k}
+                  style={{ opacity: copies[i] }}
+                  aria-hidden={step !== i}
+                  className="col-start-1 row-start-1"
+                >
+                  <p className="frame-no">STEP {s.k}</p>
+                  <h2 className="display-xl mt-2 text-[2.75rem] sm:text-6xl lg:text-7xl">
+                    {s.title}
+                  </h2>
+                  <p className="mt-4 max-w-md text-[15px] leading-relaxed text-foreground/70">
+                    {s.body}
+                  </p>
+                </motion.div>
+              ))}
+              </div>
             )}
           </div>
 
@@ -142,20 +153,17 @@ export function ContactSheetStory({ frames }: { frames: string[] }) {
             style={reduce ? undefined : { rotate, scale, y }}
             className="relative origin-center bg-card p-2 sm:p-3"
           >
-            {/* film edge */}
             <div className="mb-2 flex justify-between font-mono text-[9px] uppercase tracking-[0.2em] text-primary/80">
               <span>ROLLR</span>
             </div>
             <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
               {sheet.map((src, i) => {
-                const circled = i === cur.circle;
+                const circleStep = STEPS.findIndex((s) => s.circle === i);
                 return (
                   <div key={i} className="relative">
-                    <div
-                      className={cn(
-                        "media-frame relative aspect-[4/5] bg-secondary transition-opacity duration-300",
-                        !circled && step === 2 ? "opacity-50" : "opacity-100"
-                      )}
+                    <motion.div
+                      style={reduce || i === STEPS[2].circle ? undefined : { opacity: dim }}
+                      className="media-frame relative aspect-[4/5] bg-secondary"
                     >
                       {src && <Image
                         src={src}
@@ -164,18 +172,22 @@ export function ContactSheetStory({ frames }: { frames: string[] }) {
                         sizes="(max-width: 1023px) 30vw, 18vw"
                         className="object-cover grayscale-[20%]"
                       />}
-                    </div>
+                    </motion.div>
                     <span className="mt-0.5 block font-mono text-[8px] text-primary/80 sm:text-[9px]">
                       {frameLabel(i)}
                     </span>
-                    {circled && (
+                    {circleStep >= 0 && !reduce && (
                       <motion.div
-                        layoutId={reduce ? undefined : "grease-circle"}
-                        transition={spring.sheet}
+                        style={{ opacity: copies[circleStep] }}
                         className="pointer-events-none absolute inset-0"
                       >
-                        <GreaseCircle animate={!reduce} key={step} />
+                        <GreaseCircle />
                       </motion.div>
+                    )}
+                    {circleStep === 0 && reduce && (
+                      <div className="pointer-events-none absolute inset-0">
+                        <GreaseCircle />
+                      </div>
                     )}
                   </div>
                 );

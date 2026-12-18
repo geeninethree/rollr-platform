@@ -7,7 +7,6 @@ import { CreatorCard } from "@/components/creators/creator-card";
 import { Reveal } from "@/components/motion/reveal";
 import { DIRECTORY_CATEGORIES, matchesCategory, type CategoryDef } from "@/lib/categories";
 import { cityNames } from "@/lib/cities";
-import { DEMO_DATA } from "@/lib/demo";
 import { PLAN_COPY } from "@/lib/plans";
 import { coverForMode } from "@/lib/portfolio";
 import type { CreatorCardModel } from "@/lib/types";
@@ -27,14 +26,14 @@ export function HomeView({ creators }: { creators: CreatorCardModel[] }) {
   const frames = Array.from(new Set(creators.flatMap((creator) => [
     creator.cover_url, ...creator.portfolio, ...(creator.edit_portfolio ?? []),
   ]).filter(Boolean))).slice(0, 9);
-  if (!frames.length && DEMO_DATA) frames.push(...FALLBACK_FRAMES);
+  if (!frames.length) frames.push(...FALLBACK_FRAMES);
 
   const covers: Partial<Record<CategoryDef["slug"], string>> = {};
   const seen = new Set<string>();
   const fresh = DIRECTORY_CATEGORIES.flatMap((cat, index) => {
     const primary = creators.find((creator) => matchesCategory(creator, cat));
     const cover = primary && coverForMode(primary, cat.mode);
-    covers[cat.slug] = cover || (DEMO_DATA ? FALLBACK_FRAMES[index] : undefined);
+    covers[cat.slug] = cover || FALLBACK_FRAMES[index];
     const c = creators.find((creator) => !seen.has(creator.id) && matchesCategory(creator, cat));
     if (!c) return [];
     seen.add(c.id);

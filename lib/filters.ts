@@ -2,7 +2,7 @@ import { displayPriceForMode } from "@/lib/format";
 import { shootMediaOf } from "@/lib/categories";
 import { bandById, fitsBudget } from "@/lib/budget";
 import { freeThisWeekend, isBusy } from "@/lib/busy-dates";
-import { CITIES } from "@/lib/cities";
+import { CITIES, sameCity } from "@/lib/cities";
 import type {
   CreatorCardModel,
   SearchFilters,
@@ -79,8 +79,8 @@ export function filterCreators(
 
     if (filters.locations.length > 0) {
       const hit = filters.locations.some((loc) => {
-        const city = CITIES.find(({ travelArea }) => travelArea === loc);
-        if (city && creator.cities.includes(city.name)) return true;
+        const city = CITIES.find(({ travelArea }) => travelArea === loc || (travelArea === "All Bengaluru / Travel OK" && loc === "All Bangalore / Travel OK"));
+        if (city && creator.cities.some((name) => sameCity(name, city.name))) return true;
         return creator.sub_regions.some(
           (r) =>
             r.toLowerCase() === loc.toLowerCase() ||

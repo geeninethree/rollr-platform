@@ -70,7 +70,7 @@
 
   /* overflow-x: clip (not hidden) so position: sticky keeps working */
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
     overflow-x: clip;
     max-width: 100%;
     -webkit-text-size-adjust: 100%;

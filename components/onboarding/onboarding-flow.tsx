@@ -10,7 +10,7 @@ import { ShareSheet } from "@/components/showcase/share-sheet";
 import { SignupPhone } from "@/components/onboarding/signup-phone";
 import { SignupWork } from "@/components/onboarding/signup-work";
 import { useOnboardingDraft } from "@/components/onboarding/use-onboarding-draft";
-import { areasForCities, CITIES } from "@/lib/cities";
+import { areasForCities, CITIES, sameCity } from "@/lib/cities";
 import { onboardingPublishIssue } from "@/lib/creator-listing";
 import { spring } from "@/lib/motion";
 import {
@@ -63,7 +63,7 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
   const handleTaken = snapshot?.missing === "Choose another ROLLR link.";
   const missing = issue?.message || snapshot?.missing;
   const canNext = [
-    Boolean(rule), Boolean(draft.name.trim() && CITIES.some((city) => city.name === (cityQuery ?? draft.city))),
+    Boolean(rule), Boolean(draft.name.trim() && CITIES.some((city) => sameCity(city.name, cityQuery ?? draft.city))),
     Boolean(presence && handle.length >= 2), verified, Boolean(rule) && !uploading,
     Boolean(onboardingPrice(draft.price)), true,
   ][step];
