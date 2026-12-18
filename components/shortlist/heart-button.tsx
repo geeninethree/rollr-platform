@@ -30,7 +30,7 @@ export function HeartButton({ handle, name, className }: { handle: string; name:
         setNotice(result === "full" ? `Shortlist is full (${SHORTLIST_MAX})` : result === "unavailable" ? "Could not save your shortlist" : "");
       }}
       whileTap={reduce ? undefined : { scale: pressScale }}
-      className={cn("inline-flex h-11 w-11 items-center justify-center bg-black/45 text-paper", className)}
+      className={cn("inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/45 text-paper", className)}
     >
       <motion.span key={String(on)} initial={reduce || !on ? false : { scale: 0.6 }} animate={{ scale: 1 }} transition={spring.press}>
         <Heart className={cn("h-5 w-5", on && "fill-grease text-grease")} />

@@ -10,7 +10,7 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
-import { ArrowUpRight, BadgeCheck, Globe, ImageIcon, Plus, Share2, Star } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Globe, Plus, Share2, Star } from "lucide-react";
 import { NOT_TAKING_BOOKINGS } from "@/lib/plans";
 import { SendBriefDialog } from "@/components/inquiry/send-brief-dialog";
 import { creatorPhotoTransitionName } from "@/components/creators/creator-card";
@@ -287,6 +287,9 @@ export function Showcase({
   const [lb, setLb] = useState<LightboxState>(null);
   const [faqOpen, setFaqOpen] = useState<number | null>(0);
   const [failedHero, setFailedHero] = useState<string>();
+  const [loadedHero, setLoadedHero] = useState<string>();
+  const showHero = hero && hero !== failedHero;
+  const initials = creator.full_name.trim().split(/\s+/).slice(0, 2).map((word) => Array.from(word)[0]).join("");
 
   // Pinned hero: full-bleed photo scales + crops into a framed gallery tile.
   const heroRef = useRef<HTMLDivElement>(null);
@@ -331,21 +334,26 @@ export function Showcase({
             style={reduce ? undefined : { scale: heroScale, borderRadius: heroRadius }}
             className="absolute inset-0 overflow-hidden bg-line will-change-transform"
           >
-            <div aria-hidden="true" className="absolute inset-x-8 bottom-1/3 top-[12%] grid place-items-center border border-paper/15 sm:inset-x-16">
-              <ImageIcon className="h-12 w-12 text-paper/30" strokeWidth={1} />
-            </div>
             <motion.div
               style={{ ...(reduce ? {} : { scale: heroImgScale }), viewTransitionName: creatorPhotoTransitionName(creator.id) }}
               className="absolute inset-0"
             >
-              {hero && hero !== failedHero && (
+              {showHero && (
                 <Image src={hero} alt={`${creator.full_name} — featured work`} fill priority sizes="100vw"
                   unoptimized={isDemo && hero.startsWith("https://images.unsplash.com/")}
-                  className="select-none object-cover" onError={() => setFailedHero(hero)} {...noSave} />
+                  className="select-none object-cover" onLoad={() => setLoadedHero(hero)}
+                  onError={() => setFailedHero(hero)} {...noSave} />
               )}
             </motion.div>
             <motion.div style={reduce ? { opacity: 0.5 } : { opacity: dim }} className="absolute inset-0 bg-black" />
             <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 to-transparent" />
+            {(!showHero || loadedHero !== hero) && (
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-line">
+                <div className="absolute inset-x-6 bottom-1/3 top-[12%] grid place-items-center rounded-xl border border-paper/20 bg-paper/5 sm:inset-x-16">
+                  <span className="display-xl text-[clamp(4rem,16vw,12rem)] leading-none text-paper/35">{initials}</span>
+                </div>
+              </div>
+            )}
           </motion.div>
 
           <motion.div

@@ -310,7 +310,7 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
               <div className={step === 4 ? "sticky bottom-0 bg-background py-2" : undefined}>
                 <button type="submit" disabled={!canNext} className={PRIMARY}>
                   {uploading ? "Uploading…" : step === AVAILABILITY_STEP
-                    ? draft.busyDates?.length ? "Confirm booked dates" : "I’m free"
+                    ? draft.busyDates?.length ? "Confirm booked dates" : "I'm free, continue"
                     : "Continue"}
                 </button>
               </div>
