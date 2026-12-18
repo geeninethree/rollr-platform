@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { ClientOnboarding } from "@/components/onboarding/client-onboarding";
 import { Button } from "@/components/ui/button";
+import { maskContact } from "@/lib/brief-contact";
 import { CONTACT_HINT, MESSAGE_MAX_LENGTH, type BriefSide, type BriefThread as Thread } from "@/lib/brief-thread";
 import { briefTypeLabel, formatDateIn } from "@/lib/format";
 
@@ -11,8 +12,8 @@ export function BriefStatus({ status }: { status: Thread["brief"]["status"] }) {
   return <span className="font-mono text-xs capitalize text-muted-foreground">{status}</span>;
 }
 
-export function BriefThread({ id, side }: { id: string; side: BriefSide }) {
-  const [thread, setThread] = useState<Thread>();
+export function BriefThread({ id, side, sample }: { id: string; side: BriefSide; sample?: Thread }) {
+  const [thread, setThread] = useState<Thread | undefined>(sample);
   const [needsVerification, setNeedsVerification] = useState(false);
   const [error, setError] = useState("");
   const [sendError, setSendError] = useState("");
@@ -51,9 +52,9 @@ export function BriefThread({ id, side }: { id: string; side: BriefSide }) {
   }, [endpoint, side]);
 
   const pending = thread?.brief.status === "pending";
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { if (!sample) void load(); }, [load, sample]);
   useEffect(() => {
-    if (!pending) return;
+    if (sample || !pending) return;
     const controller = new AbortController();
     const refresh = () => {
       if (document.visibilityState === "visible") void load(controller.signal);
@@ -65,7 +66,7 @@ export function BriefThread({ id, side }: { id: string; side: BriefSide }) {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [load, pending]);
+  }, [load, pending, sample]);
 
   const afterVerification = useCallback(() => { void load(); }, [load]);
 
@@ -95,6 +96,12 @@ export function BriefThread({ id, side }: { id: string; side: BriefSide }) {
   async function send(event: React.FormEvent) {
     event.preventDefault();
     if (busy || !body.trim()) return;
+    if (sample && thread) {
+      const message = { id: crypto.randomUUID(), sender: side, body: maskContact(body.trim()), created_at: new Date().toISOString() };
+      setThread({ ...thread, messages: [...thread.messages, message] });
+      setBody("");
+      return;
+    }
     setBusy(true);
     setSendError("");
     try {
@@ -129,9 +136,9 @@ export function BriefThread({ id, side }: { id: string; side: BriefSide }) {
   const { brief, messages, whatsappUrl } = thread;
   return (
     <section aria-label="Brief conversation" className="min-w-0 space-y-4">
-      {side === "client" && (
+      {(side === "client" || sample) && (
         <header className="space-y-2">
-          <h2 className="break-words text-xl font-semibold">{brief.creator_name}</h2>
+          <h2 className="break-words text-xl font-semibold">{side === "client" ? brief.creator_name : brief.client_name}</h2>
           <p className="text-sm text-muted-foreground">
             {[briefTypeLabel(brief.brief_type), brief.category, brief.location].filter(Boolean).join(" · ")}
             {brief.event_date && <span className="font-mono"> · {formatDateIn(brief.event_date)}</span>}
@@ -139,8 +146,10 @@ export function BriefThread({ id, side }: { id: string; side: BriefSide }) {
           </p>
           <BriefStatus status={brief.status} />
           <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{brief.message}</p>
-          <Link href={`/creators/${encodeURIComponent(brief.creator_id)}`}
-            className="inline-flex min-h-11 items-center text-sm text-primary hover:underline">View profile</Link>
+          {side === "client" && (
+            <Link href={`/creators/${encodeURIComponent(brief.creator_id)}`}
+              className="inline-flex min-h-11 items-center text-sm text-primary hover:underline">View profile</Link>
+          )}
         </header>
       )}
       {whatsappUrl && (
@@ -186,9 +195,9 @@ export function BriefThread({ id, side }: { id: string; side: BriefSide }) {
       )}
       {thread.review === "submitted" && <p role="status" className="text-sm">Your review is posted.</p>}
       {reviewError && <p role="alert" className="text-sm text-grease">{reviewError}</p>}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line">
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-b border-line">
         <h3 className="text-sm font-semibold">Messages</h3>
-        <Button type="button" variant="ghost" className="min-h-11" onClick={() => void load()}>Refresh</Button>
+        {!sample && <Button type="button" variant="ghost" className="min-h-11" onClick={() => void load()}>Refresh</Button>}
       </div>
       {messages.length ? (
         <ol className="divide-y divide-line" aria-live="polite" aria-relevant="additions text">

@@ -59,7 +59,7 @@ export function faqFor(c: CreatorCardModel) {
     },
     {
       q: "How are reviews verified?",
-      a: "Reviews can only be left through a private link sent after a brief was accepted on ROLLR, so every review marked “Booked through ROLLR” is from a real client.",
+      a: "Only the client who sent the brief can leave a review. They can do it in their brief after they confirm the booking happened.",
     },
   ];
 }

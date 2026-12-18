@@ -37,9 +37,8 @@ export function ReviewsSection({
       <section className="space-y-2">
         <h2 className="text-lg font-semibold tracking-tight">Reviews</h2>
         <p className="text-sm text-muted-foreground">
-          No reviews yet. After a job from a ROLLR brief, clients can rate this
-          creator — that&apos;s how trust stays on-platform even when chat moves
-          to WhatsApp.
+          No reviews yet. Only the client who sent the brief can leave a review,
+          after they confirm the booking happened.
         </p>
       </section>
     );

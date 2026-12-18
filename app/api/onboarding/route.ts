@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { phoneDemoEnabled, readVerifiedPhone, verifyOnboardingPhoto } from "@/lib/auth-phone";
 import { onboardingPublishIssue } from "@/lib/creator-listing";
 import { onboardingDemo } from "@/lib/onboarding-demo";
-import { onboardingHandle, parsePresence, readOnboardingDraft, SIGNUP_DONE_STEP, workLinks, type OnboardingSnapshot } from "@/lib/onboarding";
+import { AVAILABILITY_STEP, onboardingHandle, parsePresence, readOnboardingDraft, SIGNUP_DONE_STEP, workLinks, type OnboardingSnapshot } from "@/lib/onboarding";
 import { markReferralEarnedOnPublish } from "@/lib/referrals";
 import { getServiceSupabase } from "@/lib/server-supabase";
 import { draftToCreator, onboardingToStudio, withSyncedPricing } from "@/lib/studio";
@@ -115,6 +115,10 @@ export async function POST(req: Request) {
     if (!body.draft || typeof body.draft !== "object") return respond({ error: "Add your signup answers." }, 400);
 
     const draft = readOnboardingDraft(body.draft);
+    if (draft.submitted && draft.busyDates === undefined) {
+      draft.submitted = false;
+      draft.step = AVAILABILITY_STEP;
+    }
     const seen = new Set<string>();
     const proofs = await Promise.all(draft.photos.map(({ url, fingerprint, proof }) =>
       verifyOnboardingPhoto(verified.phone, url, fingerprint, proof)

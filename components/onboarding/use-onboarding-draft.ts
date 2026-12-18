@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  EMPTY_DRAFT, loadDraft, normalizedPresence, onboardingRule, saveDraft,
+  AVAILABILITY_STEP, EMPTY_DRAFT, loadDraft, normalizedPresence, onboardingRule, saveDraft,
   type OnboardingDraft, type OnboardingSnapshot,
 } from "@/lib/onboarding";
 
@@ -44,6 +44,9 @@ export function useOnboardingDraft(resume: boolean, uploading: boolean) {
       const localPending = local.owner === remote.id && local.version === remote.version && local.dirty;
       if (remote.draft && (!localPending || remote.listingId)) next = remote.draft;
       else if (local.owner && local.owner !== remote.id) next = EMPTY_DRAFT;
+      if (!remote.listingId && next.submitted && next.busyDates === undefined) {
+        next = { ...next, submitted: false, step: AVAILABILITY_STEP };
+      }
       if (!remote.listingId && (afterCheck || next.step === 3)) {
         const beforePhone = needsBasics(next);
         next = { ...next, step: beforePhone < 3 ? beforePhone : Math.max(4, next.step) };

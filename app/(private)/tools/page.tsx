@@ -158,7 +158,7 @@ export default function ToolsPage() {
             </li>
             <li>
               <span className="font-medium text-white/70">4. Deliver</span> —
-              delivery note + optional review request
+              delivery note
             </li>
           </ol>
         </div>

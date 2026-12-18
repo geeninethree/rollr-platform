@@ -95,7 +95,7 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
     }
   }
 
-  function finish(busyDates?: string[]) {
+  function finish(busyDates: string[]) {
     setDirection(1);
     patch({ busyDates, submitted: true, step: SIGNUP_DONE_STEP });
   }
@@ -303,18 +303,17 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
               )}
               {step === AVAILABILITY_STEP && (
                 <div className="space-y-3 rounded-xl border border-line p-3">
-                  <p className="text-sm text-paper-dim">Tap the days you’re already booked, or continue if you’re free.</p>
+                  <p className="text-sm text-paper-dim">Tap any days you’re booked. If you’re free, just confirm.</p>
                   <BusyCalendar value={draft.busyDates ?? []} onChange={(busyDates) => patch({ busyDates })} />
                 </div>
               )}
               <div className={step === 4 ? "sticky bottom-0 bg-background py-2" : undefined}>
                 <button type="submit" disabled={!canNext} className={PRIMARY}>
-                  {uploading ? "Uploading…" : step === AVAILABILITY_STEP ? "Confirm and finish" : "Continue"}
+                  {uploading ? "Uploading…" : step === AVAILABILITY_STEP
+                    ? draft.busyDates?.length ? "Confirm booked dates" : "I’m free"
+                    : "Continue"}
                 </button>
               </div>
-              {step === AVAILABILITY_STEP && (
-                <button type="button" onClick={() => finish()} className={OUTLINE}>Skip for now</button>
-              )}
               {step === 0 && !verified && (
                 <button type="button" onClick={() => go(3)} className="min-h-12 text-sm text-paper-dim underline">
                   Already started? Sign in with WhatsApp

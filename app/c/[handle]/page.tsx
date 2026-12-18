@@ -52,7 +52,7 @@ export default async function ShowcasePage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
       />
-      <Showcase creator={creator} reviews={reviews} url={url} acceptingBriefs={acceptingBriefs} />
+      <Showcase creator={creator} reviews={reviews} url={url} acceptingBriefs={acceptingBriefs} isDemo={isDemo} />
     </>
   );
 }

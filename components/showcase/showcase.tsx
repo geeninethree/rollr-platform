@@ -10,7 +10,7 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
-import { ArrowUpRight, BadgeCheck, Globe, Plus, Share2, Star } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Globe, ImageIcon, Plus, Share2, Star } from "lucide-react";
 import { NOT_TAKING_BOOKINGS } from "@/lib/plans";
 import { SendBriefDialog } from "@/components/inquiry/send-brief-dialog";
 import { creatorPhotoTransitionName } from "@/components/creators/creator-card";
@@ -248,11 +248,13 @@ export function Showcase({
   reviews,
   url,
   acceptingBriefs,
+  isDemo,
 }: {
   creator: CreatorCardModel;
   reviews: Review[];
   url: string;
   acceptingBriefs: boolean;
+  isDemo: boolean;
 }) {
   const reduce = useReducedMotion();
   const mode = hasService(creator, "shoot") ? "shoot" : "edit";
@@ -284,6 +286,7 @@ export function Showcase({
   const [shareOpen, setShareOpen] = useState(false);
   const [lb, setLb] = useState<LightboxState>(null);
   const [faqOpen, setFaqOpen] = useState<number | null>(0);
+  const [failedHero, setFailedHero] = useState<string>();
 
   // Pinned hero: full-bleed photo scales + crops into a framed gallery tile.
   const heroRef = useRef<HTMLDivElement>(null);
@@ -326,13 +329,20 @@ export function Showcase({
         <div className={cn("top-0 flex h-[100svh] items-center justify-center overflow-hidden", reduce ? "relative" : "sticky")}>
           <motion.div
             style={reduce ? undefined : { scale: heroScale, borderRadius: heroRadius }}
-            className="absolute inset-0 overflow-hidden will-change-transform"
+            className="absolute inset-0 overflow-hidden bg-line will-change-transform"
           >
+            <div aria-hidden="true" className="absolute inset-x-8 bottom-1/3 top-[12%] grid place-items-center border border-paper/15 sm:inset-x-16">
+              <ImageIcon className="h-12 w-12 text-paper/30" strokeWidth={1} />
+            </div>
             <motion.div
               style={{ ...(reduce ? {} : { scale: heroImgScale }), viewTransitionName: creatorPhotoTransitionName(creator.id) }}
               className="absolute inset-0"
             >
-              {hero && <Image src={hero} alt={`${creator.full_name} — featured work`} fill priority sizes="100vw" className="select-none object-cover" {...noSave} />}
+              {hero && hero !== failedHero && (
+                <Image src={hero} alt={`${creator.full_name} — featured work`} fill priority sizes="100vw"
+                  unoptimized={isDemo && hero.startsWith("https://images.unsplash.com/")}
+                  className="select-none object-cover" onError={() => setFailedHero(hero)} {...noSave} />
+              )}
             </motion.div>
             <motion.div style={reduce ? { opacity: 0.5 } : { opacity: dim }} className="absolute inset-0 bg-black" />
             <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 to-transparent" />

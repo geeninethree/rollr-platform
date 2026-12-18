@@ -253,7 +253,7 @@ export default function SupabaseSetupPage() {
               <code className="text-primary">
                 supabase/migrations/00014_security_hardening.sql
               </code>{" "}
-              — published-only listings, review token RPCs, brief/waitlist rate
+              — published-only listings, brief/waitlist rate
               limits
             </li>
             <li>
