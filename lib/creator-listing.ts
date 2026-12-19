@@ -28,7 +28,7 @@ import {
 /** First missing requirement for the WhatsApp signup path. The route checks photo receipts first. */
 export function onboardingPublishIssue(draft: OnboardingDraft, phoneVerified: boolean) {
   const rule = onboardingRule(draft);
-  if (!rule) return { step: 0, message: "Choose the work you do most." };
+  if (!rule) return { step: 0, message: "Choose at least one category for your work." };
   if (!draft.name.trim()) return { step: 1, message: "Add your name." };
   const { instagram, website } = parsePresence(draft.presence);
   if (!instagram && !website) return { step: 2, message: "Add your Instagram or website." };

@@ -16,7 +16,7 @@ export const SIGNUP_DONE_STEP = 7;
 
 export type OnboardingDraft = {
   roles: OnboardingRole[];
-  ruleId: string;
+  ruleIds: string[];
   name: string;
   city: string;
   area?: string;
@@ -43,7 +43,7 @@ export type OnboardingSnapshot = {
 };
 
 export const EMPTY_DRAFT: OnboardingDraft = {
-  roles: [], ruleId: "", name: "", city: CITIES[0].name, presence: "", handle: "",
+  roles: [], ruleIds: [], name: "", city: CITIES[0].name, presence: "", handle: "",
   photos: [], clips: [], editSample: "pairs", filmLink: "", price: "", submitted: false, step: 0,
 };
 
@@ -87,12 +87,19 @@ export function onboardingHandle(draft: OnboardingDraft) {
   return draft.handle || suggestHandle(draft.presence, draft.name);
 }
 
-export function onboardingRule(draft: OnboardingDraft) {
+export function onboardingRules(draft: OnboardingDraft) {
   const role = draft.roles[0];
-  if (!role) return undefined;
-  const rule = ruleById(draft.ruleId);
+  if (!role) return [];
   const rules = rulesForRole(role);
-  return rule?.role === role ? rule : rules.length === 1 ? rules[0] : undefined;
+  if (rules.length === 1) return rules;
+  return Array.from(new Set(draft.ruleIds)).flatMap((id) => {
+    const rule = ruleById(id);
+    return rule?.role === role ? [rule] : [];
+  });
+}
+
+export function onboardingRule(draft: OnboardingDraft) {
+  return onboardingRules(draft)[0];
 }
 
 export function onboardingGuide(rule: PortfolioRule) {
@@ -143,7 +150,12 @@ export function readOnboardingDraft(raw: unknown): OnboardingDraft {
       return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === day;
     }
   ))).sort() : undefined;
-  const rule = onboardingRule({ ...EMPTY_DRAFT, roles, ruleId: str(d.ruleId, 40) });
+  // Older drafts saved just the portfolio rule.
+  const rawRuleIds = Array.isArray(d.ruleIds) ? d.ruleIds : [d.ruleId];
+  const rules = onboardingRules({
+    ...EMPTY_DRAFT, roles, ruleIds: rawRuleIds.filter((id): id is string => typeof id === "string"),
+  });
+  const [rule] = rules;
   const city = CITIES.find(({ name }) => name === d.city || (name === "Bengaluru" && typeof d.city === "string" && d.city.toLowerCase() === "bangalore"))?.name ?? CITIES[0].name;
   const area = str(d.area, 100);
   const photoLimit = rule?.kind === "before_after" ? rule.max * 2 : rule?.kind === "photo" ? rule.max : 0;
@@ -155,7 +167,7 @@ export function readOnboardingDraft(raw: unknown): OnboardingDraft {
     return url && proof && /^[a-f0-9]{64}$/.test(fingerprint) ? [{ url, proof, fingerprint, name: str(p.name, 120) }] : [];
   });
   return {
-    roles, ruleId: rule?.id ?? "", name: str(d.name, 80),
+    roles, ruleIds: rules.map(({ id }) => id), name: str(d.name, 80),
     city,
     area: areasForCities([city]).includes(area) ? area : undefined,
     presence: str(d.presence, 1024), handle: normalizeHandle(str(d.handle, 80)),

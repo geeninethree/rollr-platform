@@ -2,14 +2,17 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { CreatorGrid } from "@/components/discover/creator-grid";
 import { SentenceSearch } from "@/components/discover/sentence-search";
 import { EmptyState } from "@/components/ui/empty-state";
 import { categoryBySlug, type CategorySlug } from "@/lib/categories";
-import { cityNames } from "@/lib/cities";
+import { CITIES } from "@/lib/cities";
 import { EMPTY_FILTERS, filterCreators } from "@/lib/filters";
-import { PLAN_COPY } from "@/lib/plans";
+import { PLAN_COPY, TRIAL_DAYS } from "@/lib/plans";
 import type { CreatorCardModel, SearchFilters } from "@/lib/types";
+
+const listingCities = new Intl.ListFormat("en-IN", { type: "disjunction" }).format(CITIES.map(({ name }) => name));
 
 /** One category's Contact Sheet: sentence search + photo-led grid. */
 export function CategoryView({
@@ -74,17 +77,31 @@ export function CategoryView({
         )}
       </section>
 
-      <div className="flex flex-col items-start justify-between gap-4 border-t border-border pt-8 sm:flex-row sm:items-center">
-        <p className="max-w-lg text-[15px] text-foreground/70">
-          Work in {cityNames}? {PLAN_COPY.short} Clients brief you first; your number stays private.
-        </p>
-        <Link
-          href="/start"
-          className="font-mono text-xs uppercase tracking-wider text-primary underline-offset-4 hover:underline"
-        >
-          List your work →
-        </Link>
-      </div>
+      <section aria-labelledby="directory-listing-title" className="border-y border-line bg-card px-5 py-6 sm:px-8 lg:p-10">
+        <div className="grid gap-5 pb-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+          <div>
+            <p className="editorial-meta mb-2 uppercase text-primary">For creators</p>
+            <h2 id="directory-listing-title" className="editorial-title text-balance">Work in {listingCities}?</h2>
+          </div>
+          <Link href="/list" className="editorial-action bg-primary text-primary-foreground hover:bg-primary/90">
+            List your work <ArrowUpRight size={18} aria-hidden />
+          </Link>
+        </div>
+        <dl className="grid divide-y divide-line border-y border-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="py-3 sm:pr-4">
+            <dt className="font-bold"><span className="font-mono">0%</span> commission</dt>
+            <dd className="mt-1 text-muted-foreground">Clients pay you directly.</dd>
+          </div>
+          <div className="py-3 sm:px-4">
+            <dt className="font-bold">Free for <span className="font-mono">{TRIAL_DAYS}</span> days</dt>
+            <dd className="mt-1 text-muted-foreground">No card needed.</dd>
+          </div>
+          <div className="py-3 sm:pl-4">
+            <dt className="font-bold">Your number stays private</dt>
+            <dd className="mt-1 text-muted-foreground">Clients brief you first.</dd>
+          </div>
+        </dl>
+      </section>
     </div>
   );
 }

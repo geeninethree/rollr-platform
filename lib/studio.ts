@@ -23,7 +23,7 @@ import type {
 } from "@/lib/types";
 import { CITIES } from "@/lib/cities";
 import {
-  onboardingGuide, onboardingHandle, onboardingPrice, onboardingRule, parsePresence,
+  onboardingGuide, onboardingHandle, onboardingPrice, onboardingRules, parsePresence,
   workLinks, type OnboardingDraft,
 } from "@/lib/onboarding";
 import { instagramUrl, parseWorkLink } from "@/lib/links";
@@ -193,10 +193,11 @@ export function draftToCreator(draft: StudioDraft): CreatorCardModel {
 }
 
 export function onboardingToStudio(draft: OnboardingDraft): StudioDraft {
-  const rule = onboardingRule(draft);
+  const rules = onboardingRules(draft);
+  const [rule] = rules;
   const presence = parsePresence(draft.presence);
   const price = onboardingPrice(draft.price);
-  const categories = rule?.categories ?? [];
+  const categories = Array.from(new Set(rules.flatMap((item) => item.categories)));
   const mode = rule?.role === "editor" ? "edit" : "shoot";
   const shootMedia: ShootMedium[] = [];
   if (draft.roles.includes("photographer")) shootMedia.push("photo");

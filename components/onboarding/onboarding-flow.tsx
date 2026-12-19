@@ -82,7 +82,19 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
   function selectRole(role: OnboardingRole) {
     const roles = draft.roles.includes(role) ? draft.roles.filter((value) => value !== role) : [...draft.roles, role];
     patch(roles[0] === draft.roles[0] ? { roles } : {
-      roles, ruleId: "", photos: [], clips: [], editSample: "pairs", filmLink: "", price: "", submitted: false,
+      roles, ruleIds: [], photos: [], clips: [], editSample: "pairs", filmLink: "", price: "", submitted: false,
+    });
+  }
+
+  function toggleCategory(id: string) {
+    patch((previous) => {
+      const ruleIds = previous.ruleIds.includes(id)
+        ? previous.ruleIds.filter((value) => value !== id)
+        : [...previous.ruleIds, id];
+      return {
+        ...previous, ruleIds, submitted: false,
+        ...(ruleIds[0] !== previous.ruleIds[0] && { photos: [], price: "" }),
+      };
     });
   }
 
@@ -220,13 +232,16 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
                     ))}
                   </div>
                   {roleRules.length > 1 && (
-                    <fieldset>
-                      <legend className="mb-2 text-sm text-paper-dim">What do you photograph most?</legend>
+                    <fieldset aria-describedby="signup-category-hint">
+                      <legend className="mb-1 font-semibold">What do you photograph?</legend>
+                      <p id="signup-category-hint" className="mb-3 text-sm text-paper-dim">
+                        Pick all that apply. Your first pick sets your portfolio requirements and price guide.
+                      </p>
                       <div className="flex flex-wrap gap-2">
                         {roleRules.map((item) => (
-                          <Chip key={item.id} picked={rule?.id === item.id} onClick={() => {
-                            if (item.id !== rule?.id) patch({ ruleId: item.id, photos: [], price: "", submitted: false });
-                          }}>{item.label}</Chip>
+                          <Chip key={item.id} picked={draft.ruleIds.includes(item.id)} onClick={() => toggleCategory(item.id)}>
+                            {item.label}
+                          </Chip>
                         ))}
                       </div>
                     </fieldset>

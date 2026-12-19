@@ -287,6 +287,15 @@
     line-height: 1;
     letter-spacing: -.025em;
   }
+  /* Scale the single-line label to its text column, with room for the arrow. */
+  .craft-title {
+    font-size: clamp(0rem, 11.5cqi, 2.625rem);
+    line-height: 1;
+    letter-spacing: -.025em;
+  }
+  .craft-title-lead {
+    font-size: clamp(0rem, 12.5cqi, 4.25rem);
+  }
   .profile-title {
     font-size: clamp(2.75rem, 11vw, 4rem);
     font-weight: 850;

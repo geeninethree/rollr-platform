@@ -58,22 +58,24 @@ export function HomeView({ creators }: { creators: CreatorCardModel[] }) {
           <h1 className="cover-title">
             <span>PHOTOGRAPHERS,</span>{" "}
             <span>VIDEOGRAPHERS</span>{" "}
-            <span className="text-primary">&amp; EDITORS</span>
+            <span>&amp; EDITORS</span>
           </h1>
           <p className="mt-6 max-w-[48ch] text-muted-foreground">
             Browse photographers, videographers and editors. Send a brief, then hear from them on WhatsApp if they accept. You pay them directly.
           </p>
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1">
-            <Link href={photo.href} className="editorial-action bg-primary text-primary-foreground">
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link href={photo.href} className="editorial-action bg-primary text-primary-foreground hover:bg-primary/90">
               Browse photographers <ArrowUpRight size={18} aria-hidden />
             </Link>
-            <div className="flex flex-wrap items-center gap-x-5">
-              {otherRoles.map((role) => (
-                <Link key={role.slug} href={role.href} className="inline-flex min-h-11 items-center text-sm font-semibold hover:text-primary">{role.label}</Link>
-              ))}
-            </div>
+            <Link href="/list" className="editorial-action border border-foreground/50 text-foreground hover:border-primary hover:text-primary">
+              List your work <ArrowUpRight size={18} aria-hidden />
+            </Link>
           </div>
-          <Link href="/start" className="mt-2 hidden min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground lg:inline-flex">List your work</Link>
+          <div className="mt-1 flex flex-wrap gap-x-5">
+            {otherRoles.map((role) => (
+              <Link key={role.slug} href={role.href} className="inline-flex min-h-11 items-center text-sm font-semibold hover:text-primary">{role.label}</Link>
+            ))}
+          </div>
         </div>
         {lead ? (
           <div className="relative min-w-0 lg:col-span-5">
@@ -91,22 +93,18 @@ export function HomeView({ creators }: { creators: CreatorCardModel[] }) {
         )}
       </section>
 
-      <section className="border-y border-line bg-card">
-        <div className="editorial-shell grid gap-5 py-7 md:grid-cols-[1fr_auto] md:items-center lg:py-9">
+      <section aria-labelledby="home-listing-title" className="bg-primary text-primary-foreground">
+        <div className="editorial-shell grid gap-5 py-9 md:grid-cols-[minmax(0,1fr)_auto] md:items-center lg:py-12">
           <div>
-            <p className="editorial-meta text-primary">For creators</p>
-            <h2 className="editorial-title mt-2">Keep 100% of the job.</h2>
-            <p className="mt-3 text-muted-foreground">
-              <span className="editorial-meta mr-2 whitespace-nowrap font-semibold uppercase text-primary">0% commission</span>{" "}
-              {PLAN_COPY.short} Briefs go straight to your inbox.
+            <p className="editorial-meta font-semibold uppercase text-primary-foreground">For creators</p>
+            <h2 id="home-listing-title" className="editorial-title mt-2">Keep 100% of the job.</h2>
+            <p className="mt-3 font-semibold">
+              <span className="font-mono">0%</span> commission. {PLAN_COPY.short}
             </p>
           </div>
-          <div className="flex flex-col items-center gap-1 sm:flex-row sm:gap-4">
-            <Link href="/start" className="editorial-action w-full bg-primary text-primary-foreground sm:w-auto">
-              List your work <ArrowUpRight size={18} aria-hidden />
-            </Link>
-            <Link href="/list" className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-semibold underline underline-offset-4 hover:text-primary">Plans &amp; details</Link>
-          </div>
+          <Link href="/list" className="editorial-action bg-background text-foreground hover:bg-card focus-visible:ring-background focus-visible:ring-offset-primary">
+            List your work <ArrowUpRight size={18} aria-hidden />
+          </Link>
         </div>
       </section>
 
