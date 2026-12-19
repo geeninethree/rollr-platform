@@ -13,7 +13,7 @@ const config: Config = {
       sm: "var(--radius-sm)",
       DEFAULT: "var(--radius)",
       md: "var(--radius)",
-      lg: "14px",
+      lg: "var(--radius)",
       xl: "var(--radius-lg)",
       "2xl": "var(--radius-lg)",
       "3xl": "var(--radius-lg)",
@@ -68,7 +68,7 @@ const config: Config = {
           "5": "hsl(var(--chart-5))",
         },
       },
-            fontFamily: {
+      fontFamily: {
         sans: ["var(--font-archivo)", "ui-sans-serif", "system-ui", "sans-serif"],
         display: ["var(--font-archivo)", "ui-sans-serif", "system-ui", "sans-serif"],
         mono: ["var(--font-jetbrains)", "ui-monospace", "SFMono-Regular", "monospace"],
@@ -76,12 +76,7 @@ const config: Config = {
       transitionTimingFunction: {
         "out-expo": "cubic-bezier(0.16, 1, 0.3, 1)",
       },
-      keyframes: {
-        ticker: { from: { transform: "translateX(0)" }, to: { transform: "translateX(-50%)" } },
-      },
-      animation: {
-        ticker: "ticker 40s linear infinite",
-      },
+
     },
   },
   plugins: [require("tailwindcss-animate")],

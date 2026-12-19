@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { CreatorGrid } from "@/components/discover/creator-grid";
 import { SentenceSearch } from "@/components/discover/sentence-search";
-import { Reveal } from "@/components/motion/reveal";
 import { EmptyState } from "@/components/ui/empty-state";
 import { categoryBySlug, type CategorySlug } from "@/lib/categories";
 import { cityNames } from "@/lib/cities";
@@ -31,7 +30,7 @@ export function CategoryView({
   );
 
   return (
-    <div className="space-y-12 pb-24 pt-6 sm:space-y-16 sm:pt-8">
+    <div className="space-y-8 pb-28 pt-8 lg:space-y-10 lg:pt-12">
       <SentenceSearch
         category={category}
         filters={filters}
@@ -42,16 +41,9 @@ export function CategoryView({
 
       <section
         id="directory-results"
-        className="scroll-mt-24 space-y-6"
+        className="space-y-6"
         aria-label={`${category.label} contact sheet`}
       >
-        <div className="flex items-end justify-between gap-3 border-b border-border pb-3">
-          <h2 className="text-2xl sm:text-3xl">{category.label}</h2>
-          <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-            Contact sheet · {creators.length}
-          </span>
-        </div>
-
         {error && (
           <p className="border border-destructive/50 px-4 py-3 text-sm text-foreground/85">
             {error}
@@ -82,7 +74,7 @@ export function CategoryView({
         )}
       </section>
 
-      <Reveal className="flex flex-col items-start justify-between gap-4 border-t border-border pt-8 sm:flex-row sm:items-center">
+      <div className="flex flex-col items-start justify-between gap-4 border-t border-border pt-8 sm:flex-row sm:items-center">
         <p className="max-w-lg text-[15px] text-foreground/70">
           Work in {cityNames}? {PLAN_COPY.short} Clients brief you first; your number stays private.
         </p>
@@ -92,7 +84,7 @@ export function CategoryView({
         >
           List your work →
         </Link>
-      </Reveal>
+      </div>
     </div>
   );
 }

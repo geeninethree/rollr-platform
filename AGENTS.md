@@ -2,8 +2,8 @@
 
 Read **DESIGN.md** before touching any UI. It is the source of truth for colours, type, radius, motion and copy.
 
-- Stack: Next.js 14 App Router, Tailwind, shadcn-style components in `components/ui`, Supabase, `motion/react`.
-- Use tokens: Tailwind colours `ink/paper/amber/grease/line`, `lib/motion.ts` springs/durations. No new accents, no radius >4px, no glows/glass/heavy shadows.
+- Stack: Next.js 15 App Router, Tailwind, shadcn-style components in `components/ui`, Supabase, `motion/react`.
+- Use tokens: Tailwind colours `ink/paper/amber/grease/line`, `lib/motion.ts` springs/durations. No new accents, 12px controls, 16px media and panels, pill chips, no glows/glass/heavy shadows.
 - Copy: "photographers" (never "shooters"). Internal identifiers like `shootersOnly` / `ServiceMode "shoot"` stay.
 - Price model: packages only; show one "Starts from ₹X" (`lib/pricing.ts#startsFrom`).
 - Config lives in `lib/plans.ts`, `lib/portfolio-rules.ts`, `lib/categories.ts`, `lib/budget.ts`, `lib/payment-split.ts`. Change numbers there, not in components.

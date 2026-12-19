@@ -15,11 +15,9 @@ export function sameCity(a: string, b: string): boolean {
 }
 
 
-export const TICKER_AREAS = [
-  "Colaba", "Fort", "Worli", "Lower Parel", "Dadar", "Bandra", "Khar",
-  "Santacruz", "Juhu", "Andheri", "Powai", "BKC", "Goregaon", "Malad",
-  "Borivali", "Chembur", "Ghatkopar", "Thane", "Vashi", "Navi Mumbai",
-];
+export function displayCity(label: string): string {
+  return label.replace(/\bbangalore\b/gi, CITIES[1].name);
+}
 
 /**
  * Mumbai / MMR areas — individual suburbs for search + portfolio.

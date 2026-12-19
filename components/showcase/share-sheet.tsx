@@ -51,8 +51,8 @@ export function ShareSheet({
       header={
         <div className="border-b border-border px-5 pb-4 pt-3 sm:px-6 sm:pt-6">
           {!downloadsOnly && <p className="text-overline text-primary">Share</p>}
-          <h2 id="share-title" className="mt-1 text-2xl">{downloadsOnly ? "QR & story image" : "Share this page"}</h2>
-          <p className="mt-1 truncate font-mono text-xs text-foreground/60">{url.replace(/^https?:\/\//, "")}</p>
+          <h2 id="share-title" className="editorial-title mt-1">{downloadsOnly ? "QR & story image" : "Share this page"}</h2>
+          <p className="mt-1 break-all editorial-meta">{url.replace(/^https?:\/\//, "")}</p>
         </div>
       }
     >
@@ -78,7 +78,7 @@ export function ShareSheet({
           </a>
         </Button>
         </>}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <Button asChild={Boolean(qr)} variant="outline" className="h-12 justify-start" disabled={!qr}>
             {qr ? <a href={qr} download={`rollr-${handle}-qr.png`}>
               <QrCode /> QR code

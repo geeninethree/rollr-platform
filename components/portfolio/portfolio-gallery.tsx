@@ -41,7 +41,7 @@ export function PortfolioGallery({
   if (modeWorks.length === 0) {
     return (
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold tracking-tight">Portfolio</h2>
+        <h2 className="editorial-title">Portfolio</h2>
         <div className="rounded-xl border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
           No portfolio pieces for this tab yet.
         </div>
@@ -58,7 +58,7 @@ export function PortfolioGallery({
     <section className="min-w-0 space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold tracking-tight">Portfolio</h2>
+          <h2 className="editorial-title">Portfolio</h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
             {modeWorks.length} pieces · tap to enlarge
           </p>
@@ -69,8 +69,9 @@ export function PortfolioGallery({
               key={f.id}
               type="button"
               onClick={() => setFilter(f.id)}
+              aria-pressed={filter === f.id}
               className={cn(
-                "rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors",
+                "min-h-11 rounded-full border px-3 text-xs font-medium transition-colors",
                 filter === f.id
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-secondary text-muted-foreground hover:text-foreground"
@@ -82,7 +83,7 @@ export function PortfolioGallery({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-6 sm:gap-4">
         {filtered.map((item, i) => (
           <button
             key={item.id}
@@ -91,17 +92,17 @@ export function PortfolioGallery({
               setIndex(modeWorks.findIndex((w) => w.id === item.id));
               setOpen(true);
             }}
-            className="media-frame group relative aspect-[4/5] min-w-0 overflow-hidden rounded-xl bg-secondary text-left shadow-lg shadow-black/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:rounded-2xl"
+            className={cn("media-frame min-w-0 rounded-xl bg-card text-left", i === 0 ? "col-span-full aspect-[3/2]" : "aspect-[4/5] sm:col-span-2")}
           >
             <Image
               src={item.url}
               alt={item.title || `${creatorName} work ${i + 1}`}
               fill
-              sizes="(max-width: 640px) 50vw, 33vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+              sizes={i === 0 ? "(min-width: 1024px) 65vw, 92vw" : "(min-width: 640px) 31vw, 45vw"}
+              className="object-cover"
               unoptimized={item.url.includes("supabase.co")}
             />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent p-2.5 pt-8 sm:p-3 sm:pt-10">
+            <div className="absolute inset-x-0 bottom-0 bg-ink p-2.5 sm:p-3">
               <div className="flex flex-wrap gap-1">
                 {item.is_featured && (
                   <Badge className="h-5 bg-primary/90 px-1.5 text-[9px] text-primary-foreground hover:bg-primary/90">

@@ -72,7 +72,7 @@ export function Lightbox({
         >
           <motion.div
             aria-hidden="true"
-            className="absolute inset-0 bg-black/95"
+            className="absolute inset-0 bg-ink"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -86,7 +86,7 @@ export function Lightbox({
             dragSnapToOrigin
             dragElastic={0.5}
             onDragEnd={onDragEnd}
-            className="relative h-[82svh] w-[94vw] max-w-6xl cursor-grab touch-none active:cursor-grabbing"
+            className="relative h-[82svh] w-[94vw] max-w-6xl touch-none motion-safe:cursor-grab motion-safe:active:cursor-grabbing"
           >
             <AnimatePresence initial={false} mode="popLayout">
               <motion.div

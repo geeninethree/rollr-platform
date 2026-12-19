@@ -1,132 +1,37 @@
-"use client";
-
-import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
-import { DIRECTORY_CATEGORIES, type CategoryDef } from "@/lib/categories";
-import { pressScale, spring } from "@/lib/motion";
-import { cn } from "@/lib/utils";
+import { ArrowUpRight } from "lucide-react";
+import { FramePreview, type PreviewFrame } from "@/components/portfolio/frame-preview";
+import type { CategoryDef } from "@/lib/categories";
 
-/**
- * Compact segmented chooser for category pages. Lives in the
- * (directory) layout so it persists across routes and the amber
- * highlight slides between Photographers / Videographers / Editors.
- */
-export function CategoryTabs() {
-  const pathname = usePathname();
-  const reduce = useReducedMotion();
+export function CategoryChooser({ entries }: { entries: { category: CategoryDef; frames: PreviewFrame[]; pair?: PreviewFrame[] }[] }) {
   return (
-    <nav
-      aria-label="Category"
-      className="no-scrollbar -mx-4 flex overflow-x-auto px-4 sm:mx-0 sm:px-0"
-    >
-      <div className="flex rounded-full border border-border">
-        {DIRECTORY_CATEGORIES.map((c) => {
-          const active = pathname.startsWith(c.href);
-          return (
-            <Link
-              key={c.slug}
-              href={c.href}
-              scroll={false}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "relative flex min-h-11 items-center gap-2 whitespace-nowrap px-3 py-2.5 text-sm font-semibold transition-colors duration-200 motion-safe:active:scale-[0.97] sm:px-5",
-                active
-                  ? "text-primary-foreground"
-                  : "text-foreground/60 hover:text-foreground"
-              )}
-            >
-              {active && (
-                <motion.span
-                  layoutId={reduce ? undefined : "category-highlight"}
-                  transition={spring.snappy}
-                  className="absolute inset-0 rounded-full bg-primary"
-                />
-              )}
-              <span
-                className={cn(
-                  "relative font-mono text-[10px]",
-                  active ? "text-primary-foreground/70" : "text-primary"
-                )}
-              >
-                {c.frame}
-              </span>
-              <span className="relative">{c.label}</span>
-            </Link>
-          );
-        })}
-      </div>
-    </nav>
-  );
-}
-
-/**
- * Big chooser for the home page: three equal frames. Hover/focus slides
- * the amber frame-edge between them; press scales to 0.97.
- */
-export function CategoryChooser({
-  covers,
-}: {
-  covers: Partial<Record<CategoryDef["slug"], string>>;
-}) {
-  const reduce = useReducedMotion();
-  const [hover, setHover] = useState<string | null>(null);
-  return (
-    <div
-      className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4"
-      onMouseLeave={() => setHover(null)}
-    >
-      {DIRECTORY_CATEGORIES.map((c) => {
-        const on = hover === c.slug;
-        return (
-          <motion.div
-            key={c.slug}
-            whileTap={reduce ? undefined : { scale: pressScale }}
-            transition={spring.press}
-          >
-            <Link
-              href={c.href}
-              onMouseEnter={() => setHover(c.slug)}
-              onFocus={() => setHover(c.slug)}
-              className="group relative block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              <div className="relative flex items-stretch gap-0 overflow-hidden rounded-xl border border-border bg-card sm:block">
-                <div className="media-frame relative aspect-square w-28 shrink-0 bg-secondary sm:aspect-[4/3] sm:w-full">
-                  {covers[c.slug] && (
-                    <Image
-                      src={covers[c.slug]!}
-                      alt=""
-                      fill
-                      sizes="(max-width: 640px) 112px, 33vw"
-                      className="object-cover grayscale-[35%] transition-[filter,transform] duration-300 ease-out-expo group-hover:grayscale-0 motion-safe:group-hover:scale-[1.02]"
-                      priority
-                    />
-                  )}
-                </div>
-                <div className="flex min-w-0 flex-1 flex-col justify-center p-4 [container-type:inline-size] sm:p-5">
-                  <span className="frame-no">{c.frame}</span>
-                  <span className="display-xl mt-1 text-[clamp(1rem,11cqi,2.4rem)] text-foreground [overflow-wrap:anywhere] sm:text-[3.2rem]">
-                    {c.label}
-                  </span>
-                  <span className="mt-2 text-[13px] text-foreground/60">
-                    {c.blurb}
-                  </span>
-                </div>
+    <section className="editorial-shell editorial-spread border-t border-line">
+      <h2 className="editorial-title mb-8">Browse by craft</h2>
+      <div className="divide-y divide-line border-y border-line">
+        {entries.map(({ category, frames, pair }, index) => (
+          <article key={category.slug} className={index === 0 ? "grid gap-5 py-6 lg:grid-cols-12 lg:items-center" : "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-5 sm:gap-6"}>
+            <div className={index === 0 ? "lg:col-span-4" : "min-w-0"}>
+              <h3 className={index === 0 ? "editorial-title" : "text-2xl sm:text-4xl"}>
+                <Link href={category.href} className="inline-flex min-h-11 items-center gap-2 break-words hover:text-primary">
+                  {category.label} <ArrowUpRight className="size-[0.55em] shrink-0" aria-hidden />
+                </Link>
+              </h3>
+              <p className="mt-1 max-w-sm text-muted-foreground">{category.blurb}</p>
+            </div>
+            {pair ? (
+              <div className="grid w-28 grid-cols-2 gap-1 sm:w-56 sm:gap-2 lg:w-72">
+                {pair.map((frame) => (
+                  <FramePreview key={frame.caption} frames={[frame]} aspect="aspect-square" sizes="(min-width: 640px) 140px, 56px" />
+                ))}
               </div>
-              {on && (
-                <motion.span
-                  layoutId={reduce ? undefined : "chooser-highlight"}
-                  transition={spring.snappy}
-                  className="pointer-events-none absolute -inset-[3px] rounded-xl border-[3px] border-primary"
-                  aria-hidden
-                />
-              )}
-            </Link>
-          </motion.div>
-        );
-      })}
-    </div>
+            ) : frames.length > 0 && (
+              <div className={index === 0 ? "min-w-0 lg:col-span-8" : "w-24 sm:w-56 lg:w-72"}>
+                <FramePreview frames={index === 0 && frames.length > 1 ? [...frames.slice(1), frames[0]] : frames} aspect={index === 0 ? "aspect-[3/2]" : "aspect-[4/3] sm:aspect-video"} sizes={index === 0 ? "(min-width: 1024px) 60vw, 92vw" : "(min-width: 640px) 290px, 96px"} loupe={index === 0} />
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }

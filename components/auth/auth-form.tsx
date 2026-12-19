@@ -356,7 +356,7 @@ export function AuthForm({
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Your name"
-              className="bg-background/50"
+              className="min-h-12 bg-background text-base"
               autoComplete="name"
             />
           </div>
@@ -407,7 +407,7 @@ export function AuthForm({
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@email.com"
-          className="bg-background/50"
+          className="min-h-12 bg-background text-base"
           autoComplete="email"
         />
       </div>
@@ -426,7 +426,7 @@ export function AuthForm({
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="••••••••"
-          className="bg-background/50"
+          className="min-h-12 bg-background text-base"
           autoComplete={mode === "signup" ? "new-password" : "current-password"}
           minLength={6}
           formNoValidate={false}
@@ -470,7 +470,7 @@ export function AuthForm({
         </Button>
       )}
 
-      <Button type="submit" className="w-full font-semibold" disabled={loading}>
+      <Button type="submit" className="min-h-12 w-full font-semibold" disabled={loading}>
         {loading ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />

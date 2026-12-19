@@ -25,13 +25,13 @@ export function ShortlistBar() {
           animate={{ y: 0, opacity: 1 }}
           exit={reduce ? undefined : { y: 80, opacity: 0 }}
           transition={spring.sheet}
-          className="fixed inset-x-3 bottom-[calc(72px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center justify-between gap-3 border border-border bg-background px-4 py-3 md:bottom-6"
+          className="shortlist-bar fixed inset-x-3 bottom-[calc(72px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md flex-wrap items-center justify-between gap-3 rounded-xl border border-input bg-background px-4 py-3 lg:bottom-6"
         >
           <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider">
             <Heart className="h-4 w-4 fill-grease text-grease" />
             Shortlist {s.handles.length}/{SHORTLIST_MAX}
           </span>
-          <a href={href} className="flex min-h-11 items-center bg-primary px-4 text-sm font-bold text-primary-foreground motion-safe:active:scale-[0.97]">
+          <a href={href} className="flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-bold text-primary-foreground motion-safe:active:scale-[0.97]">
             Share with family
           </a>
         </motion.div>

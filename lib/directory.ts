@@ -1,4 +1,4 @@
-import { CITIES } from "@/lib/cities";
+import { CITIES, displayCity } from "@/lib/cities";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   computeQualityScore,
@@ -164,8 +164,8 @@ export function rowToCreatorCard(row: Row): CreatorCardModel {
     avatar_url: profile?.avatar_url || null,
     bio: row.bio,
     starting_price: fromPrice,
-    cities: row.cities?.length ? row.cities : [CITIES[0].name],
-    sub_regions: row.sub_regions || [],
+    cities: row.cities?.length ? row.cities.map(displayCity) : [CITIES[0].name],
+    sub_regions: (row.sub_regions || []).map(displayCity),
     categories,
     is_featured: Boolean(row.is_featured),
     sub_status: (row.sub_status as SubscriptionStatus) || "inactive",

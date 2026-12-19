@@ -28,7 +28,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Tabs"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="mobile-tabs fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <ul className="grid h-16 grid-cols-5">
         {TABS.map(({ href, label, icon: Icon, match }) => {
@@ -37,6 +37,7 @@ export function MobileTabBar() {
             <li key={href} className="relative">
               <Link
                 href={href}
+                aria-label={label === "Photo" ? "Photographers" : label === "Video" ? "Videographers" : undefined}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex h-full flex-col items-center justify-center gap-1 text-[10px] font-semibold uppercase tracking-wider transition-colors duration-200 motion-safe:active:scale-[0.97]",

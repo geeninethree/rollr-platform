@@ -31,14 +31,10 @@ const publicLinks = [
     label: "Editors",
     match: (p: string) => p.startsWith("/editors"),
   },
-  {
-    href: "/job-board",
-    label: "Job Board",
-    match: (p: string) => p.startsWith("/job-board"),
-  },
 ];
 
 const creatorLinks = [
+  { href: "/job-board", label: "Job board", desc: "Browse open jobs" },
   { href: "/list", label: "List your work", desc: `${TRIAL_DAYS} days free, then ${PLAN_COPY.price}` },
   { href: "/studio", label: "Portfolio", desc: "Build your listing" },
   {
@@ -56,6 +52,7 @@ const creatorLinks = [
 ];
 
 const creatorLinksSignedIn = [
+  { href: "/job-board", label: "Job board", desc: "Browse open jobs" },
   { href: "/studio", label: "Portfolio", desc: "Build your listing" },
   { href: "/tools", label: "Business kit", desc: "Quotes · invoices · more" },
   { href: "/invoices", label: "Invoices", desc: "Bill clients" },
@@ -167,8 +164,17 @@ export function Navbar() {
         setCreatorsOpen(false);
       }
     };
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setCreatorsOpen(false);
+      creatorsRef.current?.querySelector("button")?.focus();
+    };
     document.addEventListener("mousedown", onDoc);
-    return () => document.removeEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onEscape);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("keydown", onEscape);
+    };
   }, [creatorsOpen]);
 
   const onList = pathname.startsWith("/list");
@@ -192,11 +198,11 @@ export function Navbar() {
   const menuLinks = (user && isCreator ? creatorLinksSignedIn : creatorLinks);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/95">
-      <div className="page-shell flex h-12 items-center justify-between gap-3">
+    <header className="sticky top-0 z-50 border-b border-line bg-background">
+      <div className="editorial-shell flex h-16 items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-5">
           <Logo size="sm" />
-          <nav className="hidden items-center md:flex" aria-label="Main">
+          <nav className="hidden h-16 items-center lg:flex" aria-label="Main">
             {publicLinks.map((link) => {
               const active = link.match(pathname);
               return (
@@ -205,8 +211,8 @@ export function Navbar() {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative px-3 py-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors duration-200",
-                    active ? "text-foreground" : "text-foreground/55 hover:text-foreground"
+                    "relative inline-flex h-full items-center px-3 text-[13px] font-semibold whitespace-nowrap transition-colors duration-200",
+                    active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {link.label}
@@ -214,21 +220,29 @@ export function Navbar() {
                     <motion.span
                       layoutId={reduce ? undefined : "nav-underline"}
                       transition={spring.snappy}
-                      className="absolute inset-x-3 bottom-0 h-[2px] bg-primary"
+                      className="absolute bottom-0 left-3 h-0.5 w-7 bg-primary"
                     />
                   )}
                 </Link>
               );
             })}
+            {!showInbox && (
+              <Link href="/my-briefs" aria-current={pathname.startsWith("/my-briefs") ? "page" : undefined} className="relative inline-flex h-full items-center px-3 text-[13px] font-semibold text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground">
+                My briefs
+                {pathname.startsWith("/my-briefs") && <span className="absolute bottom-0 left-3 h-0.5 w-7 bg-primary" />}
+              </Link>
+            )}
             {showInbox && (
               <Link
                 href="/inbox"
+                aria-current={inboxActive ? "page" : undefined}
                 className={cn(
-                  "inline-flex items-center gap-1.5 px-3 py-3.5 text-[13px] font-semibold",
-                  inboxActive ? "text-foreground" : "text-foreground/55 hover:text-foreground"
+                  "relative inline-flex h-full items-center gap-1.5 px-3 text-[13px] font-semibold",
+                  inboxActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 Inbox
+                {inboxActive && <span className="absolute bottom-0 left-3 h-0.5 w-7 bg-primary" />}
                 {pending > 0 && (
                   <span className="inline-flex h-4 min-w-4 items-center justify-center bg-grease px-1 font-mono text-[10px] text-foreground">
                     {pending}
@@ -236,18 +250,19 @@ export function Navbar() {
                 )}
               </Link>
             )}
-            <div className="relative" ref={creatorsRef}>
+            <div className="relative h-full" ref={creatorsRef}>
               <button
                 type="button"
                 onClick={() => setCreatorsOpen((v) => !v)}
                 className={cn(
-                  "inline-flex items-center gap-1 px-3 py-3.5 text-[13px] font-semibold transition-colors",
-                  creatorsActive || creatorsOpen ? "text-foreground" : "text-foreground/55 hover:text-foreground"
+                  "inline-flex h-full items-center gap-1 px-3 text-[13px] font-semibold transition-colors",
+                  creatorsActive || creatorsOpen ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                 )}
                 aria-expanded={creatorsOpen}
-                aria-haspopup="menu"
+                aria-controls="creator-nav"
               >
                 For creators
+                {creatorsActive && <span className="absolute bottom-0 left-3 h-0.5 w-7 bg-primary" />}
                 <ChevronDown
                   className={cn("h-3.5 w-3.5 opacity-70 transition-transform duration-200", creatorsOpen && "rotate-180")}
                 />
@@ -255,18 +270,17 @@ export function Navbar() {
               <AnimatePresence>
                 {creatorsOpen && (
                   <motion.div
-                    role="menu"
+                    id="creator-nav"
                     initial={reduce ? false : { opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={reduce ? undefined : { opacity: 0, y: -4 }}
                     transition={{ duration: duration.fast, ease: ease.out }}
-                    className="absolute left-0 top-full z-50 w-64 border border-border bg-card py-1"
+                    className="absolute right-0 top-full z-50 w-64 rounded-xl border border-line bg-card py-1"
                   >
                     {menuLinks.map((item) => (
                       <Link
                         key={item.href}
                         href={item.href}
-                        role="menuitem"
                         className="flex flex-col px-3 py-2.5 transition-colors hover:bg-foreground/[0.05]"
                         onClick={() => setCreatorsOpen(false)}
                       >
@@ -281,8 +295,7 @@ export function Navbar() {
                           <Link
                             key={item.href}
                             href={item.href}
-                            role="menuitem"
-                            className="flex flex-col px-3 py-2.5 transition-colors hover:bg-foreground/[0.05]"
+                                className="flex flex-col px-3 py-2.5 transition-colors hover:bg-foreground/[0.05]"
                             onClick={() => setCreatorsOpen(false)}
                           >
                             <span className="text-sm font-semibold text-foreground">{item.label}</span>
@@ -312,7 +325,7 @@ export function Navbar() {
                 asChild
                 size="sm"
                 variant="outline"
-                className={cn(onList && "border-primary text-primary")}
+                className={cn("lg:hidden", onList && "border-primary text-primary")}
               >
                 <Link href="/start">List your work</Link>
               </Button>
@@ -320,7 +333,7 @@ export function Navbar() {
           )}
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center text-foreground/80 transition-transform active:scale-[0.94] md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center text-foreground/80 transition-transform active:scale-[0.94] lg:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
@@ -338,13 +351,16 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? undefined : { opacity: 0, y: -6 }}
             transition={{ duration: duration.fast, ease: ease.out }}
-            className="border-t border-border bg-background md:hidden"
+            className="border-t border-border bg-background lg:hidden"
           >
-            <ul className="page-shell flex flex-col py-2">
-              <li>
-                <Link href="/job-board" className={MENU_ITEM}>Job board</Link>
-              </li>
-              {showInbox && (
+            <ul className="editorial-shell flex max-h-[calc(100svh-8.5rem)] flex-col overflow-y-auto py-2">
+              {!showInbox && (
+              <Link href="/my-briefs" aria-current={pathname.startsWith("/my-briefs") ? "page" : undefined} className="relative inline-flex h-full items-center px-3 text-[13px] font-semibold text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground">
+                My briefs
+                {pathname.startsWith("/my-briefs") && <span className="absolute bottom-0 left-3 h-0.5 w-7 bg-primary" />}
+              </Link>
+            )}
+            {showInbox && (
                 <li>
                   <Link href="/inbox" className={cn(MENU_ITEM, "flex items-center justify-between")}>
                     Inbox

@@ -6,6 +6,8 @@
 import type { Transition } from "motion/react";
 
 export const spring = {
+  story: { stiffness: 145, damping: 23, mass: 1 },
+  magnetic: { stiffness: 350, damping: 30 },
   /** Default UI spring: chips, highlights, cards settling. */
   snappy: { type: "spring", stiffness: 380, damping: 32, mass: 1 } as Transition,
   /** Sheets, dialogs, larger surfaces. */
@@ -29,10 +31,3 @@ export const ease = {
 };
 
 export const pressScale = 0.97;
-
-/** Scroll reveal: gentle fade-up with blur-to-sharp. */
-export const reveal = {
-  hidden: { opacity: 0, y: 12 },
-  shown: { opacity: 1, y: 0 },
-  transition: { duration: duration.slow, ease: ease.out },
-} as const;

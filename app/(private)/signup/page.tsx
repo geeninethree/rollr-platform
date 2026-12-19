@@ -2,8 +2,6 @@ import Link from "next/link";
 import { PLAN_COPY } from "@/lib/plans";
 import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth/auth-form";
-import { Logo } from "@/components/brand/logo";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getSessionUser } from "@/lib/auth";
 import { ensureCreatorRole } from "@/lib/creator-listing";
 import { claimRecruiterPath } from "@/lib/roles";
@@ -60,19 +58,18 @@ export default async function SignupPage({ searchParams: query }: PageProps) {
         : undefined;
 
   return (
-    <div className="bg-grid-fade min-h-[70vh]">
-      <div className="mx-auto flex max-w-md flex-col gap-8 px-4 py-16 sm:px-6">
-        <div className="flex flex-col items-center gap-3 text-center">
-          <Logo href="/" size="lg" />
+    <div className="editorial-shell">
+      <div className="mx-auto flex max-w-[560px] flex-col gap-6 py-12 sm:py-16">
+        <div className="border-b border-line pb-6">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-white">
+            <h1 className="editorial-title">
               {asCreator
                 ? "Sign up as creator"
                 : asRecruiter
                   ? "Sign up as recruiter"
                   : "Create your account"}
             </h1>
-            <p className="mt-1.5 text-sm text-white/40">
+            <p className="mt-3 text-muted-foreground">
               {asCreator
                 ? PLAN_COPY.long
                 : asRecruiter
@@ -82,21 +79,16 @@ export default async function SignupPage({ searchParams: query }: PageProps) {
           </div>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base text-white">Sign up</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <div className="rounded-xl border border-line bg-card p-5 sm:p-8">
             <AuthForm
               mode="signup"
               next={next}
               referralCode={searchParams?.ref}
               defaultRole={defaultRole}
             />
-          </CardContent>
-        </Card>
+        </div>
 
-        <p className="text-center text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           <Link href="/" className="hover:text-primary">
             ← Back to directory
           </Link>

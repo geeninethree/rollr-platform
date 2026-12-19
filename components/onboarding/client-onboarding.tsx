@@ -115,14 +115,14 @@ export function ClientOnboarding({ onVerified }: { onVerified: () => void }) {
   }
 
   return (
-    <div className="mx-auto max-w-lg space-y-6 py-4">
+    <div className="mx-auto max-w-[560px] space-y-6 py-4">
       <div className="h-[3px] bg-line" aria-hidden="true">
         <motion.div className="h-full origin-left bg-primary" animate={{ scaleX: (step + 1) / 3 }}
           initial={false} transition={reduce ? { duration: 0 } : spring.sheet} />
       </div>
       <motion.section key={step} initial={reduce ? false : { opacity: 0, x: 12 }}
         animate={{ opacity: 1, x: 0 }} transition={reduce ? { duration: 0 } : spring.sheet}>
-        <h2 id={questionId} ref={heading} tabIndex={-1} className="display-xl text-3xl sm:text-5xl">
+        <h2 id={questionId} ref={heading} tabIndex={-1} className="editorial-title">
           {["What’s your name?", "What’s your WhatsApp number?", "Verify your number"][step]}
         </h2>
         {attempt ? (
@@ -145,7 +145,7 @@ export function ClientOnboarding({ onVerified }: { onVerified: () => void }) {
         ) : (
           <form className="mt-4 space-y-4" onSubmit={(event) => void next(event)}>
             <input aria-labelledby={questionId} required maxLength={step === 0 ? 80 : 32}
-              className="h-16 w-full border-b-2 border-line bg-transparent text-xl font-semibold outline-none focus:border-primary"
+              className="min-h-12 w-full rounded-md border border-input bg-card px-3 text-base outline-none focus:border-primary"
               type={step === 0 ? "text" : "tel"} autoComplete={step === 0 ? "name" : "tel"}
               value={step === 0 ? name : phone}
               onChange={(event) => (step === 0 ? setName : setPhone)(event.target.value)} />

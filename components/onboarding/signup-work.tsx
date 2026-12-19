@@ -72,7 +72,7 @@ export function SignupWork({ draft, rule, patch, busy, onBusy }: {
     }
   }
 
-  const linkClass = "block min-h-12 w-full rounded-md border border-line bg-transparent px-3 outline-none focus:border-primary";
+  const linkClass = "block min-h-12 w-full rounded-md border border-input bg-card px-3 text-base outline-none focus:border-primary";
 
   return (
     <div className="space-y-4">
@@ -120,7 +120,7 @@ export function SignupWork({ draft, rule, patch, busy, onBusy }: {
           <input ref={files} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
             multiple hidden onChange={(event) => { void upload(event.target.files); event.target.value = ""; }} />
           {(draft.photos.length > 0 || queue.length > 0) && (
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-3 gap-2 rounded-xl border border-line bg-card p-2 sm:grid-cols-4">
               {draft.photos.map((photo, index) => (
                 <div key={photo.url} className="relative aspect-square overflow-hidden bg-secondary">
                   <Image src={photo.url} alt={photo.name} fill unoptimized sizes="120px" className="object-cover" />

@@ -1,16 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Image from "next/image";
 import { CoverImage } from "@/components/ui/media-frame";
 import Link from "next/link";
 import {
   ArrowLeft,
   Clapperboard,
-  Clock3,
   Lock,
-  MapPin,
-  Star,
   Video,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -30,13 +26,10 @@ import {
   priceLabelFrom,
 } from "@/lib/format";
 import { packagesForMode } from "@/lib/pricing";
-import { CITIES } from "@/lib/cities";
+import { CITIES, displayCity } from "@/lib/cities";
 import { coverForMode, workCount } from "@/lib/portfolio";
-import { creatorPhotoTransitionName } from "@/components/creators/creator-card";
 import type { BriefType, CreatorCardModel, ServiceMode } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { motion } from "motion/react";
-import { spring } from "@/lib/motion";
 
 type CreatorProfileProps = {
   creator: CreatorCardModel;
@@ -94,7 +87,7 @@ export function CreatorProfile({ creator, initialTab, from }: CreatorProfileProp
 
   return (
     <div>
-      <div className="page-shell py-6 sm:py-8">
+      <div className="editorial-shell py-6 sm:py-8">
         <Button
           asChild
           variant="ghost"
@@ -107,178 +100,34 @@ export function CreatorProfile({ creator, initialTab, from }: CreatorProfileProp
           </Link>
         </Button>
 
-        {/* Cover — image only on mobile so nothing clips; identity sits below */}
-        <div className="relative mb-4 overflow-hidden sm:mb-6">
-          <div
-            className="media-frame relative aspect-[4/5] max-h-[62svh] w-full bg-secondary sm:aspect-auto sm:h-[380px] lg:h-[460px]"
-            style={{ viewTransitionName: creatorPhotoTransitionName(creator.id) }}
-          >
-            <CoverImage
-              src={heroSrc}
-              alt=""
-              priority
-              sizes="(max-width: 1280px) 100vw, 1152px"
-            />
-            <div
-              className="pointer-events-none absolute inset-0 z-[1]"
-              style={{
-                background: [
-                  "linear-gradient(to top, hsl(0 0% 0% / 0.55) 0%, transparent 55%)",
-                  "linear-gradient(to bottom, hsl(0 0% 0% / 0.35) 0%, transparent 40%)",
-                ].join(", "),
-              }}
-            />
-            <div className="absolute right-3 top-3 z-[2] flex flex-col items-end gap-1.5 sm:right-4 sm:top-4">
-              {hybrid && (
-                <Badge className="border border-white/20 bg-black/50 text-white">
-                  Shoots + edits
-                </Badge>
-              )}
+        <section className="mb-8 grid gap-6 lg:grid-cols-[7fr_5fr] lg:items-center">
+          <figure className="min-w-0">
+            <div className="media-frame aspect-[4/3] rounded-xl bg-card">
+              <CoverImage src={heroSrc} alt={`${creator.full_name} — featured work`} priority sizes="(min-width: 1024px) 55vw, 92vw" />
+            </div>
+            {heroSrc && <figcaption className="mt-3 editorial-meta">Featured work · {creator.full_name}</figcaption>}
+          </figure>
+          <div className="min-w-0">
+            <p className="editorial-meta text-primary">{displayCity(creator.sub_regions[0] || creator.cities[0] || CITIES[0].name)}</p>
+            <h1 className="profile-title mt-3">{creator.full_name}</h1>
+            <p className="mt-4 max-w-[45ch] text-muted-foreground">{tagline}</p>
+            <div className="mt-3 space-y-2 editorial-meta">
+              <p>{creator.review_count > 0 ? `★ ${creator.rating.toFixed(1)} (${creator.review_count})` : "New on ROLLR"}</p>
+              <p>{tab === "edit" && creator.turnaround_label ? creator.turnaround_label : creator.response_label}</p>
+              <p className="text-primary">{priceLabelFrom(price)}</p>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <SendBriefButton creator={creator} surface={tab} defaultBriefType={defaultBriefType} size="lg" label="Check availability" />
               <ListingStatusBadge status={creator.listing_status} />
             </div>
-
-            {/* Desktop overlay identity only — avoids mobile overflow */}
-            <div className="absolute inset-x-0 bottom-0 z-[2] hidden p-6 sm:block">
-              <div className="flex items-end justify-between gap-4">
-                <div className="flex min-w-0 items-end gap-4">
-                  <div className="media-frame relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-white/20">
-                    {creator.avatar_url ? (
-                      <Image
-                        src={creator.avatar_url}
-                        alt={creator.full_name}
-                        fill
-                        sizes="80px"
-                        className="object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-full items-center justify-center bg-secondary text-lg font-semibold">
-                        {creator.full_name.slice(0, 1)}
-                      </div>
-                    )}
-                  </div>
-                  <div className="min-w-0 space-y-1">
-                    <h1 className="truncate text-4xl text-white lg:text-6xl">
-                      {creator.full_name}
-                    </h1>
-                    <p className="line-clamp-1 text-sm text-white/80">
-                      {tagline}
-                      {creator.sub_regions.length > 0 && (
-                        <span className="text-white/55">
-                          {" · "}
-                          {creator.sub_regions.slice(0, 3).join(" · ")}
-                        </span>
-                      )}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-3 text-sm text-white/70">
-                      <span className="inline-flex items-center gap-1">
-                        <Star className="h-3.5 w-3.5 fill-primary text-primary" />
-                        {creator.review_count > 0 ? (
-                          <>
-                            <span className="font-medium text-white">
-                              {creator.rating.toFixed(1)}
-                            </span>
-                            <span className="text-white/50">
-                              ({creator.review_count})
-                            </span>
-                          </>
-                        ) : (
-                          <span>New on ROLLR</span>
-                        )}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="h-3.5 w-3.5 text-primary/90" />
-                        {creator.sub_regions[0] || creator.cities[0] || CITIES[0].name}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Clock3 className="h-3.5 w-3.5 text-primary/90" />
-                        {tab === "edit" && creator.turnaround_label
-                          ? creator.turnaround_label
-                          : creator.response_label}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex shrink-0 flex-col items-end gap-2">
-                  <div className="text-right">
-                    <p className="text-[11px] text-white/50">Packages from</p>
-                    <p className="text-2xl font-semibold text-gold">
-                      {priceLabelFrom(price)}
-                    </p>
-                  </div>
-                  <SendBriefButton
-                    creator={creator}
-                    surface={tab}
-                    defaultBriefType={defaultBriefType}
-                    size="lg"
-                    label="Send brief"
-                    className="min-w-[9rem]"
-                  />
-                </div>
-              </div>
-            </div>
           </div>
-        </div>
-
-        {/* Mobile identity card — always fully visible, no clipping */}
-        <div className="mb-6 rounded-sm border border-border bg-card p-4 sm:hidden">
-          <div className="flex gap-3">
-            <div className="media-frame relative h-16 w-16 shrink-0 overflow-hidden rounded-full border border-border bg-secondary">
-              {creator.avatar_url ? (
-                <Image
-                  src={creator.avatar_url}
-                  alt={creator.full_name}
-                  fill
-                  sizes="64px"
-                  className="object-cover"
-                />
-              ) : (
-                <div className="flex h-full items-center justify-center text-lg font-semibold">
-                  {creator.full_name.slice(0, 1)}
-                </div>
-              )}
-            </div>
-            <div className="min-w-0 flex-1 space-y-1">
-              <h1 className="text-xl font-semibold tracking-tight leading-tight break-words">
-                {creator.full_name}
-              </h1>
-              <p className="line-clamp-2 text-sm text-muted-foreground">
-                {tagline}
-              </p>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1">
-                  <Star className="h-3.5 w-3.5 fill-primary text-primary" />
-                  {creator.review_count > 0
-                    ? `${creator.rating.toFixed(1)} (${creator.review_count})`
-                    : "New on ROLLR"}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="h-3.5 w-3.5 text-primary/90" />
-                  {creator.sub_regions[0] || creator.cities[0] || CITIES[0].name}
-                </span>
-              </div>
-            </div>
-          </div>
-          <div className="mt-4 flex items-end justify-between gap-3 border-t border-border pt-3">
-            <div>
-              <p className="text-[11px] text-muted-foreground">Packages from</p>
-              <p className="text-xl font-semibold text-gold">
-                {priceLabelFrom(price)}
-              </p>
-            </div>
-            <p className="max-w-[9rem] text-right text-[11px] leading-snug text-muted-foreground">
-              {tab === "edit" && creator.turnaround_label
-                ? creator.turnaround_label
-                : creator.response_label}
-            </p>
-          </div>
-        </div>
+        </section>
 
         {/* Body */}
         <div className="grid min-w-0 gap-10 lg:grid-cols-[1fr_300px]">
           <div className="min-w-0 space-y-8">
             {canShoot && canEdit && (
-              <div className="inline-flex max-w-full border border-border">
+              <div className="inline-flex max-w-full rounded-full border border-line">
                 {([
                   ["shoot", "Coverage", Video],
                   ["edit", "Editing", Clapperboard],
@@ -289,19 +138,12 @@ export function CreatorProfile({ creator, initialTab, from }: CreatorProfileProp
                     onClick={() => setTab(key)}
                     aria-pressed={tab === key}
                     className={cn(
-                      "relative inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold transition-colors duration-200 active:scale-[0.97]",
+                      "inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-200 active:scale-[0.97]",
                       tab === key
-                        ? "text-primary-foreground"
+                        ? "bg-primary text-primary-foreground"
                         : "text-foreground/55 hover:text-foreground"
                     )}
                   >
-                    {tab === key && (
-                      <motion.span
-                        layoutId="profile-tab-highlight"
-                        transition={spring.snappy}
-                        className="absolute inset-0 bg-primary"
-                      />
-                    )}
                     <Icon className="relative h-3.5 w-3.5" />
                     <span className="relative">{label}</span>
                   </button>
@@ -360,16 +202,9 @@ export function CreatorProfile({ creator, initialTab, from }: CreatorProfileProp
           </div>
 
           <aside className="h-fit min-w-0 space-y-4 lg:sticky lg:top-24">
-            <div className="rounded-sm border border-border bg-card p-5">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Packages from
-              </p>
-              <p className="mt-1 text-2xl font-semibold text-gold">
-                {priceLabelFrom(price)}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Package floors — not hourly. Final quote after brief.
-              </p>
+            <div className="rounded-xl border border-line bg-card p-5">
+              <h2 className="text-xl">Packages</h2>
+              <p className="mt-2 text-sm text-muted-foreground">Get a final quote after you send a brief.</p>
 
               {tabPackages.filter((p) => p.name.trim()).length > 0 ? (
                 <ul className="mt-4 space-y-3 border-t border-border pt-3">
@@ -438,23 +273,9 @@ export function CreatorProfile({ creator, initialTab, from }: CreatorProfileProp
                 </p>
               )}
 
-              <div className="mt-4 hidden lg:block">
-                <SendBriefButton
-                  creator={creator}
-                  surface={tab}
-                  defaultBriefType={defaultBriefType}
-                  size="lg"
-                  className="w-full"
-                  label="Send brief"
-                />
-                <div className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
-                  <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-                  <p>
-                    Send a brief with your WhatsApp. If they&apos;re free,{" "}
-                    <strong className="text-foreground">they message you</strong>{" "}
-                    — no public phone hunt.
-                  </p>
-                </div>
+              <div className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
+                <Lock className="mt-0.5 size-4 shrink-0 text-primary" />
+                <p>If they accept your brief, they’ll message you on WhatsApp.</p>
               </div>
             </div>
 
@@ -475,35 +296,13 @@ export function CreatorProfile({ creator, initialTab, from }: CreatorProfileProp
               </p>
               <p className="mt-3 font-medium text-foreground">Areas</p>
               <p className="mt-1 break-words">
-                {creator.sub_regions.join(", ")}
+                {creator.sub_regions.map(displayCity).join(", ")}
               </p>
             </div>
           </aside>
         </div>
       </div>
 
-      {/* Mobile sticky hire — floating capsule matching nav chrome */}
-      <div className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 lg:hidden">
-        <div className="page-shell !px-0">
-          <div className="mx-auto flex max-w-lg items-center gap-3 border border-border bg-background p-2 pl-4">
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[11px] text-white/40">From</p>
-              <p className="truncate text-sm font-semibold text-gold">
-                {priceLabelFrom(price)}
-              </p>
-            </div>
-            <SendBriefButton
-              creator={creator}
-              surface={tab}
-              defaultBriefType={defaultBriefType}
-              size="default"
-              className="h-11 shrink-0 px-6 font-semibold"
-              label="Send brief"
-            />
-          </div>
-        </div>
-      </div>
-      <div className="h-24 lg:hidden" aria-hidden />
     </div>
   );
 }

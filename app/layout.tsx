@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, JetBrains_Mono } from "next/font/google";
-import { ViewTransitions } from "next-view-transitions";
 import { DemoBanner } from "@/components/layout/demo-banner";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
@@ -48,17 +47,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ViewTransitions>
     <html lang="en" className="dark max-w-[100vw] overflow-x-clip">
       <body
-        className={`${archivo.variable} ${jetbrains.variable} bg-noise flex min-h-screen max-w-[100vw] flex-col overflow-x-clip font-sans text-foreground antialiased`}
+        className={`${archivo.variable} ${jetbrains.variable} flex min-h-screen max-w-[100vw] flex-col overflow-x-clip font-sans text-foreground antialiased`}
       >
         <div className="relative z-[1] flex min-h-screen min-w-0 flex-col">
+          <a href="#main-content" className="sr-only z-[60] rounded-md bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Skip to content</a>
           <DemoBanner />
           <ChromeGate>
             <Navbar />
           </ChromeGate>
-          <main className="relative z-[1] min-w-0 flex-1 overflow-x-clip pb-tabbar md:pb-0">
+          <main id="main-content" tabIndex={-1} className="relative z-[1] min-w-0 flex-1 overflow-x-clip">
             {children}
           </main>
           <ChromeGate>
@@ -68,6 +67,5 @@ export default function RootLayout({
         </div>
       </body>
     </html>
-    </ViewTransitions>
   );
 }

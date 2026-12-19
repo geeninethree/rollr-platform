@@ -1,45 +1,46 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
-import { cityNames } from "@/lib/cities";
+import { DIRECTORY_CATEGORIES } from "@/lib/categories";
+import { CITIES } from "@/lib/cities";
 
-const links = [
-  { href: "/photographers", label: "Photographers" },
-  { href: "/videographers", label: "Videographers" },
-  { href: "/editors", label: "Editors" },
-  { href: "/job-board", label: "Job board" },
-  { href: "/list", label: "List your work" },
-  { href: "/guides/clients", label: "Client guide" },
-  { href: "/guides/creators", label: "Creator guide" },
-  { href: "/terms", label: "Terms" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/refunds", label: "Refunds" },
+const groups = [
+  { title: "Directory", links: [...DIRECTORY_CATEGORIES, { href: "/job-board", label: "Job board" }] },
+  { title: "Creators", links: [
+    { href: "/list", label: "List your work" },
+    { href: "/guides/creators", label: "Creator guide" },
+    { href: "/tools", label: "Business kit" },
+  ] },
+  { title: "Information", links: [
+    { href: "/guides/clients", label: "Client guide" },
+    { href: "/terms", label: "Terms" },
+    { href: "/privacy", label: "Privacy" },
+    { href: "/refunds", label: "Refunds" },
+  ] },
 ];
 
-/** Slim footer: one row of links, one line of fine print. */
 export function Footer() {
   return (
-    <footer className="mt-auto border-t border-border">
-      <div className="page-shell flex flex-col gap-4 py-6 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-center gap-4">
-          <Logo size="sm" />
-          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-            {cityNames} · 0% commission
-          </span>
-        </div>
-        <nav aria-label="Footer">
-          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-foreground/60">
-            {links.map((l) => (
-              <li key={l.href}>
-                <Link href={l.href} className="transition-colors hover:text-foreground">
-                  {l.label}
-                </Link>
-              </li>
+    <footer className="mt-auto border-t border-line">
+      <div className="editorial-shell py-10">
+        <div className="grid gap-8 md:grid-cols-[1fr_2fr]">
+          <div className="space-y-3">
+            <Logo size="sm" />
+            <p className="editorial-meta">{CITIES.map((city) => city.name).join(" & ")} · 0% commission</p>
+          </div>
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-5 sm:grid-cols-3">
+            {groups.map(({ title, links }) => (
+              <div key={title}>
+                <h2 className="editorial-meta text-primary">{title}</h2>
+                <ul className="mt-2">
+                  {links.map(({ href, label }) => (
+                    <li key={href}><Link href={href} className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:text-foreground">{label}</Link></li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
-        </nav>
-      </div>
-      <div className="page-shell pb-5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-        © {new Date().getFullYear()} ROLLR · Alpha · See Terms for platform role &amp; liability
+          </nav>
+        </div>
+        <p className="mt-6 border-t border-line pt-4 editorial-meta">© {new Date().getFullYear()} ROLLR</p>
       </div>
     </footer>
   );

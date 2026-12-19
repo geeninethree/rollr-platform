@@ -5,54 +5,54 @@
 /*
  * ROLLR — "Contact Sheet" (see DESIGN.md)
  * Ink #0b0b0a · Paper #efebe3 · Amber #ffb000 (one action colour) · Grease red #e0301e (marks only)
- * Hard corners (0–4px). No radial glows, no glass, no heavy shadows.
+ * Controls use 12px corners and media panels use 16px corners.
  */
 @layer base {
   :root {
-    --background: 60 4% 4%;          /* #0b0b0a ink */
-    --foreground: 39 26% 91%;        /* #efebe3 paper */
-    --card: 60 3% 7%;
-    --card-foreground: 39 26% 91%;
-    --popover: 60 3% 7%;
-    --popover-foreground: 39 26% 91%;
-    --primary: 41 100% 50%;          /* #ffb000 amber */
-    --primary-foreground: 60 4% 4%;
+    --background: 60 4.76% 4.12%;          /* #0b0b0a ink */
+    --foreground: 40 27.27% 91.37%;        /* #efebe3 paper */
+    --card: 48 14.29% 6.86%;
+    --card-foreground: 40 27.27% 91.37%;
+    --popover: 48 14.29% 6.86%;
+    --popover-foreground: 40 27.27% 91.37%;
+    --primary: 41.41 100% 50%;          /* #ffb000 amber */
+    --primary-foreground: 60 4.76% 4.12%;
     --secondary: 60 2% 11%;
-    --secondary-foreground: 39 26% 91%;
+    --secondary-foreground: 40 27.27% 91.37%;
     --muted: 60 2% 11%;
-    --muted-foreground: 39 8% 62%;
+    --muted-foreground: 38.18 10.68% 59.61%;
     --accent: 60 2% 13%;
-    --accent-foreground: 39 26% 91%;
+    --accent-foreground: 40 27.27% 91.37%;
     --destructive: 6 77% 50%;        /* #e0301e grease red */
-    --destructive-foreground: 39 26% 91%;
-    --border: 39 6% 18%;
-    --input: 39 6% 22%;
-    --ring: 41 100% 50%;
+    --destructive-foreground: 40 27.27% 91.37%;
+    --border: 33.33 12% 14.71%;
+    --input: var(--muted-foreground);
+    --ring: 41.41 100% 50%;
     --radius: 12px;
     --radius-sm: 12px;
     --radius-lg: 16px;
 
-    --amber: 41 100% 50%;
+    --amber: 41.41 100% 50%;
     --grease: 6 77% 50%;
 
     /* legacy aliases so older screens inherit the new palette */
-    --cta: 41 100% 50%;
-    --cta-foreground: 60 4% 4%;
-    --surface-0: 60 4% 4%;
+    --cta: 41.41 100% 50%;
+    --cta-foreground: 60 4.76% 4.12%;
+    --surface-0: 60 4.76% 4.12%;
     --surface-1: 60 3% 6%;
-    --surface-2: 60 3% 7%;
+    --surface-2: 48 14.29% 6.86%;
     --surface-3: 60 2% 10%;
-    --hairline: 39 26% 91% / 0.08;
-    --hairline-strong: 39 26% 91% / 0.16;
+    --hairline: 40 27.27% 91.37% / 0.08;
+    --hairline-strong: 40 27.27% 91.37% / 0.16;
 
-    --chart-1: 41 100% 50%;
+    --chart-1: 41.41 100% 50%;
     --chart-2: 6 77% 50%;
-    --chart-3: 39 26% 91%;
-    --chart-4: 39 8% 62%;
+    --chart-3: 40 27.27% 91.37%;
+    --chart-4: 38.18 10.68% 59.61%;
     --chart-5: 39 6% 30%;
 
     --text-overline: 0.6875rem;
-    --text-body: 0.9375rem;
+    --text-body: 1rem;
     --text-display: clamp(2.25rem, 5vw, 4rem);
 
     /* Motion tokens — mirrored in lib/motion.ts and DESIGN.md */
@@ -79,7 +79,8 @@
   body {
     @apply bg-background font-sans text-foreground antialiased;
     font-size: var(--text-body);
-    line-height: 1.5;
+    line-height: 1.5625;
+    font-variation-settings: "wdth" 100;
     overflow-x: clip;
     max-width: 100%;
   }
@@ -121,8 +122,8 @@
 
   h1, h2, h3 {
     font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-    font-stretch: 75%;
-    font-variation-settings: "wdth" 75;
+    font-stretch: 72%;
+    font-variation-settings: "wdth" 72;
     font-weight: 800;
     letter-spacing: -0.01em;
     line-height: 0.95;
@@ -167,9 +168,9 @@
   .surface-elevated { @apply border border-border bg-card; }
   .pro-frame { @apply border border-border bg-card; }
 
-  /* Chips: mono, hard edge, amber when active */
+  /* Chips use pill geometry and an amber selected fill. */
   .chip {
-    @apply inline-flex items-center justify-center rounded-sm border border-border bg-transparent px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-foreground/60;
+    @apply inline-flex items-center justify-center rounded-full border border-input bg-transparent px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-foreground/60;
     transition: color var(--duration-fast) var(--ease-out-expo), border-color var(--duration-fast) var(--ease-out-expo), background-color var(--duration-fast) var(--ease-out-expo);
   }
   .chip:hover { @apply border-foreground/40 text-foreground; }
@@ -179,14 +180,15 @@
   .chrome-float { @apply border border-border bg-background; }
   .nav-frost { @apply border-b border-border bg-background/95; }
 
-  /* Film grain: fixed, behind content, very low opacity */
-  .bg-noise { position: relative; }
+  /* Film grain sits inside the contact-sheet backing. */
+  .bg-noise { position: relative; isolation: isolate; }
   .bg-noise::before {
     content: "";
     pointer-events: none;
-    position: fixed;
-    inset: -50%;
-    z-index: 0;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    z-index: -1;
     opacity: 0.06;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
@@ -233,7 +235,7 @@
     position: absolute;
     inset: 0;
     transform: translateX(-100%);
-    background: linear-gradient(90deg, transparent, hsl(39 26% 91% / 0.05), transparent);
+    background: linear-gradient(90deg, transparent, hsl(40 27.27% 91.37% / 0.05), transparent);
     animation: shimmer 1.4s infinite;
   }
 
@@ -250,24 +252,116 @@
   .pb-tabbar { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 }
 
-/* Shared-element morph (card photo -> profile hero) via View Transitions API */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 300ms;
-  animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+@layer utilities {
+  .editorial-shell {
+    @apply mx-auto w-full min-w-0 max-w-[1440px] px-5 sm:px-6 lg:px-12;
+  }
+  .editorial-spread { @apply py-14 lg:py-24; }
+  .editorial-meta {
+    @apply font-mono text-xs leading-4 tracking-[0.025em] tabular-nums;
+  }
+  :where(.editorial-meta:not(.text-primary)) {
+    color: hsl(var(--muted-foreground));
+  }
+  .cover-title, .editorial-title, .profile-title, .search-title {
+    @apply font-display;
+    font-stretch: 72%;
+    font-variation-settings: "wdth" 72;
+    overflow-wrap: anywhere;
+  }
+  .cover-title {
+    font-size: clamp(2.5rem, 13vw, 3.875rem);
+    font-stretch: 65%;
+    font-variation-settings: "wdth" 65;
+    font-weight: 900;
+    line-height: .95;
+    letter-spacing: -.03em;
+  }
+  .cover-title > span {
+    display: block;
+    padding-block: .045em;
+  }
+  .cover-cities > span { display: block; }
+  .editorial-title {
+    font-size: clamp(2.25rem, 6.5vw, 3rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -.025em;
+  }
+  .profile-title {
+    font-size: clamp(2.75rem, 11vw, 4rem);
+    font-weight: 850;
+    line-height: .96;
+    letter-spacing: -.025em;
+  }
+  .search-title {
+    font-size: clamp(2rem, 8.25vw, 2.375rem);
+    font-weight: 780;
+    line-height: 1.08;
+    text-transform: none;
+  }
+  .editorial-action {
+    @apply pressable inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-5 text-center text-sm font-bold;
+  }
 }
-::view-transition-group(*) {
-  animation-duration: 420ms;
-  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+
+html { scroll-padding-top: 76px; scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+
+.story-layout { display: grid; gap: 24px; }
+.story-step { padding-block: 24px; }
+.story-progress { display: none; }
+body:has(.mobile-tabs) footer { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+body:has(.shortlist-bar) #main-content { padding-bottom: 78px; }
+@media (max-width: 1023px) {
+  html:has(.shortlist-bar) { scroll-padding-bottom: calc(158px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 1024px) {
+  body:has(.mobile-tabs) footer { padding-bottom: 0; }
+}
+
+@media (min-width: 1024px) {
+  .cover-title { font-size: clamp(6.5rem, 9.1vw, 8.25rem); line-height: .9; letter-spacing: -.035em; }
+  .editorial-title { font-size: clamp(3.5rem, 5.3vw, 4.75rem); line-height: .94; }
+  .profile-title { font-size: clamp(4.5rem, 7.8vw, 7rem); line-height: .92; letter-spacing: -.035em; }
+  .search-title { font-size: clamp(2.625rem, 4.2vw, 3.75rem); line-height: 1.04; }
+  .story-layout { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  html { scroll-padding-bottom: 76px; }
+}
+
+@media (min-width: 1024px) and (min-height: 780px) and (prefers-reduced-motion: no-preference) {
+  .story-step { min-height: 28svh; }
+  .story-media { position: sticky; top: 88px; align-self: start; }
+  .story-media .media-frame { max-height: calc(100svh - 295px); }
+  .story-progress { display: block; }
+}
+
+@media (max-width: 1023px), (max-height: 779px), (prefers-reduced-motion: reduce) {
+  .story-layout { grid-template-columns: minmax(0, 1fr); }
+  .story-sheet { transform: none !important; }
+  .story-grease { opacity: 1 !important; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cover-title > span { animation: cover-enter 400ms var(--ease-out-expo) both; }
+  .cover-title > span:nth-child(2) { animation-delay: 55ms; }
+  .cover-title > span:nth-child(3) { animation-delay: 110ms; }
+  .preview-frame-enter { animation: frame-enter 180ms ease-out both; }
+  @keyframes cover-enter {
+    from { transform: translateY(8px); opacity: .85; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes frame-enter { from { opacity: 0; } to { opacity: 1; } }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-rise, .animate-rise-delay-1, .animate-rise-delay-2, .animate-rise-delay-3,
   .animate-rise-delay-4, .animate-rise-delay-5, .animate-rise-delay-6,
-  .animate-ticker, .skeleton::after {
+  .skeleton::after {
     animation: none !important;
   }
   .pressable:active { transform: none; }
+  .preview-loupe { display: none; }
+  *, *::before, *::after { transition-duration: 0s !important; scroll-behavior: auto !important; }
   html { scroll-behavior: auto; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
     animation: none !important;

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, Pencil } from "lucide-react";
 import { BusyCalendar } from "@/components/availability/busy-calendar";
@@ -26,9 +26,9 @@ import { cn } from "@/lib/utils";
 
 const TIME = ["About 2 min left", "About 2 min left", "About 90 sec left",
   "About 1 min left", "About 1 min left", "Almost done", "Last step"];
-const INPUT = "h-14 w-full min-w-0 rounded-md border border-line bg-transparent px-3 text-xl outline-none focus:border-primary";
+const INPUT = "min-h-12 w-full min-w-0 rounded-md border border-input bg-card px-3 text-base outline-none focus:border-primary";
 const PRIMARY = "flex min-h-12 w-full items-center justify-center rounded-sm bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-50";
-const OUTLINE = "inline-flex min-h-12 items-center justify-center rounded-sm border border-line px-3 text-sm hover:border-primary";
+const OUTLINE = "inline-flex min-h-12 items-center justify-center rounded-md border border-input px-3 text-sm hover:border-primary";
 
 function Chip({ picked, children, onClick }: {
   picked: boolean;
@@ -52,6 +52,12 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
   const [direction, setDirection] = useState(1);
 
   const step = draft.step;
+  const question = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (ready && !question.current?.parentElement?.contains(document.activeElement)) {
+      question.current?.focus();
+    }
+  }, [ready, step]);
   const rule = onboardingRule(draft);
   const guide = rule && onboardingGuide(rule);
   const presence = normalizedPresence(draft.presence);
@@ -126,7 +132,7 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
         <motion.div className="h-full origin-left bg-primary" style={{ width: "100%" }}
           animate={{ scaleX: Math.min(step + 1, SIGNUP_DONE_STEP) / SIGNUP_DONE_STEP }} transition={reduce ? { duration: 0 } : spring.sheet} />
       </div>
-      <div className="mx-auto w-full max-w-lg px-5 pb-12 pt-4 sm:px-8">
+      <div className="mx-auto w-full max-w-[560px] px-5 pb-12 pt-4 sm:px-8">
         <header className="mb-7 flex h-12 items-center justify-between">
           {step > 0 && !published ? (
             <button type="button" aria-label="Back" onClick={() => go(step - 1)} disabled={uploading || Boolean(snapshot?.listingId)}
@@ -140,10 +146,7 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
           initial={reduce ? false : { opacity: 0, x: direction * 12 }}
           animate={{ opacity: 1, x: 0 }} transition={reduce ? { duration: 0 } : spring.sheet}
           className="min-h-[27rem] space-y-6 rounded-xl">
-          <h1 id="signup-title" tabIndex={-1}
-            ref={(node) => { if (node && !node.parentElement?.querySelector("[autofocus]") &&
-              (!document.activeElement || document.activeElement === document.body)) node.focus({ preventScroll: true }); }}
-            className="display-xl text-[clamp(2.4rem,9vw,4rem)] leading-[0.96]">{title}</h1>
+          <h1 id="signup-title" tabIndex={-1} ref={question} className="editorial-title">{title}</h1>
           {step === 3 && !verified ? (
             <SignupPhone name={draft.name} onVerified={verify} />
           ) : done ? (
@@ -319,7 +322,7 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
                   <BusyCalendar value={draft.busyDates ?? []} onChange={(busyDates) => patch({ busyDates })} />
                 </div>
               )}
-              <div className={step === 4 ? "sticky bottom-0 bg-background py-2" : undefined}>
+              <div className="pt-2">
                 <button type="submit" disabled={!canNext} className={PRIMARY}>
                   {uploading ? "Uploading…" : step === AVAILABILITY_STEP
                     ? draft.busyDates?.length ? "Confirm booked dates" : "I'm free, continue"

@@ -2,43 +2,41 @@
 
 import { useRef, type ReactNode } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { spring } from "@/lib/motion";
 
-/** Magnetic wrapper: child drifts up to `strength` px toward the pointer. */
-export function Magnetic({
-  children,
-  strength = 14,
-  className,
-}: {
-  children: ReactNode;
-  strength?: number;
-  className?: string;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
+export function Magnetic({ children }: { children: ReactNode }) {
+  const bounds = useRef<DOMRect | null>(null);
   const reduce = useReducedMotion();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 350, damping: 30 });
-  const sy = useSpring(y, { stiffness: 350, damping: 30 });
-  if (reduce) return <div className={className}>{children}</div>;
+  const offsetX = useSpring(x, spring.magnetic);
+  const offsetY = useSpring(y, spring.magnetic);
+
   return (
-    <motion.div
-      ref={ref}
-      className={className}
-      style={{ x: sx, y: sy }}
-      onPointerMove={(e) => {
-        if (e.pointerType !== "mouse" || !ref.current) return;
-        const r = ref.current.getBoundingClientRect();
-        const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
-        const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-        x.set(Math.max(-1, Math.min(1, dx)) * strength);
-        y.set(Math.max(-1, Math.min(1, dy)) * strength * 0.6);
+    <span
+      className="group relative isolate inline-grid"
+      onPointerEnter={(event) => {
+        if (reduce || event.pointerType !== "mouse" || !matchMedia("(pointer: fine)").matches) return;
+        bounds.current = event.currentTarget.getBoundingClientRect();
+      }}
+      onPointerMove={(event) => {
+        const rect = bounds.current;
+        if (!rect) return;
+        x.set(((event.clientX - rect.left) / rect.width - 0.5) * 10);
+        y.set(((event.clientY - rect.top) / rect.height - 0.5) * 8);
       }}
       onPointerLeave={() => {
+        bounds.current = null;
         x.set(0);
         y.set(0);
       }}
     >
+      <motion.span
+        aria-hidden
+        className="magnetic-surface pointer-events-none absolute inset-0 -z-10 rounded-md bg-primary"
+        style={reduce ? undefined : { x: offsetX, y: offsetY }}
+      />
       {children}
-    </motion.div>
+    </span>
   );
 }
