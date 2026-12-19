@@ -117,12 +117,17 @@ export function SentenceSearch({ category, filters, onChange, onClear, resultCou
             Free this weekend
           </button>
         </div>
-        <div className="flex min-h-11 items-center justify-between gap-3 border-b border-line editorial-meta">
-          <span role="status">
-            {loading ? "Loading…" : `${resultCount} ${resultCount === 1 ? category.singular : category.label.toLowerCase()}`}
-          </span>
+        <div className="editorial-meta flex min-h-11 flex-wrap items-center gap-x-3 border-b border-line">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+            <span role="status">
+              {loading ? "Loading…" : `${resultCount} ${resultCount === 1 ? category.singular : category.label.toLowerCase()}`}
+            </span>
+            <span>
+              <span className="whitespace-nowrap text-primary">0% commission</span> {"\u00B7"} pay creators directly
+            </span>
+          </div>
           {active && (
-            <button type="button" onClick={onClear} className="inline-flex min-h-11 items-center gap-1 hover:text-primary">
+            <button type="button" onClick={onClear} className="ml-auto inline-flex min-h-11 items-center gap-1 hover:text-primary">
               <X size={14} aria-hidden /> Clear filters
             </button>
           )}

@@ -270,7 +270,7 @@
     overflow-wrap: anywhere;
   }
   .cover-title {
-    font-size: clamp(2.5rem, 13vw, 3.875rem);
+    font-size: min(14cqi, 3.875rem);
     font-stretch: 65%;
     font-variation-settings: "wdth" 65;
     font-weight: 900;
@@ -281,7 +281,6 @@
     display: block;
     padding-block: .045em;
   }
-  .cover-cities > span { display: block; }
   .editorial-title {
     font-size: clamp(2.25rem, 6.5vw, 3rem);
     font-weight: 800;
@@ -320,7 +319,7 @@ body:has(.shortlist-bar) #main-content { padding-bottom: 78px; }
 }
 
 @media (min-width: 1024px) {
-  .cover-title { font-size: clamp(6.5rem, 9.1vw, 8.25rem); line-height: .9; letter-spacing: -.035em; }
+  .cover-title { font-size: min(14cqi, 8.25rem); line-height: .9; letter-spacing: -.035em; }
   .editorial-title { font-size: clamp(3.5rem, 5.3vw, 4.75rem); line-height: .94; }
   .profile-title { font-size: clamp(4.5rem, 7.8vw, 7rem); line-height: .92; letter-spacing: -.035em; }
   .search-title { font-size: clamp(2.625rem, 4.2vw, 3.75rem); line-height: 1.04; }

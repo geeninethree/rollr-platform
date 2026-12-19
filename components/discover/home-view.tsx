@@ -50,11 +50,15 @@ export function HomeView({ creators }: { creators: CreatorCardModel[] }) {
   return (
     <>
       <section className="editorial-shell grid items-center gap-8 pb-10 pt-10 lg:min-h-[min(740px,calc(100svh-64px))] lg:grid-cols-12 lg:gap-6 lg:py-14">
-        <div className="min-w-0 lg:col-span-7">
+        <div className="min-w-0 [container-type:inline-size] lg:col-span-7">
+          <p className="editorial-meta mb-3 font-semibold tracking-wide text-foreground sm:text-sm">
+            <span className="whitespace-nowrap">{firstCity.name} {"\u00B7"} {secondCity.name}</span>{" "}
+            <span className="whitespace-nowrap">{"\u00B7"} <span className="text-primary">0% commission</span></span>
+          </p>
           <h1 className="cover-title">
-            <span>Find event</span>{" "}
-            <span>creators</span>{" "}
-            <span className="cover-cities"><span>in {firstCity.name}</span>{" "}<span className="text-primary">&amp; {secondCity.name}</span></span>
+            <span>PHOTOGRAPHERS,</span>{" "}
+            <span>VIDEOGRAPHERS</span>{" "}
+            <span className="text-primary">&amp; EDITORS</span>
           </h1>
           <p className="mt-6 max-w-[48ch] text-muted-foreground">
             Browse photographers, videographers and editors. Send a brief, then hear from them on WhatsApp if they accept. You pay them directly.
@@ -87,6 +91,25 @@ export function HomeView({ creators }: { creators: CreatorCardModel[] }) {
         )}
       </section>
 
+      <section className="border-y border-line bg-card">
+        <div className="editorial-shell grid gap-5 py-7 md:grid-cols-[1fr_auto] md:items-center lg:py-9">
+          <div>
+            <p className="editorial-meta text-primary">For creators</p>
+            <h2 className="editorial-title mt-2">Keep 100% of the job.</h2>
+            <p className="mt-3 text-muted-foreground">
+              <span className="editorial-meta mr-2 whitespace-nowrap font-semibold uppercase text-primary">0% commission</span>{" "}
+              {PLAN_COPY.short} Briefs go straight to your inbox.
+            </p>
+          </div>
+          <div className="flex flex-col items-center gap-1 sm:flex-row sm:gap-4">
+            <Link href="/start" className="editorial-action w-full bg-primary text-primary-foreground sm:w-auto">
+              List your work <ArrowUpRight size={18} aria-hidden />
+            </Link>
+            <Link href="/list" className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-semibold underline underline-offset-4 hover:text-primary">Plans &amp; details</Link>
+          </div>
+        </div>
+      </section>
+
       <CityLine />
       <ContactSheetStory frames={storyFrames} />
       <CategoryChooser entries={entries} />
@@ -105,19 +128,6 @@ export function HomeView({ creators }: { creators: CreatorCardModel[] }) {
           </ul>
         </section>
       )}
-      <section className="border-t border-line bg-card">
-        <div className="editorial-shell editorial-spread grid gap-6 sm:grid-cols-[1fr_auto] sm:items-end">
-          <div>
-            <p className="editorial-meta text-primary">For creators</p>
-            <h2 className="editorial-title mt-3">Keep 100% of the job.</h2>
-            <p className="mt-4 text-muted-foreground">{PLAN_COPY.short} Briefs go straight to your inbox.</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <Link href="/start" className="editorial-action bg-primary text-primary-foreground">List your work</Link>
-            <Link href="/list" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-primary">Plans &amp; details</Link>
-          </div>
-        </div>
-      </section>
     </>
   );
 }
