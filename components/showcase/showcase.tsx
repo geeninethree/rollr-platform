@@ -11,6 +11,7 @@ import { displayCity } from "@/lib/cities";
 import { Lightbox, type LightboxState } from "@/components/showcase/lightbox";
 import { Magnetic } from "@/components/showcase/magnetic";
 import { ShareSheet } from "@/components/showcase/share-sheet";
+import { EditorialReveal } from "@/components/ui/editorial-reveal";
 import { shootMediaOf } from "@/lib/categories";
 import { chaptersFor, deliveryPromise, faqFor, LIST_CTA, splitFor, yearsActive } from "@/lib/cv";
 import { addDays, isAvailabilityStale, isBusy, isoDay, nextFreeDays, shortDay, STALE_AVAILABILITY_LABEL } from "@/lib/busy-dates";
@@ -53,17 +54,19 @@ function ChapterPhoto({ src, layoutId, className, onOpen }: {
 }) {
   const reduce = useReducedMotion();
   return (
+    <EditorialReveal curtain className={className}>
     <motion.button
       type="button"
       onClick={onOpen}
       whileTap={reduce ? undefined : { scale: pressScale }}
-      className={cn("media-frame block w-full rounded-xl bg-card", className)}
+      className="media-frame block size-full rounded-xl bg-card"
       aria-label="Open photo"
     >
       <motion.span layoutId={reduce ? undefined : layoutId} transition={spring.sheet} className="absolute inset-0">
         <Image src={src} alt="" fill sizes="(min-width: 1024px) 62vw, 90vw" className="select-none object-cover" {...noSave} />
       </motion.span>
     </motion.button>
+    </EditorialReveal>
   );
 }
 
@@ -240,6 +243,7 @@ export function Showcase({
 
       <section className="editorial-shell grid gap-6 pb-14 pt-6 lg:grid-cols-12 lg:items-center lg:py-16">
         <figure className="min-w-0 lg:col-span-7">
+          <EditorialReveal curtain mount>
           <div className="media-frame aspect-[4/3] rounded-xl bg-card">
             {showHero ? (
               <Image src={hero} alt={`${creator.full_name} — featured work`} fill priority
@@ -252,9 +256,10 @@ export function Showcase({
               </div>
             )}
           </div>
+          </EditorialReveal>
           {showHero && <figcaption className="mt-3 editorial-meta">Featured work · {creator.full_name}</figcaption>}
         </figure>
-        <div className="min-w-0 lg:col-span-5">
+        <EditorialReveal mount delay={0.12} className="min-w-0 lg:col-span-5">
           <p className="editorial-meta text-primary">{role}{area && ` · ${area}`}</p>
           <h1 className="profile-title mt-3">{creator.full_name}</h1>
           <p className="mt-4 max-w-[48ch] text-muted-foreground">{mode === "edit" ? creator.edit_tagline ?? creator.tagline : creator.tagline}</p>
@@ -273,7 +278,7 @@ export function Showcase({
               </Magnetic>
             ) : <p className="text-muted-foreground">{NOT_TAKING_BOOKINGS}</p>}
           </div>
-        </div>
+        </EditorialReveal>
       </section>
 
       <div className="editorial-shell space-y-16 pb-28 lg:space-y-28">

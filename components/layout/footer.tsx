@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { DIRECTORY_CATEGORIES } from "@/lib/categories";
 import { CITIES } from "@/lib/cities";
+import { EditorialReveal } from "@/components/ui/editorial-reveal";
 
 const groups = [
   { title: "Directory", links: [...DIRECTORY_CATEGORIES, { href: "/job-board", label: "Job board" }] },
@@ -21,7 +22,7 @@ const groups = [
 export function Footer() {
   return (
     <footer className="mt-auto border-t border-line">
-      <div className="editorial-shell py-10">
+      <EditorialReveal className="editorial-shell py-10">
         <div className="grid gap-8 md:grid-cols-[1fr_2fr]">
           <div className="space-y-3">
             <Logo size="sm" />
@@ -41,7 +42,7 @@ export function Footer() {
           </nav>
         </div>
         <p className="mt-6 border-t border-line pt-4 editorial-meta">© {new Date().getFullYear()} ROLLR</p>
-      </div>
+      </EditorialReveal>
     </footer>
   );
 }

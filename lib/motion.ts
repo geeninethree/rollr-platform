@@ -1,12 +1,10 @@
 /**
  * ROLLR motion tokens — documented in DESIGN.md §Motion.
- * Apple-like: critically-damped springs (no bouncy overshoot), short
- * durations, opacity + small translate/scale only (transform/opacity = 60fps).
+ * Short transitions for transform, opacity and image masks.
  */
 import type { Transition } from "motion/react";
 
 export const spring = {
-  story: { stiffness: 145, damping: 23, mass: 1 },
   magnetic: { stiffness: 350, damping: 30 },
   /** Default UI spring: chips, highlights, cards settling. */
   snappy: { type: "spring", stiffness: 380, damping: 32, mass: 1 } as Transition,
@@ -31,3 +29,11 @@ export const ease = {
 };
 
 export const pressScale = 0.97;
+
+export const editorial = {
+  reveal: { duration: 0.42, ease: ease.outExpo },
+  curtain: { duration: 0.56, ease: ease.outExpo },
+  swap: { duration: 0.32, ease: ease.outExpo },
+  stagger: 0.055,
+  open: "inset(0% 0% 0% 0%)",
+} as const;

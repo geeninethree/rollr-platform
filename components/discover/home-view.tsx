@@ -3,7 +3,9 @@ import { ArrowUpRight } from "lucide-react";
 import { CityLine } from "@/components/discover/city-line";
 import { CategoryChooser } from "@/components/discover/category-chooser";
 import { ContactSheetStory } from "@/components/discover/contact-sheet-story";
-import { FramePreview, type PreviewFrame } from "@/components/portfolio/frame-preview";
+import type { PreviewFrame } from "@/components/portfolio/frame-preview";
+import { HomeHeroMedia } from "@/components/discover/home-hero-media";
+import { EditorialReveal } from "@/components/ui/editorial-reveal";
 import { DIRECTORY_CATEGORIES, matchesCategory } from "@/lib/categories";
 import { CITIES } from "@/lib/cities";
 import { DEMO_DATA } from "@/lib/demo";
@@ -51,19 +53,19 @@ export function HomeView({ creators }: { creators: CreatorCardModel[] }) {
     <>
       <section className="editorial-shell grid items-center gap-8 pb-10 pt-10 lg:min-h-[min(740px,calc(100svh-64px))] lg:grid-cols-12 lg:gap-6 lg:py-14">
         <div className="min-w-0 [container-type:inline-size] lg:col-span-7">
-          <p className="editorial-meta mb-3 font-semibold tracking-wide text-foreground sm:text-sm">
+          <p className="cover-detail editorial-meta mb-3 font-semibold tracking-wide text-foreground sm:text-sm">
             <span className="whitespace-nowrap">{firstCity.name} {"\u00B7"} {secondCity.name}</span>{" "}
             <span className="whitespace-nowrap">{"\u00B7"} <span className="text-primary">0% commission</span></span>
           </p>
           <h1 className="cover-title">
-            <span>PHOTOGRAPHERS,</span>{" "}
-            <span>VIDEOGRAPHERS</span>{" "}
-            <span>&amp; EDITORS</span>
+            <span><span>PHOTOGRAPHERS,</span></span>{" "}
+            <span><span>VIDEOGRAPHERS</span></span>{" "}
+            <span><span>&amp; EDITORS</span></span>
           </h1>
-          <p className="mt-6 max-w-[48ch] text-muted-foreground">
+          <p className="cover-detail cover-subcopy mt-6 max-w-[48ch] text-muted-foreground">
             Browse photographers, videographers and editors. Send a brief, then hear from them on WhatsApp if they accept. You pay them directly.
           </p>
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="cover-detail cover-actions mt-5 flex flex-wrap gap-2">
             <Link href={photo.href} className="editorial-action bg-primary text-primary-foreground hover:bg-primary/90">
               Browse photographers <ArrowUpRight size={18} aria-hidden />
             </Link>
@@ -71,21 +73,14 @@ export function HomeView({ creators }: { creators: CreatorCardModel[] }) {
               List your work <ArrowUpRight size={18} aria-hidden />
             </Link>
           </div>
-          <div className="mt-1 flex flex-wrap gap-x-5">
+          <div className="cover-detail cover-actions mt-1 flex flex-wrap gap-x-5">
             {otherRoles.map((role) => (
               <Link key={role.slug} href={role.href} className="inline-flex min-h-11 items-center text-sm font-semibold hover:text-primary">{role.label}</Link>
             ))}
           </div>
         </div>
         {lead ? (
-          <div className="relative min-w-0 lg:col-span-5">
-            <FramePreview frames={[lead]} aspect="aspect-[3/2] lg:aspect-[4/5]" sizes="(min-width: 1024px) 38vw, 92vw" priority />
-            {second && (
-              <div className="absolute bottom-12 -left-12 hidden w-[32%] border-4 border-background bg-background lg:block">
-                <FramePreview frames={[second]} aspect="aspect-square" sizes="13vw" />
-              </div>
-            )}
-          </div>
+          <HomeHeroMedia lead={lead} inset={second} />
         ) : (
           <div className="grid min-h-32 place-content-center border-y border-line lg:col-span-5 lg:aspect-[4/5]" aria-hidden>
             <span className="editorial-meta text-primary">{firstCity.name} / {secondCity.name}</span>
@@ -94,10 +89,12 @@ export function HomeView({ creators }: { creators: CreatorCardModel[] }) {
       </section>
 
       <section aria-labelledby="home-listing-title" className="bg-primary text-primary-foreground">
-        <div className="editorial-shell grid gap-5 py-9 md:grid-cols-[minmax(0,1fr)_auto] md:items-center lg:py-12">
+        <EditorialReveal className="editorial-shell grid gap-5 py-9 md:grid-cols-[minmax(0,1fr)_auto] md:items-center lg:py-12">
           <div>
             <p className="editorial-meta font-semibold uppercase text-primary-foreground">For creators</p>
-            <h2 id="home-listing-title" className="editorial-title mt-2">Keep 100% of the job.</h2>
+            <h2 id="home-listing-title" className="editorial-title mt-2 text-balance">
+              Keep <span className="creator-title-percent tabular-nums">100%</span> of the job.
+            </h2>
             <p className="mt-3 font-semibold">
               <span className="font-mono">0%</span> commission. {PLAN_COPY.short}
             </p>
@@ -105,7 +102,7 @@ export function HomeView({ creators }: { creators: CreatorCardModel[] }) {
           <Link href="/list" className="editorial-action bg-background text-foreground hover:bg-card focus-visible:ring-background focus-visible:ring-offset-primary">
             List your work <ArrowUpRight size={18} aria-hidden />
           </Link>
-        </div>
+        </EditorialReveal>
       </section>
 
       <CityLine />

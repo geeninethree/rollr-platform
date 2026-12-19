@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { motion, useMotionValue, useReducedMotion } from "motion/react";
+import { motion, useMotionValue, useReducedMotion, type MotionValue } from "motion/react";
 import { useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +18,10 @@ export function FramePreview({
   href,
   linkLabel,
   showCaption = true,
+  imageMotion,
+  onActivate,
+  active,
+  activationLabel,
 }: {
   frames: PreviewFrame[];
   aspect: string;
@@ -27,6 +31,10 @@ export function FramePreview({
   href?: string;
   linkLabel?: string;
   showCaption?: boolean;
+  imageMotion?: { y: MotionValue<string>; scale: MotionValue<number> };
+  onActivate?: () => void;
+  active?: boolean;
+  activationLabel?: string;
 }) {
   const [current, setCurrent] = useState(0);
   const [pending, setPending] = useState<number | null>(null);
@@ -86,6 +94,11 @@ export function FramePreview({
           setShowLoupe(false);
         }}
       >
+        <motion.div
+          className="absolute inset-0"
+          data-hero-photo={imageMotion ? "" : undefined}
+          style={reduce ? undefined : imageMotion}
+        >
         {layers.map((index) => {
           const image = frames[index];
           if (!image || failed.includes(index)) return null;
@@ -123,12 +136,23 @@ export function FramePreview({
         {(!frame || failed.includes(current)) && (
           <span className="absolute inset-0 grid place-content-center px-3 text-center editorial-meta">Portfolio preview unavailable</span>
         )}
+        </motion.div>
         {loupe && showLoupe && !reduce && frame && !failed.includes(current) && (
           <motion.span aria-hidden className="preview-loupe pointer-events-none absolute left-0 top-0 size-10" style={{ x, y }}>
             <span className="block size-full -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary ring-1 ring-ink" />
           </motion.span>
         )}
         {href && <Link href={href} aria-label={linkLabel} className="absolute inset-0 z-[1] rounded-xl focus-visible:ring-inset" />}
+        {onActivate && (
+          <button
+            type="button"
+            aria-label={activationLabel}
+            aria-pressed={active}
+            onFocus={onActivate}
+            onClick={onActivate}
+            className="absolute inset-0 z-[1] rounded-xl focus-visible:ring-inset"
+          />
+        )}
       </div>
       {(showCaption || frames.length > 1) && (
         <figcaption className="mt-3 space-y-1">

@@ -285,7 +285,12 @@
     font-size: clamp(2.25rem, 6.5vw, 3rem);
     font-weight: 800;
     line-height: 1;
-    letter-spacing: -.025em;
+    letter-spacing: -.01em;
+    word-spacing: .1em;
+  }
+  .creator-title-percent {
+    position: relative;
+    inset-inline-start: .03em;
   }
   /* Scale the single-line label to its text column, with room for the arrow. */
   .craft-title {
@@ -317,7 +322,9 @@ html { scroll-padding-top: 76px; scroll-padding-bottom: calc(80px + env(safe-are
 
 .story-layout { display: grid; gap: 24px; }
 .story-step { padding-block: 24px; }
-.story-progress { display: none; }
+.story-desktop { display: none; }
+.craft-indicator { transform: scaleX(0); }
+[data-craft-active] .craft-indicator { transform: scaleX(1); }
 body:has(.mobile-tabs) footer { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 body:has(.shortlist-bar) #main-content { padding-bottom: 78px; }
 @media (max-width: 1023px) {
@@ -337,28 +344,59 @@ body:has(.shortlist-bar) #main-content { padding-bottom: 78px; }
 }
 
 @media (min-width: 1024px) and (min-height: 780px) and (prefers-reduced-motion: no-preference) {
-  .story-step { min-height: 28svh; }
+  .story-step { min-height: 34svh; }
   .story-media { position: sticky; top: 88px; align-self: start; }
   .story-media .media-frame { max-height: calc(100svh - 295px); }
-  .story-progress { display: block; }
+  .story-desktop { display: block; }
+  .story-simple { display: none; }
 }
 
 @media (max-width: 1023px), (max-height: 779px), (prefers-reduced-motion: reduce) {
   .story-layout { grid-template-columns: minmax(0, 1fr); }
   .story-sheet { transform: none !important; }
-  .story-grease { opacity: 1 !important; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .cover-title > span { animation: cover-enter 400ms var(--ease-out-expo) both; }
+  .story-steps { padding-inline-start: 16px; }
+  .cover-title > span { overflow: clip; overflow-clip-margin: .07em; }
+  .cover-title > span > span {
+    display: block;
+    animation: cover-enter 480ms var(--ease-out-expo) both;
+    animation-delay: inherit;
+  }
   .cover-title > span:nth-child(2) { animation-delay: 55ms; }
   .cover-title > span:nth-child(3) { animation-delay: 110ms; }
+  .cover-detail { animation: cover-detail-enter 390ms var(--ease-out-expo) 210ms both; }
+  .cover-subcopy { animation-delay: 250ms; }
+  .cover-actions { animation-delay: 305ms; }
+  [data-editorial-mount] {
+    animation: var(--editorial-enter) var(--editorial-duration) var(--ease-out-expo) var(--editorial-delay) backwards;
+  }
+  [data-editorial-mount="rise"] { --editorial-enter: cover-detail-enter; }
+  [data-editorial-mount="curtain"] { --editorial-enter: curtain-enter; }
+  .craft-indicator { transition: transform 220ms var(--ease-out-expo); }
   .preview-frame-enter { animation: frame-enter 180ms ease-out both; }
   @keyframes cover-enter {
-    from { transform: translateY(8px); opacity: .85; }
+    from { transform: translateY(111%); }
+    to { transform: translateY(0); }
+  }
+  @keyframes cover-detail-enter {
+    from { transform: translateY(12px); opacity: .65; }
     to { transform: translateY(0); opacity: 1; }
   }
+  @keyframes curtain-enter {
+    from { clip-path: inset(0% 0% 100% 0%); }
+    to { clip-path: inset(0% 0% 0% 0%); }
+  }
   @keyframes frame-enter { from { opacity: 0; } to { opacity: 1; } }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .directory-tile article, .directory-tile .media-frame img {
+    transition: transform 280ms var(--ease-out-expo);
+  }
+  .directory-tile:hover article { transform: translateY(-4px); }
+  .directory-tile:hover .media-frame img { transform: scale(1.055); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -369,6 +407,13 @@ body:has(.shortlist-bar) #main-content { padding-bottom: 78px; }
   }
   .pressable:active { transform: none; }
   .preview-loupe { display: none; }
+  .story-rail { display: none; }
+  [data-editorial-reveal], [data-editorial-frame], [data-hero-photo], [data-hero-inset], [data-directory-tile] {
+    transform: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+  }
+  [data-editorial-frame][inert], [data-directory-tile][inert] { visibility: hidden; }
   *, *::before, *::after { transition-duration: 0s !important; scroll-behavior: auto !important; }
   html { scroll-behavior: auto; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
