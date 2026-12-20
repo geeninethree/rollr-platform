@@ -258,16 +258,16 @@ export default function AdminPage() {
             <p>
               In Supabase → SQL Editor, run once (use your email):
             </p>
-            <pre className="overflow-x-auto rounded-lg border border-border bg-secondary/50 px-3 py-2 text-left text-[11px] text-foreground">
+            <pre className="overflow-x-auto rounded-lg border border-border bg-secondary/50 px-3 py-2 text-left text-sm text-foreground">
               {`update public.profiles
 set is_admin = true
 where email = '${email}';`}
             </pre>
-            <p className="text-xs">
+            <p className="text-sm">
               Then refresh this page. Only do this for trusted ops accounts.
             </p>
             {error && (
-              <p className="text-xs text-amber-200" role="alert">
+              <p className="text-sm text-primary" role="alert">
                 {error}
               </p>
             )}
@@ -299,10 +299,10 @@ where email = '${email}';`}
       <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+            <p className="text-sm font-medium uppercase tracking-[0.18em] text-primary">
               Ops
             </p>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            <h1 className="editorial-title">
               Admin
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -336,7 +336,7 @@ where email = '${email}';`}
               type="button"
               onClick={() => setTab(key)}
               className={cn(
-                "rounded-sm border px-3 py-1 text-xs font-medium",
+                "rounded-sm border px-3 min-h-11 py-2 text-sm font-medium",
                 tab === key
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-secondary text-muted-foreground"
@@ -349,7 +349,7 @@ where email = '${email}';`}
 
         {error && (
           <p
-            className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100"
+            className="rounded-lg border border-line bg-card px-4 py-3 text-sm text-primary"
             role="alert"
           >
             {error}
@@ -368,7 +368,7 @@ where email = '${email}';`}
                     <div>
                       <p>{row.profiles?.full_name || row.tagline || row.id}</p>
                       {row.sub_status === "active" && row.paid_until && (
-                        <p className="font-mono text-xs text-muted-foreground">
+                        <p className="font-mono text-sm text-muted-foreground">
                           Paid through {new Date(Date.parse(row.paid_until) - 1).toISOString().slice(0, 10)} UTC
                         </p>
                       )}
@@ -383,17 +383,17 @@ where email = '${email}';`}
                           submitter?.value === "correct", String(data.get("reason") ?? ""));
                       }}
                     >
-                      <label className="grid gap-1 text-xs text-muted-foreground">
+                      <label className="grid gap-1 text-sm text-muted-foreground">
                         Access through (UTC)
                         <input type="date" name="through" className="h-9 rounded-sm border border-line bg-ink px-2 font-mono text-paper" />
                       </label>
                       <Button size="sm" disabled={busyId !== null}>Mark paid</Button>
-                      <label className="grid gap-1 text-xs text-paper-dim">
+                      <label className="grid gap-1 text-sm text-paper-dim">
                         Correction reason
                         <input name="reason" maxLength={500} className="h-9 rounded-sm border border-line bg-ink px-2 text-paper" />
                       </label>
                       <Button size="sm" value="correct" variant="outline" disabled={busyId !== null}>Correct date</Button>
-                      <p className="w-full text-xs text-paper-dim">Leave the date empty to remove paid access when correcting.</p>
+                      <p className="w-full text-sm text-paper-dim">Leave the date empty to remove paid access when correcting.</p>
                     </form>
                   </li>
                 ))}
@@ -424,7 +424,7 @@ where email = '${email}';`}
                             {row.tagline ? ` · ${row.tagline}` : ""}
                           </p>
                         </div>
-                        <Badge className="bg-amber-500/15 text-amber-200">
+                        <Badge className="bg-card text-primary">
                           Pending review
                         </Badge>
                       </div>
@@ -445,12 +445,12 @@ where email = '${email}';`}
                           <p>Possible duplicate listing. Matched by {row.trialReview.matched_fields.join(", ")}.</p>
                           <div className="flex flex-wrap gap-2">
                             {row.trialReview.matched_ids.map((id) => (
-                              <Link className="font-mono text-xs text-primary" key={id} href={`/creators/${id}`} target="_blank">
+                              <Link className="font-mono text-sm text-primary" key={id} href={`/creators/${id}`} target="_blank">
                                 Earlier listing {id.slice(0, 8)}
                               </Link>
                             ))}
                           </div>
-                          <label className="grid gap-1 text-xs text-paper-dim">
+                          <label className="grid gap-1 text-sm text-paper-dim">
                             Why should this listing get a trial?
                             <input name="reason" required maxLength={500} className="h-9 rounded-sm border border-line bg-ink px-2 text-paper" />
                           </label>
@@ -535,7 +535,7 @@ where email = '${email}';`}
                           : ""}
                       </p>
                       {row.role === "recruiter" && (
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-sm text-muted-foreground">
                           Approve → tries to set multi-job active on matching
                           account (needs migration 00011 + profiles.is_admin).
                           No auto-email to the user — message them yourself.
@@ -549,7 +549,7 @@ where email = '${email}';`}
                             disabled={busyId === row.id || row.status === s}
                             onClick={() => void setStatus(row.id, s)}
                             className={cn(
-                              "rounded-md border px-2 py-1 text-[11px] font-medium capitalize disabled:opacity-50",
+                              "rounded-md border px-2 min-h-11 py-2 text-sm font-medium capitalize disabled:opacity-50",
                               row.status === s
                                 ? "border-primary bg-primary text-primary-foreground"
                                 : "border-border bg-secondary text-muted-foreground"

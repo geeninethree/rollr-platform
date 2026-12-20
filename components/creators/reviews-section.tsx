@@ -61,7 +61,7 @@ export function ReviewsSection({
 
       {stories.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+          <p className="text-sm font-semibold uppercase tracking-wide text-primary">
             Success stories
           </p>
           <ul className="grid gap-2 sm:grid-cols-2">
@@ -73,7 +73,7 @@ export function ReviewsSection({
                 <p className="leading-relaxed text-foreground">
                   “{s.success_quote || s.body || "Great experience on ROLLR."}”
                 </p>
-                <p className="mt-2 text-xs text-muted-foreground">
+                <p className="mt-2 text-sm text-muted-foreground">
                   — {s.client_name}
                 </p>
               </li>
@@ -102,7 +102,7 @@ export function ReviewsSection({
                   />
                 ))}
               </div>
-              <span className="text-xs font-medium">{r.client_name}</span>
+              <span className="text-sm font-medium">{r.client_name}</span>
             </div>
             {r.body && (
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">

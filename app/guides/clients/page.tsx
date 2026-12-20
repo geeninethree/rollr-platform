@@ -11,7 +11,7 @@ export const metadata = {
 
 export default function ClientGuidePage() {
   return (
-    <LegalShell title="Client guide" updated="11 August 2026">
+    <LegalShell section="Guides" title="Client guide" updated="11 August 2026">
       <p>
         You&apos;re hiring. ROLLR lists photographers, videographers, and editors
         in {cityNames}. Browse profiles, send a short brief, and

@@ -89,7 +89,7 @@ export default async function SignupPage({ searchParams: query }: PageProps) {
         </div>
 
         <p className="text-sm text-muted-foreground">
-          <Link href="/" className="hover:text-primary">
+          <Link href="/" className="inline-flex min-h-11 items-center hover:text-primary">
             ← Back to directory
           </Link>
         </p>

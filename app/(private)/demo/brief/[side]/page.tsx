@@ -32,12 +32,12 @@ export default async function SampleBriefPage({ params }: { params: Promise<{ si
   if (!DEMO_DATA || (side !== "client" && side !== "creator")) notFound();
 
   return (
-    <div className="page-shell max-w-2xl space-y-4 py-8">
+    <div className="editorial-shell workspace max-w-4xl space-y-4 py-10 lg:py-16">
       <Link href={side === "client" ? "/demo/brief/creator" : "/demo/brief/client"}
         className="inline-flex min-h-11 items-center text-sm text-primary hover:underline">
         {side === "client" ? "See creator view" : "See client view"}
       </Link>
-      <h1 className="display-xl text-4xl">Sample brief</h1>
+      <h1 className="editorial-title border-b border-line pb-5">Sample brief</h1>
       <BriefThread key={side} id={sample.brief.id} side={side} sample={sample} />
     </div>
   );

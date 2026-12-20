@@ -44,20 +44,20 @@ export default function PublicDeliveryPage() {
   }
   if (error || !note) {
     return (
-      <div className="page-shell py-20 text-center">
-        <p className="text-sm text-white/50">{error || "Not found"}</p>
+      <div className="editorial-shell py-20 text-center">
+        <p className="text-base text-paper-dim">{error || "Not found"}</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0b] py-8 print:bg-white print:py-0">
-      <div className="page-shell mb-4 flex justify-end print:hidden">
+    <div className="min-h-screen bg-ink py-8 print:bg-white print:py-0">
+      <div className="editorial-shell mb-4 flex justify-end print:hidden">
         <Button type="button" variant="outline" onClick={() => window.print()}>
           <Printer className="h-4 w-4" /> Print / Save PDF
         </Button>
       </div>
-      <div className="page-shell print:max-w-none">
+      <div className="editorial-shell print:max-w-none print:px-0">
         <DeliveryDocument note={note} />
       </div>
     </div>

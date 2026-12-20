@@ -50,12 +50,12 @@ export function PortfolioLightbox({
       aria-modal="true"
       aria-label="Portfolio viewer"
     >
-      <div className="flex items-center justify-between gap-3 px-3 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] text-sm text-zinc-200 sm:px-4 sm:py-3">
+      <div className="flex items-center justify-between gap-3 px-3 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] text-sm text-paper-dim sm:px-4 sm:py-3">
         <div className="min-w-0">
-          <p className="truncate font-medium text-white">
+          <p className="truncate font-medium text-paper">
             {item.title || `${creatorName} · work`}
           </p>
-          <p className="text-xs text-zinc-400">
+          <p className="text-sm text-paper-dim">
             {index + 1} / {items.length}
             {item.category ? ` · ${item.category}` : ""}
           </p>
@@ -66,7 +66,7 @@ export function PortfolioLightbox({
               href={item.video_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs text-zinc-300 hover:bg-white/10 hover:text-white"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-md px-2 text-sm text-paper-dim hover:bg-white/10 hover:text-paper"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Open video</span>
@@ -128,7 +128,7 @@ export function PortfolioLightbox({
       </div>
 
       {item.caption && (
-        <p className="px-4 pb-4 text-center text-sm text-zinc-400">
+        <p className="px-4 pb-4 text-center text-sm text-paper-dim">
           {item.caption}
         </p>
       )}

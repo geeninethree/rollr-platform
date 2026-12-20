@@ -248,7 +248,7 @@ export function Navbar() {
                 Inbox
                 {inboxActive && <span className="absolute bottom-0 left-3 h-0.5 w-7 bg-primary" />}
                 {pending > 0 && (
-                  <span className="inline-flex h-4 min-w-4 items-center justify-center bg-grease px-1 font-mono text-[10px] text-foreground">
+                  <span className="inline-flex h-4 min-w-4 items-center justify-center bg-grease px-1 font-mono text-sm text-foreground">
                     {pending}
                   </span>
                 )}
@@ -281,7 +281,7 @@ export function Navbar() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={reduce ? undefined : { opacity: 0, y: -4 }}
                       transition={{ duration: duration.fast, ease: ease.out }}
-                      className="absolute right-0 top-full z-50 w-64 rounded-xl border border-line bg-card py-1"
+                      className="absolute right-0 top-full z-50 w-72 border border-line bg-card py-1"
                     >
                       {menuLinks.map((item) => (
                         <Link
@@ -291,7 +291,7 @@ export function Navbar() {
                           onClick={() => setCreatorsOpen(false)}
                         >
                           <span className="text-sm font-semibold text-foreground">{item.label}</span>
-                          <span className="font-mono text-[10px] uppercase tracking-wider text-foreground/45">{item.desc}</span>
+                          <span className="text-sm text-paper-dim">{item.desc}</span>
                         </Link>
                       ))}
                       <div className="my-1 border-t border-border" />
@@ -303,7 +303,7 @@ export function Navbar() {
                           onClick={() => setCreatorsOpen(false)}
                         >
                           <span className="text-sm font-semibold text-foreground">{item.label}</span>
-                          <span className="font-mono text-[10px] uppercase tracking-wider text-foreground/45">{item.desc}</span>
+                          <span className="text-sm text-paper-dim">{item.desc}</span>
                         </Link>
                       ))}
                     </motion.div>
@@ -365,14 +365,14 @@ export function Navbar() {
                   <Link href="/inbox" aria-current={inboxActive ? "page" : undefined} className={cn(MENU_ITEM, "justify-between")}>
                     Inbox
                     {pending > 0 && (
-                      <span className="bg-grease px-1.5 font-mono text-[10px] text-foreground">{pending}</span>
+                      <span className="bg-grease px-1.5 font-mono text-sm text-foreground">{pending}</span>
                     )}
                   </Link>
                 </li>
               )}
               {user && (
                 <li className="mt-2 border-t border-border pt-2">
-                  <p className="px-3 pb-1 font-mono text-[10px] uppercase tracking-[0.16em] text-foreground/40">For creators</p>
+                  <p className="px-3 pb-1 font-mono text-sm uppercase tracking-[0.16em] text-paper-dim">For creators</p>
                   {menuLinks.map((item) => (
                     <Link key={item.href} href={item.href} className={MENU_ITEM}>
                       {item.label}
@@ -397,7 +397,7 @@ export function Navbar() {
                 </li>
               )}
               {user && (
-                <li className="mt-2 border-t border-border px-3 pt-2 text-sm text-foreground/45">{profileName}</li>
+                <li className="mt-2 border-t border-border px-3 pt-2 text-sm text-paper-dim">{profileName}</li>
               )}
             </ul>
           </motion.nav>

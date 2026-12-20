@@ -36,7 +36,7 @@ export function CategoryChooser({ entries }: { entries: { category: CategoryDef;
                     if (event.pointerType === "mouse" && frames.length > 0) setActive(index);
                   }}
                   onFocus={() => { if (frames.length > 0) setActive(index); }}
-                  className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap hover:text-primary"
+                  className="inline-flex min-h-11 items-center gap-2 hover:text-primary"
                 >
                   {category.label} <ArrowUpRight className="size-[0.55em] shrink-0" aria-hidden />
                 </Link>

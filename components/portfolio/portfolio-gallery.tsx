@@ -71,7 +71,7 @@ export function PortfolioGallery({
               onClick={() => setFilter(f.id)}
               aria-pressed={filter === f.id}
               className={cn(
-                "min-h-11 rounded-full border px-3 text-xs font-medium transition-colors",
+                "min-h-11 rounded-full border px-3 text-sm font-medium transition-colors",
                 filter === f.id
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-secondary text-muted-foreground hover:text-foreground"
@@ -112,14 +112,14 @@ export function PortfolioGallery({
                 {item.media_type === "video" && (
                   <Badge
                     variant="secondary"
-                    className="h-5 gap-0.5 bg-black/50 px-1.5 text-[9px] text-white"
+                    className="h-5 gap-0.5 bg-black/50 px-1.5 text-[9px] text-paper"
                   >
                     <Play className="h-2.5 w-2.5" /> Video
                   </Badge>
                 )}
               </div>
               {item.title && (
-                <p className="mt-1 truncate text-[11px] font-medium text-white sm:text-[12px]">
+                <p className="mt-1 truncate text-sm font-medium text-paper ">
                   {item.title}
                 </p>
               )}

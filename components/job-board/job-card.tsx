@@ -24,8 +24,8 @@ export function JobCard({ job }: JobCardProps) {
   const [pitched, setPitched] = useState(false);
 
   return (
-    <Card className="overflow-hidden border-border bg-card transition-colors hover:border-primary/25">
-      <div className="relative aspect-[21/9] bg-secondary sm:aspect-[2.4/1]">
+    <Card className="overflow-hidden border-line bg-ink">
+      <div className="media-frame aspect-[21/9] rounded-xl bg-card sm:aspect-[2.4/1]">
         <Image
           src={job.cover_url}
           alt=""
@@ -33,14 +33,13 @@ export function JobCard({ job }: JobCardProps) {
           sizes="(max-width: 1024px) 100vw, 50vw"
           className="object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-card via-card/20 to-transparent" />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-          <Badge className="bg-background/80 text-foreground backdrop-blur-sm hover:bg-background/80">
+          <Badge className="bg-ink text-paper">
             {job.category}
           </Badge>
           <Badge
             variant="outline"
-            className="border-primary/40 bg-background/70 text-primary backdrop-blur-sm"
+            className="border-primary/40 bg-ink text-primary"
           >
             {briefTypeLabel(job.brief_type)}
           </Badge>
@@ -49,19 +48,19 @@ export function JobCard({ job }: JobCardProps) {
 
       <CardHeader className="pb-2">
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <CardTitle className="text-base leading-snug sm:text-lg">
+          <CardTitle className="text-2xl leading-none sm:text-3xl">
             {job.title}
           </CardTitle>
           {job.budget_hint && (
             <Badge
               variant="outline"
-              className="shrink-0 border-primary/30 text-primary"
+              className="shrink-0 border-primary/30 font-mono text-sm text-primary"
             >
               {job.budget_hint}
             </Badge>
           )}
         </div>
-        <CardDescription className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs">
+        <CardDescription className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-sm">
           <span className="inline-flex items-center gap-1">
             <MapPin className="h-3.5 w-3.5" />
             {job.location}
@@ -78,13 +77,13 @@ export function JobCard({ job }: JobCardProps) {
       </CardHeader>
 
       <CardContent className="pb-3">
-        <p className="text-sm leading-relaxed text-muted-foreground">
+        <p className="text-base leading-relaxed text-paper-dim">
           {job.description}
         </p>
       </CardContent>
 
       <CardFooter className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3">
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Posted {formatDateIn(job.created_at)}
         </p>
         {pitched ? (

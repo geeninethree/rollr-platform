@@ -355,8 +355,8 @@ export function Showcase({
                 {creator.cv?.gear?.length ? (
                   <div>
                     <p className="frame-no">KIT</p>
-                    <ul className="mt-3 grid grid-cols-2 gap-2 font-mono text-[12px] text-foreground/70">
-                      {creator.cv.gear.map((g) => <li key={g} className="border-b border-border py-2">{g}</li>)}
+                    <ul className="mt-3 grid grid-cols-2 gap-2 text-paper-dim">
+                      {creator.cv.gear.map((g) => <li key={g} className="border-b border-line py-2 text-sm">{g}</li>)}
                     </ul>
                   </div>
                 ) : null}
@@ -377,7 +377,7 @@ export function Showcase({
                 >
                   <div className="flex text-primary">{Array.from({ length: r.rating }).map((_, j) => <Star key={j} className="h-4 w-4 fill-current" />)}</div>
                   <blockquote className="mt-3 text-xl leading-snug sm:text-2xl">“{r.body}”</blockquote>
-                  <figcaption className="mt-4 flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-wider text-foreground/60">
+                  <figcaption className="mt-4 flex flex-wrap items-center gap-3 font-mono text-sm uppercase tracking-wider text-paper-dim">
                     {r.client_name}
                     {r.verified && (
                       <span className="inline-flex items-center gap-1 border border-primary px-2 py-0.5 text-primary">
@@ -403,7 +403,7 @@ export function Showcase({
                 <span className="text-xl font-bold uppercase [font-stretch:75%] sm:text-2xl">{p.name}</span>
                 <span className="hidden flex-1 border-b border-dotted border-foreground/25 sm:block" />
                 <span className="ml-auto shrink-0 font-mono text-lg">
-                  <span className="mr-2 text-[11px] uppercase tracking-wider text-foreground/50">from</span>
+                  <span className="mr-2 text-sm uppercase tracking-wider text-paper-dim">from</span>
                   {p.price > 0 ? formatPriceInr(p.price) : "On request"}
                 </span>
               </li>
@@ -439,7 +439,7 @@ export function Showcase({
               );
             })}
           </div>
-          <p className="mt-3 font-mono text-[11px] uppercase tracking-wider text-foreground/50">
+          <p className="mt-3 font-mono text-sm uppercase tracking-wider text-paper-dim">
             {stale ? "Tap a date to ask about it." : "Tap a free day to send a brief for it."} Struck-through days are booked.
           </p>
         </section>}
@@ -453,7 +453,7 @@ export function Showcase({
           <div>
             <p className="frame-no">HOW PAYMENT USUALLY WORKS</p>
             <div className="mt-4"><SplitBar total={price} parts={split} /></div>
-            <p className="mt-3 text-xs text-foreground/50">Suggested split on a {price > 0 ? formatPriceInr(price) : ""} booking. Agreed with {creator.full_name.split(" ")[0]} before you pay anything.</p>
+            <p className="mt-3 text-base text-paper-dim">Suggested split on a {price > 0 ? formatPriceInr(price) : ""} booking. Agreed with {creator.full_name.split(" ")[0]} before you pay anything.</p>
           </div>
         </section>
 
@@ -497,7 +497,7 @@ export function Showcase({
       </div>
 
       <footer className="border-t border-border px-5 py-6 text-center">
-        <Link href="/list" className="font-mono text-[11px] uppercase tracking-[0.18em] text-foreground/50 hover:text-foreground">
+        <Link href="/list" className="inline-flex min-h-11 items-center font-mono text-sm uppercase tracking-[0.18em] text-paper-dim hover:text-foreground">
           {LIST_CTA} →
         </Link>
       </footer>

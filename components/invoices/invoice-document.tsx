@@ -12,35 +12,35 @@ export function InvoiceDocument({ invoice, className }: InvoiceDocumentProps) {
   return (
     <div
       className={cn(
-        "mx-auto max-w-[720px] bg-white text-[#0a0a0b]",
+        "mx-auto max-w-[720px] bg-card text-paper print:bg-white print:text-ink",
         className
       )}
     >
-      <div className="border border-[#e8e4dc] p-8 sm:p-10">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#e8e4dc] pb-6">
+      <div className="border border-line print:border-paper-dim break-words p-4 sm:p-10 print:p-8">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line print:border-paper-dim pb-6">
           <div>
             <p
               className="text-lg font-semibold tracking-[0.2em]"
               style={{ letterSpacing: "0.18em" }}
             >
-              R<span style={{ color: "#C9A84C" }}>◎</span>LLR
+              R<span className="text-primary print:text-ink">◎</span>LLR
             </p>
-            <p className="mt-1 text-[11px] uppercase tracking-wider text-[#6b6560]">
-              Creator invoice · Mumbai
+            <p className="mt-1 font-mono text-xs uppercase tracking-wider text-paper-dim print:text-ink">
+              Creator invoice
             </p>
           </div>
           <div className="text-right text-sm">
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#6b6560]">
+            <p className="text-sm font-semibold uppercase tracking-wide text-paper-dim print:text-ink">
               Invoice
             </p>
-            <p className="mt-1 font-mono text-base font-semibold">
+            <p className="mt-1 font-mono text-xl font-semibold">
               {invoice.invoice_number}
             </p>
-            <p className="mt-2 text-xs text-[#6b6560]">
+            <p className="mt-2 text-sm text-paper-dim print:text-ink">
               Issued {invoice.issue_date}
               {invoice.due_date ? ` · Due ${invoice.due_date}` : ""}
             </p>
-            <p className="mt-1 text-[11px] font-medium uppercase tracking-wide text-[#C9A84C]">
+            <p className="mt-1 font-mono text-xs font-medium uppercase tracking-wide text-primary print:text-ink">
               {invoice.status}
             </p>
           </div>
@@ -48,40 +48,40 @@ export function InvoiceDocument({ invoice, className }: InvoiceDocumentProps) {
 
         <div className="mt-8 grid gap-8 sm:grid-cols-2">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6b6560]">
+            <p className="font-mono text-xs font-semibold uppercase tracking-wide text-paper-dim print:text-ink">
               From
             </p>
             <p className="mt-2 text-sm font-semibold">{invoice.seller_name}</p>
             {invoice.seller_email && (
-              <p className="text-xs text-[#6b6560]">{invoice.seller_email}</p>
+              <p className="text-sm text-paper-dim print:text-ink">{invoice.seller_email}</p>
             )}
             {invoice.seller_phone && (
-              <p className="text-xs text-[#6b6560]">{invoice.seller_phone}</p>
+              <p className="text-sm text-paper-dim print:text-ink">{invoice.seller_phone}</p>
             )}
             {invoice.seller_gstin && (
-              <p className="text-xs text-[#6b6560]">
+              <p className="text-sm text-paper-dim print:text-ink">
                 GSTIN {invoice.seller_gstin}
               </p>
             )}
             {invoice.seller_address && (
-              <p className="mt-1 text-xs text-[#6b6560]">
+              <p className="mt-1 text-sm text-paper-dim print:text-ink">
                 {invoice.seller_address}
               </p>
             )}
           </div>
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6b6560]">
+            <p className="font-mono text-xs font-semibold uppercase tracking-wide text-paper-dim print:text-ink">
               Bill to
             </p>
             <p className="mt-2 text-sm font-semibold">{invoice.client_name}</p>
             {invoice.client_email && (
-              <p className="text-xs text-[#6b6560]">{invoice.client_email}</p>
+              <p className="text-sm text-paper-dim print:text-ink">{invoice.client_email}</p>
             )}
             {invoice.client_phone && (
-              <p className="text-xs text-[#6b6560]">{invoice.client_phone}</p>
+              <p className="text-sm text-paper-dim print:text-ink">{invoice.client_phone}</p>
             )}
             {invoice.client_address && (
-              <p className="mt-1 text-xs text-[#6b6560]">
+              <p className="mt-1 text-sm text-paper-dim print:text-ink">
                 {invoice.client_address}
               </p>
             )}
@@ -90,7 +90,7 @@ export function InvoiceDocument({ invoice, className }: InvoiceDocumentProps) {
 
         <table className="mt-10 w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-[#e8e4dc] text-[11px] uppercase tracking-wide text-[#6b6560]">
+            <tr className="border-b border-line print:border-paper-dim font-mono text-xs uppercase tracking-wide text-paper-dim print:text-ink">
               <th className="py-2 pr-2 font-semibold">Description</th>
               <th className="py-2 px-2 font-semibold text-right">Qty</th>
               <th className="py-2 px-2 font-semibold text-right">Rate</th>
@@ -99,15 +99,15 @@ export function InvoiceDocument({ invoice, className }: InvoiceDocumentProps) {
           </thead>
           <tbody>
             {invoice.line_items.map((li, i) => (
-              <tr key={i} className="border-b border-[#f0ebe3]">
-                <td className="py-3 pr-2 text-[#0a0a0b]">{li.description}</td>
-                <td className="py-3 px-2 text-right tabular-nums text-[#6b6560]">
+              <tr key={i} className="border-b border-line print:border-paper-dim">
+                <td className="py-3 pr-2 text-paper print:text-ink">{li.description}</td>
+                <td className="py-3 px-2 text-right font-mono tabular-nums text-paper-dim print:text-ink">
                   {li.quantity}
                 </td>
-                <td className="py-3 px-2 text-right tabular-nums text-[#6b6560]">
+                <td className="py-3 px-2 text-right font-mono tabular-nums text-paper-dim print:text-ink">
                   {formatInvoiceMoney(li.unit_amount)}
                 </td>
-                <td className="py-3 pl-2 text-right font-medium tabular-nums">
+                <td className="py-3 pl-2 text-right font-medium font-mono tabular-nums">
                   {formatInvoiceMoney(li.quantity * li.unit_amount)}
                 </td>
               </tr>
@@ -117,23 +117,23 @@ export function InvoiceDocument({ invoice, className }: InvoiceDocumentProps) {
 
         <div className="mt-6 flex justify-end">
           <div className="w-full max-w-xs space-y-1.5 text-sm">
-            <div className="flex justify-between text-[#6b6560]">
+            <div className="flex justify-between text-paper-dim print:text-ink">
               <span>Subtotal</span>
-              <span className="tabular-nums">
+              <span className="font-mono tabular-nums">
                 {formatInvoiceMoney(invoice.subtotal)}
               </span>
             </div>
             {invoice.gst_percent > 0 && (
-              <div className="flex justify-between text-[#6b6560]">
+              <div className="flex justify-between text-paper-dim print:text-ink">
                 <span>GST ({invoice.gst_percent}%)</span>
-                <span className="tabular-nums">
+                <span className="font-mono tabular-nums">
                   {formatInvoiceMoney(invoice.gst_amount)}
                 </span>
               </div>
             )}
-            <div className="flex justify-between border-t border-[#e8e4dc] pt-2 text-base font-semibold">
+            <div className="flex justify-between border-t border-line print:border-paper-dim pt-2 text-base font-semibold">
               <span>Total</span>
-              <span className="tabular-nums text-[#C9A84C]">
+              <span className="font-mono tabular-nums text-primary print:text-ink">
                 {formatInvoiceMoney(invoice.total)}
               </span>
             </div>
@@ -141,23 +141,23 @@ export function InvoiceDocument({ invoice, className }: InvoiceDocumentProps) {
         </div>
 
         {(invoice.payment_note || invoice.notes) && (
-          <div className="mt-8 space-y-3 border-t border-[#e8e4dc] pt-6 text-xs text-[#6b6560]">
+          <div className="mt-8 space-y-3 border-t border-line print:border-paper-dim pt-6 text-sm text-paper-dim print:text-ink">
             {invoice.payment_note && (
               <p>
-                <span className="font-semibold text-[#0a0a0b]">Payment: </span>
+                <span className="font-semibold text-paper print:text-ink">Payment: </span>
                 {invoice.payment_note}
               </p>
             )}
             {invoice.notes && (
               <p>
-                <span className="font-semibold text-[#0a0a0b]">Notes: </span>
+                <span className="font-semibold text-paper print:text-ink">Notes: </span>
                 {invoice.notes}
               </p>
             )}
           </div>
         )}
 
-        <p className="mt-10 text-[10px] leading-relaxed text-[#9a9690]">
+        <p className="mt-10 text-sm leading-relaxed text-paper-dim print:text-ink">
           This invoice is issued by the creator above. ROLLR is a directory
           platform and is not a party to this engagement, does not collect
           payment, and is not responsible for tax compliance. Verify bank/UPI

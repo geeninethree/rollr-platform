@@ -59,7 +59,7 @@ export function UserMenu({ email, fullName, role }: UserMenuProps) {
         )}
         aria-expanded={open}
       >
-        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/20 text-[11px] font-semibold text-primary">
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/20 text-sm font-semibold text-primary">
           {initial}
         </span>
         <span className="hidden truncate sm:inline">{fullName.split(" ")[0]}</span>
@@ -67,11 +67,11 @@ export function UserMenu({ email, fullName, role }: UserMenuProps) {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-1.5 w-56 overflow-hidden rounded-xl border border-border bg-card py-1 shadow-xl shadow-black/40 animate-rise">
+        <div className="absolute right-0 top-full z-50 mt-1.5 w-64 overflow-hidden border border-line bg-card py-1 animate-rise">
           <div className="border-b border-border px-3 py-2">
             <p className="truncate text-sm font-medium">{fullName}</p>
-            {!email.endsWith("@phone.rollr.invalid") && <p className="truncate text-[11px] text-muted-foreground">{email}</p>}
-            <p className="mt-0.5 text-[10px] uppercase tracking-wide text-primary">
+            {!email.endsWith("@phone.rollr.invalid") && <p className="truncate text-sm text-muted-foreground">{email}</p>}
+            <p className="mt-0.5 editorial-meta uppercase text-primary">
               {role}
             </p>
           </div>

@@ -152,7 +152,7 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
               <ArrowLeft className="h-5 w-5" />
             </button>
           ) : <Link href="/" className="flex min-h-12 items-center font-semibold">ROLLR</Link>}
-          {!done && <span className="font-mono text-xs text-paper-dim">{TIME[step]}</span>}
+          {!done && <span className="font-mono text-sm text-paper-dim">{TIME[step]}</span>}
         </header>
         <motion.section key={step} aria-labelledby="signup-title"
           initial={reduce ? false : { opacity: 0, x: direction * 12 }}
@@ -187,7 +187,7 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
                       ))}
                     </div>
                   )}
-                  <p className="break-all font-mono text-xs text-paper-dim">rollr.in{path}</p>
+                  <p className="break-all font-mono text-sm text-paper-dim">rollr.in{path}</p>
                 </div>
               </div>
               {published ? (

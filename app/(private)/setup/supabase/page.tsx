@@ -91,14 +91,14 @@ export default function SupabaseSetupPage() {
         <Card
           className={
             health?.ok
-              ? "border-emerald-500/40 bg-emerald-500/5"
+              ? "border-line bg-card"
               : "border-border bg-card"
           }
         >
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-base">
               {health?.ok ? (
-                <CheckCircle2 className="h-5 w-5 text-emerald-400" />
+                <CheckCircle2 className="h-5 w-5 text-primary" />
               ) : (
                 <Circle className="h-5 w-5 text-muted-foreground" />
               )}
@@ -114,12 +114,12 @@ export default function SupabaseSetupPage() {
               <>
                 <p className="text-foreground">{health?.message}</p>
                 {health?.urlHost && (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     Host: {health.urlHost}
                   </p>
                 )}
                 {health?.hint && (
-                  <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100">
+                  <p className="rounded-md border border-line bg-card px-3 py-2 text-sm text-primary">
                     {health.hint}
                   </p>
                 )}
@@ -143,13 +143,13 @@ export default function SupabaseSetupPage() {
           </CardContent>
         </Card>
 
-        <ol className="space-y-4">
+        <ol className="border-t border-line">
           {steps.map((s) => (
             <li
               key={s.n}
-              className="flex gap-3 rounded-xl border border-border bg-card/60 p-4"
+              className="flex gap-3 border-b border-line py-4"
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/15 text-xs font-semibold text-primary">
+              <span className="editorial-meta shrink-0 pt-1 text-primary">
                 {s.n}
               </span>
               <div className="min-w-0 space-y-1">
@@ -160,7 +160,7 @@ export default function SupabaseSetupPage() {
                     href={s.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                    className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary hover:underline"
                   >
                     Open dashboard <ExternalLink className="h-3 w-3" />
                   </a>
@@ -170,9 +170,9 @@ export default function SupabaseSetupPage() {
           ))}
         </ol>
 
-        <div className="rounded-xl border border-border bg-card/40 p-4 text-xs text-muted-foreground">
+        <div className="border-y border-line bg-card p-4 text-sm text-muted-foreground">
           <p className="font-medium text-foreground">Files in this repo</p>
-          <ul className="mt-2 list-inside list-disc space-y-1">
+          <ul className="mt-2 list-inside list-disc space-y-1 [overflow-wrap:anywhere]">
             <li>
               <code className="text-primary">supabase/migrations/00001_init.sql</code>{" "}
               — tables &amp; enums

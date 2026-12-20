@@ -325,7 +325,7 @@ export function SendBriefDialog({
           <form ref={briefForm} tabIndex={-1} aria-label="Brief details"
             onSubmit={(e) => void onSubmit(e)} className="space-y-4">
             {usingSaved && (
-              <div className="flex items-start justify-between gap-3 rounded-sm border border-border bg-background/50 px-3 py-2.5 text-xs">
+              <div className="flex items-start justify-between gap-3 rounded-sm border border-border bg-background/50 px-3 py-2.5 text-sm">
                 <div className="flex gap-2 text-muted-foreground">
                   <BookmarkCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
                   <p>
@@ -357,7 +357,7 @@ export function SendBriefDialog({
                     aria-pressed={briefType === t}
                     onClick={() => setBriefType(t)}
                     className={cn(
-                      "relative min-h-11 rounded-full border px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider transition-colors duration-200 motion-safe:active:scale-[0.97]",
+                      "relative min-h-11 rounded-full border px-3 py-1.5 font-mono text-sm uppercase tracking-wider transition-colors duration-200 motion-safe:active:scale-[0.97]",
                       briefType === t
                         ? "border-primary text-primary-foreground"
                         : "border-border text-muted-foreground hover:text-foreground"
@@ -379,7 +379,7 @@ export function SendBriefDialog({
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <label
-                  className="text-xs font-medium text-muted-foreground"
+                  className="text-sm font-medium text-muted-foreground"
                   htmlFor="event-date"
                 >
                   Event / delivery date
@@ -394,7 +394,7 @@ export function SendBriefDialog({
                 {eventDate && (
                   <p
                     className={cn(
-                      "font-mono text-[10px] uppercase tracking-wider",
+                      "font-mono text-sm uppercase tracking-wider",
                       dateBusy || stale ? "text-paper" : "text-primary"
                     )}
                     aria-live="polite"
@@ -407,7 +407,7 @@ export function SendBriefDialog({
               </div>
               <div className="space-y-1.5">
                 <label
-                  className="text-xs font-medium text-muted-foreground"
+                  className="text-sm font-medium text-muted-foreground"
                   htmlFor="location"
                 >
                   Location
@@ -427,7 +427,7 @@ export function SendBriefDialog({
               </div>
               <div className="space-y-1.5">
                 <label
-                  className="text-xs font-medium text-muted-foreground"
+                  className="text-sm font-medium text-muted-foreground"
                   htmlFor="category"
                 >
                   Category
@@ -447,7 +447,7 @@ export function SendBriefDialog({
               </div>
               <div className="space-y-1.5">
                 <label
-                  className="text-xs font-medium text-muted-foreground"
+                  className="text-sm font-medium text-muted-foreground"
                   htmlFor="budget"
                 >
                   Budget
@@ -466,14 +466,14 @@ export function SendBriefDialog({
                   ))}
                 </select>
                 {budgetMismatch && (
-                  <p className="font-mono text-[11px] text-paper" aria-live="polite">
+                  <p className="font-mono text-sm text-paper" aria-live="polite">
                     <span className="text-grease" aria-hidden>● </span>Starts from {formatPriceInr(startsFromPrice)}, above this budget.
                   </p>
                 )}
               </div>
               <div className="space-y-1.5 sm:col-span-2">
                 <label
-                  className="text-xs font-medium text-muted-foreground"
+                  className="text-sm font-medium text-muted-foreground"
                   htmlFor="message"
                 >
                   Brief
@@ -502,7 +502,7 @@ export function SendBriefDialog({
                 <span className="font-medium text-foreground">
                   Save this brief for next time
                 </span>
-                <span className="mt-0.5 block text-xs text-muted-foreground">
+                <span className="mt-0.5 block text-sm text-muted-foreground">
                   Stores name, WhatsApp, email, location, budget, and brief text
                   on this device only — autofills the next Send brief.
                 </span>
@@ -515,9 +515,9 @@ export function SendBriefDialog({
               </p>
             )}
 
-            <p className="text-xs text-muted-foreground">{CONTACT_HINT}.</p>
+            <p className="text-sm text-muted-foreground">{CONTACT_HINT}.</p>
 
-            <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-xs text-muted-foreground">
+            <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-muted-foreground">
               <input
                 type="checkbox"
                 required
@@ -529,7 +529,7 @@ export function SendBriefDialog({
                 Share my name and brief with {firstName}, and my WhatsApp number after they accept.
               </span>
             </label>
-            <a href="/privacy" className="inline-flex min-h-11 items-center text-xs underline underline-offset-2">Privacy</a>
+            <a href="/privacy" className="inline-flex min-h-11 items-center text-sm underline underline-offset-2">Privacy</a>
             <Turnstile key={challenge} onToken={setTsToken} action="brief" />
             <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
               <Button
@@ -550,7 +550,7 @@ export function SendBriefDialog({
               </Button>
               <Badge
                 variant="secondary"
-                className="self-start text-[10px] sm:ml-auto sm:self-center"
+                className="self-start text-sm sm:ml-auto sm:self-center"
               >
                 {briefTypeLabel(briefType)}
               </Badge>

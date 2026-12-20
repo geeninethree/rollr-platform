@@ -144,7 +144,7 @@ export default function ListProfilePage() {
           ) : (
             <form onSubmit={(e) => void onSubmit(e)} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">
+            <label className="text-sm font-medium text-muted-foreground">
               I am a…
             </label>
             <div className="flex flex-wrap gap-2">
@@ -175,7 +175,7 @@ export default function ListProfilePage() {
           <div className="space-y-1.5">
             <label
               htmlFor="name"
-              className="text-xs font-medium text-muted-foreground"
+              className="text-sm font-medium text-muted-foreground"
             >
               Full name
             </label>
@@ -191,7 +191,7 @@ export default function ListProfilePage() {
           <div className="space-y-1.5">
             <label
               htmlFor="email"
-              className="text-xs font-medium text-muted-foreground"
+              className="text-sm font-medium text-muted-foreground"
             >
               Email
             </label>
@@ -208,7 +208,7 @@ export default function ListProfilePage() {
           <div className="space-y-1.5">
             <label
               htmlFor="phone"
-              className="text-xs font-medium text-muted-foreground"
+              className="text-sm font-medium text-muted-foreground"
             >
               WhatsApp
             </label>
@@ -223,7 +223,7 @@ export default function ListProfilePage() {
           <div className="space-y-1.5">
             <label
               htmlFor="category"
-              className="text-xs font-medium text-muted-foreground"
+              className="text-sm font-medium text-muted-foreground"
             >
               Primary work
             </label>
@@ -252,7 +252,7 @@ export default function ListProfilePage() {
           </div>
           {formError && (
             <p
-              className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+              className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
               role="alert"
             >
               {formError}
@@ -267,7 +267,7 @@ export default function ListProfilePage() {
               ? "Saving…"
               : "Register interest"}
           </Button>
-          <p className="text-center text-[11px] text-muted-foreground">
+          <p className="text-center text-sm text-muted-foreground">
             No payment taken. By submitting you agree to our{" "}
             <Link href="/terms" className="text-primary hover:underline">
               Terms

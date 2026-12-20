@@ -335,7 +335,7 @@ export function AuthForm({
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       {FEATURE_FLAGS.referralCredits && mode === "signup" && refCode && (
-        <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-foreground">
+        <p className="rounded-lg border border-line bg-card px-3 py-2 text-sm text-foreground">
           Invite code{" "}
           <span className="font-mono font-semibold text-primary">{refCode}</span>
           {" · "}
@@ -347,7 +347,7 @@ export function AuthForm({
           <div className="space-y-1.5">
             <label
               htmlFor="full-name"
-              className="text-xs font-medium text-muted-foreground"
+              className="text-sm font-medium text-muted-foreground"
             >
               Full name
             </label>
@@ -361,7 +361,7 @@ export function AuthForm({
             />
           </div>
           <div className="space-y-1.5">
-            <p className="text-xs font-medium text-muted-foreground">I am a…</p>
+            <p className="text-sm font-medium text-muted-foreground">I am a…</p>
             <div className={cn("grid gap-2", FEATURE_FLAGS.recruiterPlan ? "grid-cols-3" : "grid-cols-2")}>
               {(
                 [
@@ -375,7 +375,7 @@ export function AuthForm({
                   type="button"
                   onClick={() => setRole(value)}
                   className={cn(
-                    "rounded-lg border px-2 py-2 text-xs font-medium transition-colors sm:text-sm",
+                    "rounded-lg border px-2 py-2 text-sm font-medium transition-colors sm:text-sm",
                     role === value
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-secondary text-muted-foreground hover:text-foreground"
@@ -385,7 +385,7 @@ export function AuthForm({
                 </button>
               ))}
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Client: send briefs and post 1 free open job. Creator: list your
               work and get briefs.
             </p>
@@ -396,7 +396,7 @@ export function AuthForm({
       <div className="space-y-1.5">
         <label
           htmlFor="email"
-          className="text-xs font-medium text-muted-foreground"
+          className="text-sm font-medium text-muted-foreground"
         >
           Email
         </label>
@@ -415,7 +415,7 @@ export function AuthForm({
       <div className="space-y-1.5">
         <label
           htmlFor="password"
-          className="text-xs font-medium text-muted-foreground"
+          className="text-sm font-medium text-muted-foreground"
         >
           Password
         </label>
@@ -431,7 +431,7 @@ export function AuthForm({
           minLength={6}
           formNoValidate={false}
         />
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Password required for Create account / Sign in. Magic link below works
           with email only.
         </p>

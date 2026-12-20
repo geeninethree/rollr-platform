@@ -288,16 +288,16 @@ export default function JobBoardPage() {
 
   return (
     <div className="bg-grid-fade">
-      <div className="page-shell space-y-6 py-6 sm:space-y-8 sm:py-12">
+      <div className="editorial-shell workspace space-y-8 py-10 lg:py-16">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl space-y-2">
-            <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+            <p className="editorial-meta uppercase text-primary">
               Open calls
             </p>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            <h1 className="editorial-title">
               Job board
             </h1>
-            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+            <p className="text-base leading-relaxed text-paper-dim">
               Browse open shoots, manage your posts, or publish a job. Creators
               pitch; you accept; <strong className="text-foreground">they</strong>{" "}
               WhatsApp you. Free:{" "}
@@ -313,7 +313,7 @@ export default function JobBoardPage() {
         <div
           role="tablist"
           aria-label="Job board sections"
-          className="flex gap-1 rounded-xl border border-border bg-card/60 p-1"
+          className="flex border-y border-line"
         >
           {tabs.map((t) => (
             <button
@@ -323,9 +323,9 @@ export default function JobBoardPage() {
               aria-selected={tab === t.id}
               onClick={() => setTab(t.id)}
               className={cn(
-                "flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors sm:py-2",
+                "flex min-h-12 flex-1 items-center justify-center gap-1.5 border-b-2 border-transparent px-2 text-sm font-semibold transition-colors sm:px-3",
                 tab === t.id
-                  ? "bg-primary/15 text-primary shadow-sm"
+                  ? "border-primary bg-card text-primary"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -336,8 +336,8 @@ export default function JobBoardPage() {
               {typeof t.count === "number" && (
                 <span
                   className={cn(
-                    "tabular-nums text-xs",
-                    tab === t.id ? "text-primary/80" : "text-muted-foreground/70"
+                    "font-mono tabular-nums text-sm",
+                    tab === t.id ? "text-primary/80" : "text-paper-dim"
                   )}
                 >
                   {t.count}
@@ -348,7 +348,7 @@ export default function JobBoardPage() {
         </div>
 
         {error && (
-          <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+          <p className="rounded-xl border border-line bg-card px-4 py-3 text-sm text-primary">
             {error}
           </p>
         )}
@@ -360,7 +360,7 @@ export default function JobBoardPage() {
         )}
 
         {userId && gateMsg && !isRecruiter && tab === "post" && (
-          <div className="rounded-2xl border border-primary/25 bg-primary/10 px-5 py-4 text-sm">
+          <div className="border-y border-primary/25 bg-primary/10 px-5 py-4 text-sm">
             <p className="font-medium text-foreground">{gateMsg}</p>
             <p className="mt-1 text-muted-foreground">
               Close your open job under{" "}
@@ -377,7 +377,7 @@ export default function JobBoardPage() {
         )}
 
         {isRecruiter && tab === "post" && (
-          <p className="text-xs text-primary">
+          <p className="text-sm text-primary">
             Recruiter active — multiple open jobs allowed.
           </p>
         )}
@@ -397,7 +397,7 @@ export default function JobBoardPage() {
                 <Loader2 className="h-4 w-4 animate-spin" /> Loading…
               </p>
             ) : jobs.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border px-6 py-16 text-center">
+              <div className="border-y border-line px-6 py-16 text-center">
                 <FileText className="mx-auto h-8 w-8 text-muted-foreground" />
                 <p className="mt-4 font-medium">No open jobs yet</p>
                 <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
@@ -419,7 +419,7 @@ export default function JobBoardPage() {
                     <Card className="h-full border-border bg-card/80">
                       <CardHeader className="pb-2">
                         <CardTitle className="text-base">{j.title}</CardTitle>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-sm text-muted-foreground">
                           {j.brief_type.replace("_", " ")} · {j.category} ·{" "}
                           {j.location}
                           {j.event_date ? ` · ${j.event_date}` : ""}
@@ -428,7 +428,7 @@ export default function JobBoardPage() {
                       </CardHeader>
                       <CardContent className="text-sm text-muted-foreground">
                         <p className="line-clamp-4">{j.description}</p>
-                        <p className="mt-2 flex items-center gap-1 text-[11px]">
+                        <p className="mt-2 flex items-center gap-1 text-sm">
                           <Lock className="h-3 w-3 text-primary" />
                           Posted by {j.poster_name} · contact protected
                         </p>
@@ -485,7 +485,7 @@ export default function JobBoardPage() {
                             </Button>
                           )
                         ) : (
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-sm text-muted-foreground">
                             Pitching is for creators.{" "}
                             <Link
                               href="/start"
@@ -509,7 +509,7 @@ export default function JobBoardPage() {
         {tab === "mine" && (
           <section className="space-y-4" role="tabpanel">
             {!userId ? (
-              <div className="rounded-2xl border border-dashed border-border px-6 py-14 text-center">
+              <div className="border-y border-line px-6 py-14 text-center">
                 <p className="font-medium">Sign in to manage your jobs</p>
                 <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
                   See pitches, accept creators, and close posts.
@@ -519,7 +519,7 @@ export default function JobBoardPage() {
                 </Button>
               </div>
             ) : myJobs.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border px-6 py-14 text-center">
+              <div className="border-y border-line px-6 py-14 text-center">
                 <p className="font-medium">No jobs posted yet</p>
                 <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
                   Publish a free open job and creators will pitch.
@@ -551,7 +551,7 @@ export default function JobBoardPage() {
                             {j.status}
                           </Badge>
                         </div>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-sm text-muted-foreground">
                           {j.category} · {j.location}
                           {j.event_date ? ` · ${j.event_date}` : ""}
                         </p>
@@ -560,7 +560,7 @@ export default function JobBoardPage() {
                         <p className="text-muted-foreground">{j.description}</p>
                         {(pitchesByJob[j.id] || []).length > 0 && (
                           <div className="space-y-2">
-                            <p className="text-xs font-medium text-foreground">
+                            <p className="text-sm font-medium text-foreground">
                               Pitches
                             </p>
                             {(pitchesByJob[j.id] || []).map((p) => (
@@ -569,10 +569,10 @@ export default function JobBoardPage() {
                                 className="rounded-lg border border-border px-3 py-2"
                               >
                                 <p className="font-medium">{p.creator_name}</p>
-                                <p className="text-xs text-muted-foreground">
+                                <p className="text-sm text-muted-foreground">
                                   {p.message}
                                 </p>
-                                <p className="mt-1 text-[10px] uppercase text-muted-foreground">
+                                <p className="mt-1 text-sm uppercase text-muted-foreground">
                                   {p.status}
                                 </p>
                                 {p.status === "pending" &&
@@ -605,7 +605,7 @@ export default function JobBoardPage() {
                         )}
                         {(pitchesByJob[j.id] || []).length === 0 &&
                           j.status === "open" && (
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-sm text-muted-foreground">
                               No pitches yet — share the board with creators.
                             </p>
                           )}
@@ -633,7 +633,7 @@ export default function JobBoardPage() {
         {tab === "post" && (
           <section className="space-y-4" role="tabpanel">
             {!userId ? (
-              <div className="rounded-2xl border border-dashed border-border px-6 py-14 text-center">
+              <div className="border-y border-line px-6 py-14 text-center">
                 <Briefcase className="mx-auto h-8 w-8 text-muted-foreground" />
                 <p className="mt-4 font-medium">Sign up to post a job</p>
                 <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
@@ -656,7 +656,7 @@ export default function JobBoardPage() {
                 <CardContent>
                   <form onSubmit={(e) => void onPost(e)} className="space-y-4">
                     <div className="space-y-1.5">
-                      <label className="text-xs text-muted-foreground">
+                      <label className="text-sm text-muted-foreground">
                         Title
                       </label>
                       <Input
@@ -669,7 +669,7 @@ export default function JobBoardPage() {
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-xs text-muted-foreground">
+                      <label className="text-sm text-muted-foreground">
                         Description
                       </label>
                       <textarea
@@ -684,7 +684,7 @@ export default function JobBoardPage() {
                     </div>
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div className="space-y-1.5">
-                        <label className="text-xs text-muted-foreground">
+                        <label className="text-sm text-muted-foreground">
                           Type
                         </label>
                         <select
@@ -701,7 +701,7 @@ export default function JobBoardPage() {
                         </select>
                       </div>
                       <div className="space-y-1.5">
-                        <label className="text-xs text-muted-foreground">
+                        <label className="text-sm text-muted-foreground">
                           Category
                         </label>
                         <select
@@ -718,7 +718,7 @@ export default function JobBoardPage() {
                         </select>
                       </div>
                       <div className="space-y-1.5">
-                        <label className="text-xs text-muted-foreground">
+                        <label className="text-sm text-muted-foreground">
                           Area
                         </label>
                         <select
@@ -735,7 +735,7 @@ export default function JobBoardPage() {
                         </select>
                       </div>
                       <div className="space-y-1.5">
-                        <label className="text-xs text-muted-foreground">
+                        <label className="text-sm text-muted-foreground">
                           Event date
                         </label>
                         <Input
@@ -747,7 +747,7 @@ export default function JobBoardPage() {
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="text-xs text-muted-foreground">
+                        <label className="text-sm text-muted-foreground">
                           Budget (optional)
                         </label>
                         <Input
@@ -759,7 +759,7 @@ export default function JobBoardPage() {
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="text-xs text-muted-foreground">
+                        <label className="text-sm text-muted-foreground">
                           Your name
                         </label>
                         <Input
@@ -771,7 +771,7 @@ export default function JobBoardPage() {
                         />
                       </div>
                       <div className="space-y-1.5 sm:col-span-2">
-                        <label className="text-xs text-muted-foreground">
+                        <label className="text-sm text-muted-foreground">
                           Your WhatsApp (private until you accept a pitch)
                         </label>
                         <Input
@@ -819,13 +819,13 @@ export default function JobBoardPage() {
                 Recruiter · ₹399/mo
               </span>
               {recruiterPending && (
-                <span className="ml-2 text-xs text-primary">(waitlisted)</span>
+                <span className="ml-2 text-sm text-primary">(waitlisted)</span>
               )}
               {isRecruiter && (
-                <span className="ml-2 text-xs text-primary">(active)</span>
+                <span className="ml-2 text-sm text-primary">(active)</span>
               )}
             </span>
-            <span className="text-xs">{showRecruiter ? "Hide" : "Show"}</span>
+            <span className="text-sm">{showRecruiter ? "Hide" : "Show"}</span>
           </button>
           {showRecruiter && (
             <div className="mt-2">
@@ -926,7 +926,7 @@ function RecruiterWaitlistSection({
     return (
       <section
         id="recruiter"
-        className="scroll-mt-24 rounded-2xl border border-primary/20 bg-primary/5 px-5 py-6"
+        className="scroll-mt-24 border-y border-primary/20 bg-primary/5 px-5 py-6"
       >
         <h2 className="text-base font-semibold">Recruiter · active</h2>
         <p className="mt-1 max-w-xl text-sm text-muted-foreground">
@@ -939,7 +939,7 @@ function RecruiterWaitlistSection({
   return (
     <section
       id="recruiter"
-      className="scroll-mt-24 rounded-2xl border border-primary/20 bg-primary/5 px-5 py-6"
+      className="scroll-mt-24 border-y border-primary/20 bg-primary/5 px-5 py-6"
     >
       <h2 className="text-base font-semibold">Recruiter · ₹399/mo</h2>
       <p className="mt-1 max-w-xl text-sm text-muted-foreground">
@@ -1018,7 +1018,7 @@ function RecruiterWaitlistSection({
             className="bg-background/50"
           />
           {err && (
-            <p className="text-xs text-destructive sm:col-span-2">{err}</p>
+            <p className="text-sm text-destructive sm:col-span-2">{err}</p>
           )}
           <div className="flex flex-wrap gap-2 sm:col-span-2">
             <Button type="submit" size="sm" disabled={submitting}>

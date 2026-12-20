@@ -33,7 +33,7 @@ const CardTitle = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "text-[15px] font-semibold leading-none tracking-tight",
+      "font-condensed text-2xl font-extrabold uppercase leading-none",
       className
     )}
     {...props}
@@ -68,7 +68,7 @@ const CardFooter = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "flex items-center border-t border-white/[0.05] px-5 py-4 sm:px-6",
+      "flex items-center border-t border-line px-5 py-4 sm:px-6",
       className
     )}
     {...props}

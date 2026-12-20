@@ -5,7 +5,7 @@ export default function NotFound() {
   return (
     <div className="bg-grid-fade">
       <div className="mx-auto flex max-w-lg flex-col items-center px-4 py-28 text-center">
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+        <p className="text-sm font-medium uppercase tracking-[0.18em] text-primary">
           404
         </p>
         <h1 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">

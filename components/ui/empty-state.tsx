@@ -23,29 +23,25 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-[var(--radius-lg)] border border-dashed border-white/[0.08]",
-        "bg-white/[0.015] px-6 py-16 text-center sm:px-10 sm:py-20",
+        "border-y border-line",
+        "bg-card px-5 py-10 text-left sm:px-8 sm:py-14",
         className
       )}
     >
-      <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,hsl(42_40%_40%/0.06),transparent_70%)]"
-        aria-hidden
-      />
-      <div className="relative mx-auto max-w-md space-y-3">
-        <h3 className="text-lg font-semibold tracking-tight text-white">
+      <div className="max-w-xl space-y-3">
+        <h3 className="text-3xl text-paper">
           {title}
         </h3>
-        <p className="text-sm leading-relaxed text-white/45">{body}</p>
+        <p className="text-base leading-relaxed text-paper-dim">{body}</p>
         {(primary || secondary) && (
-          <div className="flex flex-col items-stretch justify-center gap-2 pt-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col items-stretch justify-start gap-2 pt-4 sm:flex-row sm:items-center">
             {primary && (
               <Button asChild className="font-semibold">
                 <Link href={primary.href}>{primary.label}</Link>
               </Button>
             )}
             {secondary && (
-              <Button asChild variant="ghost" className="text-white/60">
+              <Button asChild variant="ghost">
                 <Link href={secondary.href}>{secondary.label}</Link>
               </Button>
             )}

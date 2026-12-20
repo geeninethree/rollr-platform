@@ -27,10 +27,10 @@ export function ProfileShareCard({
   if (compact) {
     return (
       <div className="space-y-2">
-        <p className="text-xs font-medium text-muted-foreground">
+        <p className="text-sm font-medium text-muted-foreground">
           Share your ROLLR profile
         </p>
-        <p className="break-all font-mono text-[11px] text-muted-foreground">
+        <p className="break-all font-mono text-sm text-muted-foreground">
           {url}
         </p>
         <CopyLinkButton
@@ -47,12 +47,12 @@ export function ProfileShareCard({
     <div className="rounded-xl border border-border bg-card/60 p-4 space-y-3">
       <div>
         <p className="text-sm font-semibold">Share your ROLLR profile</p>
-        <p className="mt-0.5 text-xs text-muted-foreground">
+        <p className="mt-0.5 text-sm text-muted-foreground">
           Send this link to clients, WhatsApp groups, or Instagram bio.
         </p>
       </div>
       <div className="rounded-lg border border-border bg-background/50 px-3 py-2">
-        <p className="break-all font-mono text-[11px] text-muted-foreground">
+        <p className="break-all font-mono text-sm text-muted-foreground">
           {url}
         </p>
       </div>

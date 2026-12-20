@@ -58,7 +58,7 @@ export function ExternalLinksSection({ links }: ExternalLinksProps) {
         <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
           Also online
         </h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">
+        <p className="mt-0.5 text-sm text-muted-foreground">
           External links — full proof of work lives in Selected work above
         </p>
       </div>
@@ -74,7 +74,7 @@ export function ExternalLinksSection({ links }: ExternalLinksProps) {
               <row.icon className="h-4 w-4 shrink-0 text-primary" />
               <span className="min-w-0 flex-1">
                 <span className="font-medium text-foreground">{row.label}</span>
-                <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                <span className="mt-0.5 block truncate text-sm text-muted-foreground">
                   {linkLabel(row.url)}
                 </span>
               </span>

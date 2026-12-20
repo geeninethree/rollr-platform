@@ -17,11 +17,11 @@
     --popover-foreground: 40 27.27% 91.37%;
     --primary: 41.41 100% 50%;          /* #ffb000 amber */
     --primary-foreground: 60 4.76% 4.12%;
-    --secondary: 60 2% 11%;
+    --secondary: 48 14.29% 6.86%;
     --secondary-foreground: 40 27.27% 91.37%;
-    --muted: 60 2% 11%;
+    --muted: 48 14.29% 6.86%;
     --muted-foreground: 38.18 10.68% 59.61%;
-    --accent: 60 2% 13%;
+    --accent: 48 14.29% 6.86%;
     --accent-foreground: 40 27.27% 91.37%;
     --destructive: 6 77% 50%;        /* #e0301e grease red */
     --destructive-foreground: 40 27.27% 91.37%;
@@ -161,7 +161,7 @@
   .bg-grid-fade { background-image: none; }
 
   .surface-panel {
-    @apply relative overflow-hidden rounded-xl border border-border bg-card;
+    @apply relative border-y border-line bg-card;
   }
   .surface-panel-header { @apply border-b border-border px-5 py-4 sm:px-6; }
   .surface-panel-body { @apply px-5 py-5 sm:px-6; }
@@ -191,7 +191,7 @@
 
   /* Chips use pill geometry and an amber selected fill. */
   .chip {
-    @apply inline-flex items-center justify-center rounded-full border border-input bg-transparent px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-foreground/60;
+    @apply inline-flex items-center justify-center rounded-full border border-input bg-transparent px-3 py-1.5 min-h-11 font-mono text-sm uppercase tracking-wider text-paper-dim;
     transition: color var(--duration-fast) var(--ease-out-expo), border-color var(--duration-fast) var(--ease-out-expo), background-color var(--duration-fast) var(--ease-out-expo);
   }
   .chip:hover { @apply border-foreground/40 text-foreground; }
@@ -320,7 +320,7 @@
     letter-spacing: -.025em;
   }
   .craft-title-lead {
-    font-size: clamp(0rem, 12.5cqi, 4.25rem);
+    font-size: min(10cqi, 4.25rem);
   }
   .profile-title {
     font-size: clamp(2.75rem, 11vw, 4rem);
@@ -356,6 +356,7 @@ body:has(.shortlist-bar) #main-content { padding-bottom: 78px; }
 }
 
 @media (min-width: 1024px) {
+  .craft-title-lead { font-size: min(12.5cqi, 4.25rem); }
   .cover-title { font-size: min(14cqi, 8.25rem); line-height: .9; letter-spacing: -.035em; }
   .editorial-title { font-size: clamp(3.5rem, 5.3vw, 4.75rem); line-height: .94; }
   .profile-title { font-size: clamp(4.5rem, 7.8vw, 7rem); line-height: .92; letter-spacing: -.035em; }

@@ -1,56 +1,41 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+const legalLinks = [
+  ["/", "Back to ROLLR"],
+  ["/terms", "Terms"],
+  ["/privacy", "Privacy"],
+  ["/refunds", "Refunds"],
+  ["/guides/clients", "Client guide"],
+  ["/guides/creators", "Creator guide"],
+];
+
 export function LegalShell({
   title,
   updated,
+  section = "Legal",
   children,
 }: {
   title: string;
   updated: string;
+  section?: string;
   children: ReactNode;
 }) {
   return (
-    <div className="bg-grid-fade">
-      <article className="prose-invert mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
-          Legal
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">
-          {title}
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Last updated: {updated} · Alpha / India
-        </p>
-        <div className="mt-8 space-y-6 text-sm leading-relaxed text-muted-foreground [&_h2]:mt-8 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-foreground [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5 [&_a]:text-primary [&_a]:underline-offset-2 hover:[&_a]:underline">
-          {children}
-        </div>
-        <p className="mt-10 border-t border-border pt-6 text-xs text-muted-foreground">
-          <Link href="/" className="text-primary hover:underline">
-            ← Back to ROLLR
-          </Link>
-          {" · "}
-          <Link href="/terms" className="hover:text-primary">
-            Terms
-          </Link>
-          {" · "}
-          <Link href="/privacy" className="hover:text-primary">
-            Privacy
-          </Link>
-          {" · "}
-          <Link href="/refunds" className="hover:text-primary">
-            Refunds
-          </Link>
-          {" · "}
-          <Link href="/guides/clients" className="hover:text-primary">
-            Client guide
-          </Link>
-          {" · "}
-          <Link href="/guides/creators" className="hover:text-primary">
-            Creator guide
-          </Link>
-        </p>
-      </article>
-    </div>
+    <article className="editorial-shell editorial-spread">
+      <header className="border-b border-line pb-6">
+        <p className="editorial-meta mb-3 uppercase text-primary">{section}</p>
+        <h1 className="editorial-title">{title}</h1>
+        <p className="mt-4 text-paper-dim">Last updated <span className="font-mono">{updated}</span> ? Alpha / India</p>
+      </header>
+      <div className="mt-8 max-w-[70ch] space-y-5 break-words text-base leading-relaxed text-paper-dim [&_h2]:mt-10 [&_h2]:border-t [&_h2]:border-line [&_h2]:pt-5 [&_h2]:text-2xl [&_h2]:leading-tight [&_h2]:text-paper [&_strong]:text-paper [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_a:not([class*=bg-])]:underline [&_a]:underline-offset-4">
+        {children}
+      </div>
+      <nav aria-label="Related pages" className="mt-10 flex flex-wrap gap-x-5 border-t border-line pt-4 text-paper-dim">
+        {legalLinks.map(([href, label]) => (
+          <Link key={href} href={href} className="inline-flex min-h-11 items-center hover:text-primary">{label}</Link>
+        ))}
+      </nav>
+    </article>
   );
 }

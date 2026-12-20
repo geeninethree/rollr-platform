@@ -25,12 +25,12 @@ export function CreatorPricingCta({
       <aside
         id="for-creators"
         className={cn(
-          "relative w-full shrink-0 overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-lg shadow-black/25 sm:max-w-sm lg:w-[20.5rem] animate-rise",
+          "relative w-full shrink-0 overflow-hidden border-y border-border bg-card p-4 sm:max-w-sm lg:w-[20.5rem] animate-rise",
           className
         )}
       >
         <div className="relative space-y-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-muted-foreground">
             For photographers &amp; editors
           </p>
           <div>
@@ -38,12 +38,12 @@ export function CreatorPricingCta({
               Unlimited briefs. Zero commission on every booking.{" "}
               <span className="font-mono text-amber">Listing free for {TRIAL_DAYS} days, then {PLAN_COPY.price}</span>
             </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
               Leads + business kit (quotes, invoices, rate cards). Keep every
               rupee.
             </p>
           </div>
-          <ul className="space-y-1.5 text-[11px] text-muted-foreground">
+          <ul className="space-y-1.5 text-sm text-muted-foreground">
             <li className="inline-flex w-full items-center gap-1.5">
               <Percent className="h-3 w-3 shrink-0 text-primary" />
               0% commission on bookings
@@ -65,7 +65,7 @@ export function CreatorPricingCta({
             <Button
               asChild
               size="sm"
-              className="w-full font-semibold shadow-sm shadow-primary/20"
+              className="w-full font-semibold"
             >
               <Link href="/list">
                 See full plan
@@ -74,7 +74,7 @@ export function CreatorPricingCta({
             </Button>
             <Link
               href="/tools"
-              className="text-center text-[11px] font-medium text-primary hover:underline"
+              className="text-center text-sm font-medium text-primary hover:underline"
             >
               Preview business kit →
             </Link>
@@ -88,13 +88,13 @@ export function CreatorPricingCta({
     <section
       id="for-creators"
       className={cn(
-        "relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-7 shadow-lg shadow-black/25",
+        "relative overflow-hidden border-y border-border bg-card p-5 sm:p-7",
         className
       )}
     >
       <div className="relative flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
             For photographers &amp; editors
           </p>
           <p className="mt-1 text-lg font-semibold">

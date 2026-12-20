@@ -12,7 +12,7 @@ export const metadata = {
 
 export default function CreatorGuidePage() {
   return (
-    <LegalShell title="Creator guide" updated="13 August 2026">
+    <LegalShell section="Guides" title="Creator guide" updated="13 August 2026">
       <p>
         You&apos;re a photographer, videographer, or editor. This is how you
         get a live profile on ROLLR, receive client briefs, run the job with

@@ -46,7 +46,7 @@ export function ProfileRateCard({
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 py-4 text-xs text-white/35">
+      <div className="flex items-center gap-2 py-4 text-sm text-paper-dim">
         <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading packages…
       </div>
     );
@@ -59,14 +59,14 @@ export function ProfileRateCard({
     <section className="surface-panel space-y-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[13px] font-medium uppercase tracking-[0.12em] text-primary">
+          <p className="text-sm font-medium uppercase tracking-[0.12em] text-primary">
             Packages
           </p>
-          <h2 className="mt-1 text-lg font-semibold text-white">
+          <h2 className="mt-1 text-lg font-semibold text-paper">
             {card.title || "Rate card"}
           </h2>
           {card.creator_tagline && (
-            <p className="mt-1 text-sm text-white/40">{card.creator_tagline}</p>
+            <p className="mt-1 text-sm text-paper-dim">{card.creator_tagline}</p>
           )}
         </div>
       </div>
@@ -78,14 +78,14 @@ export function ProfileRateCard({
             className="flex flex-wrap items-start justify-between gap-3 py-3 first:pt-0 last:pb-0"
           >
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-white/90">{pkg.name}</p>
+              <p className="text-sm font-medium text-paper">{pkg.name}</p>
               {pkg.description && (
-                <p className="mt-0.5 text-xs leading-relaxed text-white/40">
+                <p className="mt-0.5 text-sm leading-relaxed text-paper-dim">
                   {pkg.description}
                 </p>
               )}
               {pkg.unit && (
-                <p className="mt-1 text-[10px] uppercase tracking-wide text-white/30">
+                <p className="mt-1 text-sm uppercase tracking-wide text-paper-dim">
                   {pkg.unit}
                 </p>
               )}
@@ -99,7 +99,7 @@ export function ProfileRateCard({
         ))}
       </ul>
 
-      <p className="text-[11px] leading-relaxed text-white/30">
+      <p className="text-sm leading-relaxed text-paper-dim">
         Indicative packages from {creatorName}. Final quote after brief · pay
         creator directly · 0% to ROLLR.
       </p>

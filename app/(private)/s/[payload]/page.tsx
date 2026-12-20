@@ -26,7 +26,7 @@ export default async function ShortlistPage({ params }: Props) {
 
   return (
     <div className="page-shell pb-28 pt-10">
-      <Link href="/" className="font-mono text-[11px] uppercase tracking-[0.2em] text-foreground/60">ROLLR</Link>
+      <Link href="/" className="inline-flex min-h-11 items-center font-mono text-sm uppercase tracking-[0.2em] text-paper-dim">ROLLR</Link>
       <p className="frame-no mt-8">SHORTLIST · {creators.length}</p>
       <h1 className="display-xl mt-2 text-5xl sm:text-8xl">Which one do we book?</h1>
       {date && <p className="mt-3 font-mono text-sm text-primary">For {shortDay(date)}</p>}
@@ -47,12 +47,12 @@ export default async function ShortlistPage({ params }: Props) {
                 </div>
                 <div className="mt-3 flex items-baseline justify-between">
                   <span className="frame-no">{String(i + 1).padStart(2, "0")}A</span>
-                  <span className="font-mono text-[11px] text-foreground/70">{price > 0 ? `Starts from ${formatPriceInr(price)}` : "Price on request"}</span>
+                  <span className="font-mono text-sm text-paper-dim">{price > 0 ? `Starts from ${formatPriceInr(price)}` : "Price on request"}</span>
                 </div>
                 <h2 className="mt-1 text-2xl group-hover:text-primary">{c.full_name}</h2>
-                <p className="text-[13px] text-foreground/65">{c.tagline}</p>
+                <p className="text-sm text-paper-dim">{c.tagline}</p>
                 {date && (
-                  <p className={`mt-1 font-mono text-[10px] uppercase tracking-wider ${busy ? "text-grease" : stale ? "text-muted-foreground" : "text-primary"}`}>
+                  <p className={`mt-1 font-mono text-sm uppercase tracking-wider ${busy ? "text-grease" : stale ? "text-muted-foreground" : "text-primary"}`}>
                     {busy ? `Booked on ${shortDay(date)}` : stale ? STALE_AVAILABILITY_LABEL : `● Free on ${shortDay(date)}`}
                   </p>
                 )}
