@@ -49,35 +49,35 @@ export default function ClientsPage() {
 
   if (loading) {
     return (
-      <div className="page-shell flex items-center gap-2 py-16 text-sm text-muted-foreground">
+      <div className="page-shell flex items-center gap-2 py-16 text-base text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" /> Loading clients…
       </div>
     );
   }
 
   return (
-    <div className="bg-grid-fade">
-      <div className="page-shell max-w-3xl space-y-8 py-8 sm:py-12">
+    <div className="workspace">
+      <div className="editorial-shell max-w-5xl space-y-10 py-10 lg:py-16">
         <div className="space-y-2">
-          <p className="text-[13px] font-medium uppercase tracking-[0.14em] text-primary">
+          <p className="editorial-meta font-medium uppercase tracking-[0.14em] text-primary">
             Creator tools
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+          <h1 className="editorial-title">
             Client folder
           </h1>
-          <p className="max-w-lg text-sm text-white/45">
+          <p className="max-w-lg text-base text-paper-dim">
             Briefs, quotes, bookings, invoices, and delivery — grouped by client.
           </p>
         </div>
 
         {error && (
-          <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+          <p className="border-y border-line bg-card px-4 py-3 text-base text-paper">
             {error}
           </p>
         )}
 
         {folders.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-white/10 px-4 py-12 text-center text-sm text-white/40">
+          <p className="border-y border-line px-4 py-12 text-center text-base text-paper-dim">
             No clients yet. Accept a brief or create an invoice to start a folder.
           </p>
         ) : (
@@ -87,7 +87,7 @@ export default function ClientsPage() {
               return (
                 <li
                   key={f.key}
-                  className="rounded-2xl border border-white/[0.06] bg-white/[0.02]"
+                  className="border-y border-line"
                 >
                   <button
                     type="button"
@@ -95,8 +95,8 @@ export default function ClientsPage() {
                     className="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-4 text-left sm:px-5"
                   >
                     <div className="min-w-0">
-                      <p className="font-semibold text-white">{f.name}</p>
-                      <p className="text-xs text-white/40">
+                      <p className="font-semibold text-paper">{f.name}</p>
+                      <p className="text-base text-paper-dim">
                         {[f.phone, f.email].filter(Boolean).join(" · ") ||
                           "No contact"}
                         {f.lastActivity
@@ -109,9 +109,9 @@ export default function ClientsPage() {
                         {f.briefs.length} brief
                         {f.briefs.length === 1 ? "" : "s"}
                       </Badge>
-                      <span className="text-sm font-semibold tabular-nums text-primary">
+                      <span className="text-base font-semibold font-mono tabular-nums text-primary">
                         {formatInvoiceMoney(f.totalPaid)}
-                        <span className="ml-1 text-xs font-normal text-white/35">
+                        <span className="ml-1 text-base font-normal text-paper-dim">
                           paid
                         </span>
                       </span>
@@ -119,7 +119,7 @@ export default function ClientsPage() {
                   </button>
 
                   {open && (
-                    <div className="space-y-4 border-t border-white/[0.06] px-4 py-4 sm:px-5">
+                    <div className="space-y-4 border-t border-line px-4 py-4 sm:px-5">
                       <Section
                         title="Briefs"
                         empty="None"
@@ -193,8 +193,8 @@ export default function ClientsPage() {
           </ul>
         )}
 
-        <p className="text-center text-xs text-white/30">
-          <Link href="/tools" className="text-primary/80 hover:underline">
+        <p className="text-center text-base text-paper-dim">
+          <Link href="/tools" className="text-primary hover:underline">
             ← All tools
           </Link>
         </p>
@@ -214,11 +214,11 @@ function Section({
 }) {
   return (
     <div>
-      <p className="text-[11px] font-medium uppercase tracking-wide text-white/35">
+      <p className="editorial-meta font-medium uppercase tracking-wide text-paper-dim">
         {title}
       </p>
       {items.length === 0 ? (
-        <p className="mt-1 text-xs text-white/30">{empty}</p>
+        <p className="mt-1 text-base text-paper-dim">{empty}</p>
       ) : (
         <ul className="mt-1.5 space-y-1">
           {items.map((it) => (
@@ -226,12 +226,12 @@ function Section({
               <Link
                 href={it.href}
                 className={cn(
-                  "flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-sm text-white/70 hover:bg-white/[0.04] hover:text-white"
+                  "flex items-center justify-between gap-2 min-h-11 border-b border-line px-2 py-2 text-base text-paper-dim hover:bg-card hover:text-paper"
                 )}
               >
                 <span className="truncate">{it.label}</span>
                 {it.meta && (
-                  <span className="shrink-0 text-xs text-white/35">{it.meta}</span>
+                  <span className="shrink-0 text-base text-paper-dim">{it.meta}</span>
                 )}
               </Link>
             </li>

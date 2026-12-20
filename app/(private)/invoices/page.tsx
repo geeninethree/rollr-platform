@@ -28,7 +28,7 @@ export default function InvoicesPage() {
   return (
     <Suspense
       fallback={
-        <div className="page-shell flex items-center gap-2 py-16 text-sm text-muted-foreground">
+        <div className="page-shell flex items-center gap-2 py-16 text-base text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" /> Loading invoices…
         </div>
       }
@@ -192,24 +192,24 @@ function InvoicesInner() {
 
   if (loading) {
     return (
-      <div className="page-shell flex items-center gap-2 py-16 text-sm text-muted-foreground">
+      <div className="page-shell flex items-center gap-2 py-16 text-base text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" /> Loading invoices…
       </div>
     );
   }
 
   return (
-    <div className="bg-grid-fade">
-      <div className="page-shell max-w-3xl space-y-8 py-8 sm:py-12">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="workspace">
+      <div className="editorial-shell max-w-5xl space-y-10 py-10 lg:py-16">
+        <div className="flex flex-wrap items-end justify-between gap-5 border-b border-line pb-6">
           <div className="space-y-2">
-            <p className="text-[13px] font-medium uppercase tracking-[0.14em] text-primary">
+            <p className="editorial-meta font-medium uppercase tracking-[0.14em] text-primary">
               Creator tools
             </p>
-            <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+            <h1 className="editorial-title">
               Invoices
             </h1>
-            <p className="max-w-lg text-sm text-white/45">
+            <p className="max-w-lg text-base text-paper-dim">
               Generate invoices for clients after a job. You are the seller —
               ROLLR never takes a cut or collects payment.
             </p>
@@ -225,7 +225,7 @@ function InvoicesInner() {
         </div>
 
         {error && (
-          <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+          <p className="border-y border-line bg-card px-4 py-3 text-base text-paper">
             {error}
           </p>
         )}
@@ -233,7 +233,7 @@ function InvoicesInner() {
         {accepted.length > 0 && (
           <Card>
             <CardHeader>
-              <CardTitle className="text-base text-white">
+              <CardTitle className="font-condensed text-2xl font-extrabold uppercase text-paper">
                 From accepted briefs
               </CardTitle>
             </CardHeader>
@@ -243,17 +243,17 @@ function InvoicesInner() {
                   key={inq.id}
                   type="button"
                   onClick={() => prefillFromBrief(inq)}
-                  className="flex w-full items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5 text-left text-sm transition-colors hover:border-primary/30"
+                  className="flex w-full items-center justify-between gap-3 border-y border-line bg-card px-3 py-2.5 text-left text-base transition-colors hover:bg-card hover:text-primary"
                 >
                   <span className="min-w-0">
-                    <span className="font-medium text-white/90">
+                    <span className="font-medium text-paper">
                       {inq.client_name}
                     </span>
-                    <span className="mt-0.5 block truncate text-xs text-white/40">
+                    <span className="mt-0.5 block truncate text-base text-paper-dim">
                       {inq.category} · {inq.location}
                     </span>
                   </span>
-                  <span className="shrink-0 text-xs font-medium text-primary">
+                  <span className="shrink-0 text-base font-medium text-primary">
                     Prefill →
                   </span>
                 </button>
@@ -265,7 +265,7 @@ function InvoicesInner() {
         {showForm && (
           <Card>
             <CardHeader>
-              <CardTitle className="text-base text-white">
+              <CardTitle className="font-condensed text-2xl font-extrabold uppercase text-paper">
                 Create invoice
               </CardTitle>
             </CardHeader>
@@ -273,7 +273,7 @@ function InvoicesInner() {
               <form onSubmit={(e) => void onCreate(e)} className="space-y-5">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5 sm:col-span-2">
-                    <label className="text-xs text-white/40">Your name</label>
+                    <label className="text-base text-paper-dim">Your name</label>
                     <Input
                       required
                       value={form.seller_name}
@@ -284,7 +284,7 @@ function InvoicesInner() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs text-white/40">Your email</label>
+                    <label className="text-base text-paper-dim">Your email</label>
                     <Input
                       type="email"
                       value={form.seller_email || ""}
@@ -295,7 +295,7 @@ function InvoicesInner() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs text-white/40">Your phone</label>
+                    <label className="text-base text-paper-dim">Your phone</label>
                     <Input
                       value={form.seller_phone || ""}
                       onChange={(e) =>
@@ -305,7 +305,7 @@ function InvoicesInner() {
                     />
                   </div>
                   <div className="space-y-1.5 sm:col-span-2">
-                    <label className="text-xs text-white/40">
+                    <label className="text-base text-paper-dim">
                       GSTIN (optional)
                     </label>
                     <Input
@@ -320,7 +320,7 @@ function InvoicesInner() {
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <label className="text-xs text-white/40">Client name</label>
+                    <label className="text-base text-paper-dim">Client name</label>
                     <Input
                       required
                       value={form.client_name}
@@ -331,7 +331,7 @@ function InvoicesInner() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs text-white/40">Client phone</label>
+                    <label className="text-base text-paper-dim">Client phone</label>
                     <Input
                       value={form.client_phone || ""}
                       onChange={(e) =>
@@ -341,7 +341,7 @@ function InvoicesInner() {
                     />
                   </div>
                   <div className="space-y-1.5 sm:col-span-2">
-                    <label className="text-xs text-white/40">Client email</label>
+                    <label className="text-base text-paper-dim">Client email</label>
                     <Input
                       type="email"
                       value={form.client_email || ""}
@@ -355,13 +355,13 @@ function InvoicesInner() {
 
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-medium text-white/40">
+                    <p className="text-base font-medium text-paper-dim">
                       Line items
                     </p>
                     <button
                       type="button"
                       onClick={addLine}
-                      className="text-xs font-medium text-primary hover:underline"
+                      className="inline-flex min-h-11 items-center text-base font-medium text-primary hover:underline"
                     >
                       + Add line
                     </button>
@@ -369,7 +369,7 @@ function InvoicesInner() {
                   {form.line_items.map((li, i) => (
                     <div
                       key={i}
-                      className="grid gap-2 rounded-xl border border-white/[0.06] p-3 sm:grid-cols-[1fr_80px_110px_auto]"
+                      className="grid gap-2 border-y border-line p-3 sm:grid-cols-[1fr_80px_110px_auto]"
                     >
                       <Input
                         required
@@ -421,7 +421,7 @@ function InvoicesInner() {
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <label className="text-xs text-white/40">GST %</label>
+                    <label className="text-base text-paper-dim">GST %</label>
                     <Input
                       type="number"
                       min={0}
@@ -437,7 +437,7 @@ function InvoicesInner() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs text-white/40">Due date</label>
+                    <label className="text-base text-paper-dim">Due date</label>
                     <Input
                       type="date"
                       value={form.due_date || ""}
@@ -450,7 +450,7 @@ function InvoicesInner() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs text-white/40">Payment note</label>
+                  <label className="text-base text-paper-dim">Payment note</label>
                   <Input
                     value={form.payment_note || ""}
                     onChange={(e) =>
@@ -461,24 +461,24 @@ function InvoicesInner() {
                   />
                 </div>
 
-                <div className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm">
-                  <div className="flex justify-between text-white/50">
+                <div className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-base">
+                  <div className="flex justify-between text-paper-dim">
                     <span>Subtotal</span>
-                    <span className="tabular-nums">
+                    <span className="font-mono tabular-nums">
                       {formatInvoiceMoney(totals.subtotal)}
                     </span>
                   </div>
                   {totals.gst_amount > 0 && (
-                    <div className="mt-1 flex justify-between text-white/50">
+                    <div className="mt-1 flex justify-between text-paper-dim">
                       <span>GST</span>
-                      <span className="tabular-nums">
+                      <span className="font-mono tabular-nums">
                         {formatInvoiceMoney(totals.gst_amount)}
                       </span>
                     </div>
                   )}
                   <div className="mt-2 flex justify-between font-semibold text-primary">
                     <span>Total</span>
-                    <span className="tabular-nums">
+                    <span className="font-mono tabular-nums">
                       {formatInvoiceMoney(totals.total)}
                     </span>
                   </div>
@@ -505,11 +505,11 @@ function InvoicesInner() {
         )}
 
         <div className="space-y-3">
-          <h2 className="text-[13px] font-medium uppercase tracking-[0.12em] text-white/35">
+          <h2 className="editorial-meta font-medium uppercase tracking-[0.12em] text-paper-dim">
             Your invoices
           </h2>
           {invoices.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-white/10 px-4 py-10 text-center text-sm text-white/40">
+            <p className="border-y border-line px-4 py-10 text-center text-base text-paper-dim">
               No invoices yet. Create one or prefill from an accepted brief.
             </p>
           ) : (
@@ -519,14 +519,14 @@ function InvoicesInner() {
                   <Link
                     href={`/invoices/${inv.id}`}
                     className={cn(
-                      "flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3 transition-colors hover:border-primary/30"
+                      "flex flex-wrap items-center justify-between gap-3 border-y border-line bg-card px-4 py-3 transition-colors hover:bg-card hover:text-primary"
                     )}
                   >
                     <div className="min-w-0">
-                      <p className="font-medium text-white/90">
+                      <p className="font-medium text-paper">
                         {inv.client_name}
                       </p>
-                      <p className="text-xs text-white/40">
+                      <p className="text-base text-paper-dim">
                         {inv.invoice_number} · {inv.issue_date}
                       </p>
                     </div>
@@ -534,7 +534,7 @@ function InvoicesInner() {
                       <Badge variant="secondary" className="capitalize">
                         {inv.status}
                       </Badge>
-                      <span className="font-semibold tabular-nums text-primary">
+                      <span className="font-semibold font-mono tabular-nums text-primary">
                         {formatInvoiceMoney(inv.total)}
                       </span>
                     </div>
@@ -545,8 +545,8 @@ function InvoicesInner() {
           )}
         </div>
 
-        <p className="text-center text-xs text-white/30">
-          <Link href="/inbox" className="text-primary/80 hover:underline">
+        <p className="border-t border-line pt-2 text-base text-paper-dim [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
+          <Link href="/inbox" className="text-primary hover:underline">
             ← Inbox
           </Link>
           {origin && (

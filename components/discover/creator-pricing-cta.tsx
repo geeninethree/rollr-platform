@@ -35,8 +35,8 @@ export function CreatorPricingCta({
           </p>
           <div>
             <p className="text-sm font-semibold leading-snug tracking-tight text-foreground">
-              Unlimited briefs. Zero commission.{" "}
-              <span className="font-mono text-amber">{TRIAL_DAYS} days free, then {PLAN_COPY.price}</span>
+              Unlimited briefs. Zero commission on every booking.{" "}
+              <span className="font-mono text-amber">Listing free for {TRIAL_DAYS} days, then {PLAN_COPY.price}</span>
             </p>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
               Leads + business kit (quotes, invoices, rate cards). Keep every
@@ -98,8 +98,8 @@ export function CreatorPricingCta({
             For photographers &amp; editors
           </p>
           <p className="mt-1 text-lg font-semibold">
-            Unlimited briefs. Zero commission.{" "}
-            <span className="font-mono text-amber">{TRIAL_DAYS} days free, then {PLAN_COPY.price}</span>
+            Unlimited briefs. Zero commission on every booking.{" "}
+            <span className="font-mono text-amber">Listing free for {TRIAL_DAYS} days, then {PLAN_COPY.price}</span>
           </p>
         </div>
         <Button asChild className="font-semibold">

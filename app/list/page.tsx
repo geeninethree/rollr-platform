@@ -68,7 +68,7 @@ export default function ListProfilePage() {
           <p className="mt-5 max-w-[50ch] text-muted-foreground">For photographers, videographers and editors who want clients to find their work and send a brief directly.</p>
         </div>
         <div className="border-t border-line pt-5 lg:col-span-4">
-          <p className="font-mono text-xl text-primary">{PLAN_COPY.short}</p>
+          <p className="font-mono text-xl text-primary">Listing free for <span className="font-mono">{TRIAL_DAYS}</span> days. No card needed.</p>
           <p className="mt-3 max-w-[45ch] text-muted-foreground">{PLAN_COPY.long}</p>
           <Link href="/start" className="editorial-action mt-5 bg-primary text-primary-foreground">List your work</Link>
         </div>

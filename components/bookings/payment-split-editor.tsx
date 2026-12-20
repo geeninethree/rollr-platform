@@ -32,7 +32,7 @@ export function PaymentSplitEditor({
             layout={!reduce}
             transition={spring.snappy}
             style={{ flexGrow: Math.max(p.percent, 1) }}
-            className={cn("flex items-center justify-center font-mono text-[11px]", i === parts.length - 1 ? "bg-primary text-primary-foreground" : "bg-foreground/10")}
+            className={cn("flex items-center justify-center font-mono text-base", i === parts.length - 1 ? "bg-primary text-primary-foreground" : "bg-foreground/10")}
           >
             {p.percent}%
           </motion.div>
@@ -41,7 +41,7 @@ export function PaymentSplitEditor({
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         {parts.map((p, i) => (
           <label key={i} className="block">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-foreground/55">{p.label}</span>
+            <span className="font-mono editorial-meta uppercase tracking-wider text-foreground/55">{p.label}</span>
             <div className="mt-1 flex items-center border-b border-border focus-within:border-primary">
               <input
                 inputMode="numeric"
@@ -71,11 +71,11 @@ export function PaymentSplitEditor({
             await onSave?.(parts);
             setSaved(true);
           }}
-          className="h-10 bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-40 active:scale-[0.97]"
+          className="h-10 bg-primary px-4 text-base font-bold text-primary-foreground disabled:opacity-40 active:scale-[0.97]"
         >
           {saved ? "Saved" : "Save split"}
         </button>
-        <button type="button" onClick={() => setParts(DEFAULT_SPLIT)} className="h-10 px-3 text-sm text-foreground/60">
+        <button type="button" onClick={() => setParts(DEFAULT_SPLIT)} className="h-10 px-3 text-base text-foreground/60">
           Reset to 30/40/30
         </button>
       </div>

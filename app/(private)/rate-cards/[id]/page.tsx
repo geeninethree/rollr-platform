@@ -68,7 +68,7 @@ export default function RateCardDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-20 text-sm text-muted-foreground">
+      <div className="flex items-center justify-center gap-2 py-20 text-base text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" /> Loading…
       </div>
     );
@@ -76,7 +76,7 @@ export default function RateCardDetailPage() {
   if (error || !card) {
     return (
       <div className="page-shell py-16 text-center">
-        <p className="text-sm text-destructive">{error || "Not found"}</p>
+        <p className="text-base text-destructive">{error || "Not found"}</p>
         <Button asChild variant="outline" className="mt-4">
           <Link href="/rate-cards">Back</Link>
         </Button>
@@ -85,14 +85,14 @@ export default function RateCardDetailPage() {
   }
 
   return (
-    <div className="bg-grid-fade">
-      <div className="page-shell space-y-4 py-8 print:hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-primary">
+    <div className="workspace">
+      <div className="editorial-shell space-y-5 py-8 print:hidden">
+        <div className="grid gap-4 border-b border-line pb-5">
+          <div className="min-w-0">
+            <p className="editorial-meta font-medium uppercase tracking-wide text-primary">
               Rate card
             </p>
-            <h1 className="text-xl font-semibold text-white">{card.title}</h1>
+            <h1 className="editorial-title">{card.title}</h1>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" onClick={() => window.print()}>
@@ -113,7 +113,7 @@ export default function RateCardDetailPage() {
           </div>
         </div>
         {shareUrl && (
-          <p className="break-all rounded-xl border border-white/10 px-3 py-2 font-mono text-[11px] text-white/40">
+          <p className="break-all border-y border-line px-3 py-2 font-mono text-base text-paper-dim">
             {shareUrl}
           </p>
         )}

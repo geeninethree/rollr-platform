@@ -168,6 +168,27 @@
   .surface-elevated { @apply border border-border bg-card; }
   .pro-frame { @apply border border-border bg-card; }
 
+  .workspace .surface-panel {
+    @apply rounded-none border-x-0 border-y border-line bg-transparent;
+  }
+
+  .workspace .surface-panel-header {
+    @apply bg-card px-4 py-4 sm:px-6;
+  }
+
+  .workspace .surface-panel-body {
+    @apply px-0 sm:px-4;
+  }
+
+  .workspace :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="hidden"]) {
+    @apply min-h-11 text-base;
+  }
+
+  .workspace :is(a, button).rounded-sm,
+  .workspace :is(a, button).rounded-full {
+    @apply min-h-11;
+  }
+
   /* Chips use pill geometry and an amber selected fill. */
   .chip {
     @apply inline-flex items-center justify-center rounded-full border border-input bg-transparent px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-foreground/60;

@@ -79,24 +79,24 @@ export default function EarningsPage() {
 
   if (loading) {
     return (
-      <div className="page-shell flex items-center gap-2 py-16 text-sm text-muted-foreground">
+      <div className="page-shell flex items-center gap-2 py-16 text-base text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" /> Loading earnings…
       </div>
     );
   }
 
   return (
-    <div className="bg-grid-fade">
-      <div className="page-shell max-w-3xl space-y-8 py-8 sm:py-12">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="workspace">
+      <div className="editorial-shell max-w-5xl space-y-10 py-10 lg:py-16">
+        <div className="flex flex-wrap items-end justify-between gap-5 border-b border-line pb-6">
           <div className="space-y-2">
-            <p className="text-[13px] font-medium uppercase tracking-[0.14em] text-primary">
+            <p className="editorial-meta font-medium uppercase tracking-[0.14em] text-primary">
               Creator tools
             </p>
-            <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+            <h1 className="editorial-title">
               Earnings / GST
             </h1>
-            <p className="max-w-lg text-sm text-white/45">
+            <p className="max-w-lg text-base text-paper-dim">
               Summary from your ROLLR invoices. For your books only — not a tax filing.
             </p>
           </div>
@@ -104,7 +104,7 @@ export default function EarningsPage() {
             <select
               value={year}
               onChange={(e) => setYear(Number(e.target.value))}
-              className="h-9 rounded-md border border-input bg-background/50 px-3 text-sm"
+              className="min-h-11 rounded-md border border-input bg-background/50 px-3 text-base"
             >
               {[yearNow, yearNow - 1, yearNow - 2].map((y) => (
                 <option key={y} value={y}>
@@ -119,47 +119,47 @@ export default function EarningsPage() {
         </div>
 
         {error && (
-          <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+          <p className="border-y border-line bg-card px-4 py-3 text-base text-paper">
             {error}
           </p>
         )}
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-3">
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm text-white/50">Paid total</CardTitle>
+              <CardTitle className="font-condensed text-2xl font-extrabold uppercase text-paper">Paid total</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-2xl font-semibold tabular-nums text-primary">
+              <p className="text-2xl font-semibold font-mono tabular-nums text-primary">
                 {formatInvoiceMoney(summary.totalPaid)}
               </p>
-              <p className="mt-1 text-xs text-white/40">
+              <p className="mt-1 text-base text-paper-dim">
                 {summary.paidCount} paid invoice{summary.paidCount === 1 ? "" : "s"}
               </p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm text-white/50">GST on paid</CardTitle>
+              <CardTitle className="font-condensed text-2xl font-extrabold uppercase text-paper">GST on paid</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-2xl font-semibold tabular-nums text-white">
+              <p className="text-2xl font-semibold font-mono tabular-nums text-paper">
                 {formatInvoiceMoney(summary.totalGstOnPaid)}
               </p>
-              <p className="mt-1 text-xs text-white/40">
+              <p className="mt-1 text-base text-paper-dim">
                 From invoices with GST % set
               </p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm text-white/50">Invoiced (all open+paid)</CardTitle>
+              <CardTitle className="font-condensed text-2xl font-extrabold uppercase text-paper">Invoiced (all open+paid)</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-2xl font-semibold tabular-nums text-white">
+              <p className="text-2xl font-semibold font-mono tabular-nums text-paper">
                 {formatInvoiceMoney(summary.totalInvoiced)}
               </p>
-              <p className="mt-1 text-xs text-white/40">
+              <p className="mt-1 text-base text-paper-dim">
                 {summary.invoiceCount} docs · {summary.draftOrSentCount} unpaid
               </p>
             </CardContent>
@@ -168,17 +168,17 @@ export default function EarningsPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base text-white">By month (paid)</CardTitle>
+            <CardTitle className="font-condensed text-2xl font-extrabold uppercase text-paper">By month (paid)</CardTitle>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-2">
+            <ul className="divide-y divide-line">
               {summary.byMonth.map((m) => (
                 <li
                   key={m.month}
-                  className="flex items-center justify-between text-sm"
+                  className="flex items-center justify-between gap-3 py-3 text-base"
                 >
-                  <span className="text-white/50">{MONTHS[m.month - 1]}</span>
-                  <span className="tabular-nums text-white/80">
+                  <span className="text-paper-dim">{MONTHS[m.month - 1]}</span>
+                  <span className="font-mono tabular-nums text-paper">
                     {m.count > 0
                       ? `${formatInvoiceMoney(m.paid)} · ${m.count}`
                       : "—"}
@@ -189,12 +189,12 @@ export default function EarningsPage() {
           </CardContent>
         </Card>
 
-        <p className="text-center text-xs text-white/30">
-          <Link href="/invoices" className="text-primary/80 hover:underline">
+        <p className="text-center text-base text-paper-dim">
+          <Link href="/invoices" className="text-primary hover:underline">
             Invoices
           </Link>
           {" · "}
-          <Link href="/tools" className="text-primary/80 hover:underline">
+          <Link href="/tools" className="text-primary hover:underline">
             All tools
           </Link>
         </p>

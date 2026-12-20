@@ -6,7 +6,7 @@ import { DEFAULT_SPLIT, splitIsValid } from "@/lib/payment-split";
 import { studioNudges, type StudioNudge, type StudioStepId } from "@/lib/studio-steps";
 import type { StudioDraft } from "@/lib/studio";
 
-const button = "inline-flex min-h-12 items-center rounded-sm border border-line px-3 text-sm hover:border-primary disabled:opacity-50";
+const button = "inline-flex min-h-12 items-center rounded-sm border border-line px-3 text-base hover:border-primary disabled:opacity-50";
 const field = "min-h-12 w-full border-b border-line bg-transparent outline-none focus:border-primary";
 
 export function FinishLater({ draft, onStep, onSave }: {
@@ -71,7 +71,7 @@ export function FinishLater({ draft, onStep, onSave }: {
   return (
     <section aria-labelledby="finish-later-title" className="space-y-3 border border-line p-4 sm:p-5">
       <h2 id="finish-later-title" className="text-lg font-semibold">Finish later</h2>
-      <p className="text-sm text-paper-dim">{nudge.message}</p>
+      <p className="text-base text-paper-dim">{nudge.message}</p>
       {open && nudge.id === "gallery" && (
         <input aria-label="Event gallery link" placeholder="Paste a gallery link" inputMode="url"
           autoFocus className={field} value={gallery} onChange={(event) => setGallery(event.target.value)} />
@@ -79,7 +79,7 @@ export function FinishLater({ draft, onStep, onSave }: {
       {open && nudge.id === "split" && (
         <div className="grid max-w-md grid-cols-3 gap-2">
           {split.map((part, index) => (
-            <label key={part.label} className="text-sm">
+            <label key={part.label} className="text-base">
               {part.label} (%)
               <input type="number" inputMode="numeric" min={0} max={100} className={`${field} font-mono`}
                 value={part.percent} onChange={(event) => {
@@ -88,7 +88,7 @@ export function FinishLater({ draft, onStep, onSave }: {
                 }} />
             </label>
           ))}
-          <p className="col-span-3 font-mono text-sm">Total {split.reduce((sum, part) => sum + part.percent, 0)}%</p>
+          <p className="col-span-3 font-mono text-base">Total {split.reduce((sum, part) => sum + part.percent, 0)}%</p>
         </div>
       )}
       {open && nudge.id === "chapter" && (

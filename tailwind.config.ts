@@ -55,7 +55,7 @@ const config: Config = {
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         ink: "hsl(var(--background))",
-        paper: "hsl(var(--foreground))",
+        paper: { DEFAULT: "hsl(var(--foreground))", dim: "hsl(var(--muted-foreground))" },
         amber: "hsl(var(--amber))",
         grease: "hsl(var(--grease))",
         whatsapp: "#25d366",

@@ -66,12 +66,12 @@ export function ImageUploadField({
   return (
     <div className="min-w-0 space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-base font-medium text-muted-foreground">
           {label}
         </label>
         <button
           type="button"
-          className="shrink-0 text-[11px] text-primary hover:underline"
+          className="shrink-0 text-base text-primary hover:underline"
           onClick={() => setShowUrl((v) => !v)}
         >
           {showUrl ? "Hide URL" : "Use URL instead"}
@@ -129,16 +129,16 @@ export function ImageUploadField({
               </>
             )}
           </Button>
-          <p className="text-[11px] leading-snug text-muted-foreground">
+          <p className="text-base leading-snug text-muted-foreground">
             {UPLOAD_SIZE_HINT}
           </p>
           {error && (
-            <p className="text-[11px] leading-snug text-destructive" role="alert">
+            <p className="text-base leading-snug text-destructive" role="alert">
               {error}
             </p>
           )}
           {okMsg && !error && (
-            <p className="text-[11px] text-emerald-400/90">{okMsg}</p>
+            <p className="text-base text-primary">{okMsg}</p>
           )}
         </div>
       </div>
@@ -151,7 +151,7 @@ export function ImageUploadField({
             setOkMsg(null);
           }}
           placeholder="https://…"
-          className="bg-background/50 text-xs"
+          className="bg-background/50 text-base"
         />
       )}
     </div>

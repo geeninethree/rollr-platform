@@ -31,7 +31,7 @@ export function StudioStepper({ current, draft, onSelect }: StudioStepperProps) 
                 type="button"
                 onClick={() => onSelect(step.id)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-medium transition-product",
+                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-base font-medium transition-product",
                   active &&
                     "border-primary/50 bg-primary text-primary-foreground",
                   !active &&
@@ -39,11 +39,11 @@ export function StudioStepper({ current, draft, onSelect }: StudioStepperProps) 
                     "border-primary/30 bg-primary/10 text-primary",
                   !active &&
                     !done &&
-                    "border-white/10 bg-transparent text-white/40",
+                    "border-line bg-transparent text-paper-dim",
                   hasIssue && !active && "border-destructive/40 text-destructive"
                 )}
               >
-                <span className="tabular-nums">{step.number}</span>
+                <span className="font-mono tabular-nums">{step.number}</span>
                 {step.short}
                 {done && !active && <Check className="h-3 w-3" />}
                 {hasIssue && !active && <CircleAlert className="h-3 w-3" />}
@@ -64,24 +64,24 @@ export function StudioStepper({ current, draft, onSelect }: StudioStepperProps) 
                 type="button"
                 onClick={() => onSelect(step.id)}
                 className={cn(
-                  "flex w-full flex-col gap-1 rounded-2xl border px-2.5 py-2.5 text-left transition-product",
+                  "flex w-full flex-col gap-1 border-y px-2.5 py-2.5 text-left transition-product",
                   active && "border-primary/40 bg-primary/12",
                   !active &&
                     done &&
                     "border-primary/20 bg-primary/[0.06] hover:border-primary/35",
                   !active &&
                     !done &&
-                    "border-white/[0.06] bg-transparent hover:border-white/12",
+                    "border-line bg-transparent hover:border-line",
                   hasIssue && !active && "border-destructive/30 bg-destructive/5"
                 )}
               >
                 <span className="flex items-center gap-1.5">
                   <span
                     className={cn(
-                      "flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-semibold",
+                      "flex h-5 w-5 items-center justify-center rounded-full text-base font-semibold",
                       active && "bg-primary text-primary-foreground",
                       !active && done && "bg-primary/25 text-primary",
-                      !active && !done && "bg-white/[0.06] text-white/40",
+                      !active && !done && "bg-card text-paper-dim",
                       hasIssue && !active && "bg-destructive/20 text-destructive"
                     )}
                   >
@@ -95,8 +95,8 @@ export function StudioStepper({ current, draft, onSelect }: StudioStepperProps) 
                   </span>
                   <span
                     className={cn(
-                      "truncate text-xs font-medium",
-                      active ? "text-white" : "text-white/45",
+                      "truncate text-base font-medium",
+                      active ? "text-paper" : "text-paper-dim",
                       hasIssue && !active && "text-destructive"
                     )}
                   >

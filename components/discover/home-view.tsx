@@ -9,7 +9,6 @@ import { EditorialReveal } from "@/components/ui/editorial-reveal";
 import { DIRECTORY_CATEGORIES, matchesCategory } from "@/lib/categories";
 import { CITIES } from "@/lib/cities";
 import { DEMO_DATA } from "@/lib/demo";
-import { PLAN_COPY } from "@/lib/plans";
 import { coverForMode, featuredUrls, worksForMode } from "@/lib/portfolio";
 import type { CreatorCardModel } from "@/lib/types";
 
@@ -96,7 +95,7 @@ export function HomeView({ creators }: { creators: CreatorCardModel[] }) {
               Keep <span className="creator-title-percent tabular-nums">100%</span> of the job.
             </h2>
             <p className="mt-3 font-semibold">
-              <span className="font-mono">0%</span> commission. {PLAN_COPY.short}
+              Flat monthly listing, never a cut of your jobs. First 15 days free — no card needed.
             </p>
           </div>
           <Link href="/list" className="editorial-action bg-background text-foreground hover:bg-card focus-visible:ring-background focus-visible:ring-offset-primary">

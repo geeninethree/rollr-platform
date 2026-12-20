@@ -39,8 +39,8 @@ export function MyBriefs() {
   }, [load]);
 
   return (
-    <div className="page-shell max-w-2xl space-y-5 py-8 sm:py-12">
-      <h1 className="display-xl text-4xl">My briefs</h1>
+    <div className="editorial-shell workspace max-w-4xl space-y-6 py-10 lg:py-16">
+      <h1 className="editorial-title border-b border-line pb-5">My briefs</h1>
       {demo && <Button asChild variant="outline" className="min-h-11"><Link href="/inbox">Open demo inbox</Link></Button>}
       {verify ? <ClientOnboarding onVerified={load} /> : briefs ? (
         briefs.length ? (
@@ -51,7 +51,7 @@ export function MyBriefs() {
                   className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 hover:text-primary">
                   <div className="min-w-0 break-words">
                     <p className="font-semibold">{brief.creator_name}</p>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-base text-muted-foreground">
                       {briefTypeLabel(brief.brief_type)}
                       <span className="font-mono"> · {formatDateIn(brief.created_at)}</span>
                     </p>
@@ -63,14 +63,14 @@ export function MyBriefs() {
           </ul>
         ) : (
           <div className="space-y-2">
-            <p className="text-sm text-muted-foreground">You haven’t sent a brief yet.</p>
+            <p className="text-base text-muted-foreground">You haven’t sent a brief yet.</p>
             <Button asChild variant="outline" className="min-h-11"><Link href="/">Find a photographer</Link></Button>
           </div>
         )
-      ) : !error && <p role="status" className="text-sm text-muted-foreground">Loading your briefs…</p>}
+      ) : !error && <p role="status" className="text-base text-muted-foreground">Loading your briefs…</p>}
       {error && (
         <div className="space-y-2">
-          <p role="alert" className="text-sm text-destructive">{error}</p>
+          <p role="alert" className="text-base text-destructive">{error}</p>
           <Button type="button" variant="outline" className="min-h-11" onClick={() => void load()}>Try again</Button>
         </div>
       )}

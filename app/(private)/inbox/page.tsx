@@ -19,7 +19,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const { brief } = await searchParams;
 
   return (
-    <div className="bg-grid-fade">
+    <div className="workspace">
       <CreatorInbox initialBrief={brief} demo={demo} />
     </div>
   );

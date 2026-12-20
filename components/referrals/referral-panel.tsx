@@ -60,7 +60,7 @@ export function ReferralPanel({ userId }: { userId: string }) {
   if (loading) {
     return (
       <Card className="border-border bg-card/80">
-        <CardContent className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
+        <CardContent className="flex items-center gap-2 py-8 text-base text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" /> Loading referral…
         </CardContent>
       </Card>
@@ -75,32 +75,32 @@ export function ReferralPanel({ userId }: { userId: string }) {
         <CardTitle className="flex flex-wrap items-center gap-2 text-base">
           <Gift className="h-4 w-4 shrink-0 text-muted-foreground" />
           Refer creators
-          <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-200">
+          <span className="rounded-full border border-line bg-card px-2 py-0.5 text-base font-semibold uppercase tracking-wide text-paper">
             Coming soon
           </span>
         </CardTitle>
-        <p className="text-xs leading-relaxed text-muted-foreground">
+        <p className="text-base leading-relaxed text-muted-foreground">
           Invite link is ready to share. Cashback (₹{REFERRAL_CASHBACK_INR} when
           a referred creator publishes) is not paid out during alpha.
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
         {error && (
-          <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100">
+          <p className="rounded-md border border-line bg-card px-3 py-2 text-base text-paper">
             {error}
           </p>
         )}
 
         {code && inviteUrl && (
           <div className={`space-y-2 ${!REFERRALS_ACTIVE ? "opacity-50" : ""}`}>
-            <p className="text-xs font-medium text-muted-foreground">
+            <p className="text-base font-medium text-muted-foreground">
               Your invite code (preview only):{" "}
-              <span className="font-mono text-sm font-semibold text-muted-foreground">
+              <span className="font-mono text-base font-semibold text-muted-foreground">
                 {code}
               </span>
             </p>
             <div className="rounded-lg border border-border bg-background/50 px-3 py-2">
-              <p className="break-all font-mono text-[11px] text-muted-foreground">
+              <p className="break-all font-mono text-base text-muted-foreground">
                 {inviteUrl}
               </p>
             </div>
@@ -112,7 +112,7 @@ export function ReferralPanel({ userId }: { userId: string }) {
                 shareText={`List on ROLLR as a Mumbai creator — use my invite.`}
               />
             ) : (
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 Invite sharing disabled until referrals go live.
               </p>
             )}
@@ -121,31 +121,31 @@ export function ReferralPanel({ userId }: { userId: string }) {
 
         <div className="grid grid-cols-3 gap-2 text-center opacity-60">
           <div className="rounded-lg border border-border bg-background/40 p-2">
-            <p className="text-lg font-semibold tabular-nums">{pendingCount}</p>
-            <p className="text-[10px] text-muted-foreground">Pending</p>
+            <p className="text-lg font-semibold font-mono tabular-nums">{pendingCount}</p>
+            <p className="text-base text-muted-foreground">Pending</p>
           </div>
           <div className="rounded-lg border border-border bg-background/40 p-2">
-            <p className="text-lg font-semibold tabular-nums">{earnedCount}</p>
-            <p className="text-[10px] text-muted-foreground">Onboarded</p>
+            <p className="text-lg font-semibold font-mono tabular-nums">{earnedCount}</p>
+            <p className="text-base text-muted-foreground">Onboarded</p>
           </div>
           <div className="rounded-lg border border-border bg-background/40 p-2">
-            <p className="text-lg font-semibold tabular-nums">
+            <p className="text-lg font-semibold font-mono tabular-nums">
               {formatPriceInr(earnedTotal)}
             </p>
-            <p className="text-[10px] text-muted-foreground">Earned*</p>
+            <p className="text-base text-muted-foreground">Earned*</p>
           </div>
         </div>
-        <p className="text-[10px] text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           *Display only during alpha — not redeemable yet.
         </p>
 
         {rewards.length > 0 && (
           <div className="space-y-1.5 opacity-60">
-            <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <p className="flex items-center gap-1.5 text-base font-medium text-muted-foreground">
               <Users className="h-3.5 w-3.5" />
               Activity (test data)
             </p>
-            <ul className="max-h-32 space-y-1 overflow-y-auto text-xs">
+            <ul className="max-h-32 space-y-1 overflow-y-auto text-base">
               {rewards.map((r) => (
                 <li
                   key={r.id}

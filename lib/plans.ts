@@ -62,7 +62,7 @@ const amount = `₹${LISTING_PLAN.price.toLocaleString("en-IN")}`;
 export const PLAN_COPY = {
   short: `Free for ${TRIAL_DAYS} days. No card needed.`,
   early: `The first ${EARLY_TRIAL_CREATORS} creators to go live get ${EARLY_TRIAL_DAYS} days free.`,
-  long: `Free for ${TRIAL_DAYS} days, or ${EARLY_TRIAL_DAYS} days for the first ${EARLY_TRIAL_CREATORS} creators to go live. Then ${amount} a month. 0% commission on every job.`,
+  long: `Your listing is free for ${TRIAL_DAYS} days, or ${EARLY_TRIAL_DAYS} days for the first ${EARLY_TRIAL_CREATORS} creators to go live. After that, the listing costs ${amount} a month. ROLLR never takes a cut of your bookings.`,
   price: `${amount}/month`,
   monthly: `${amount} a month`,
   amount,

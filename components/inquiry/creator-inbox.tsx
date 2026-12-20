@@ -77,16 +77,16 @@ export function CreatorInbox({ initialBrief, demo }: { initialBrief?: string; de
   const filters: Filter[] = ["all", "pending", "accepted", "declined", "expired"];
   const visible = items?.filter((brief) => filter === "all" || brief.status === filter);
   return (
-    <div className="page-shell max-w-3xl space-y-5 py-8 sm:py-12">
-      <h1 className="display-xl text-4xl">Brief inbox</h1>
-      {demo && <p className="text-sm text-muted-foreground">Demo inbox for briefs sent with your verified number.</p>}
+    <div className="editorial-shell workspace max-w-5xl space-y-6 py-10 lg:py-16">
+      <h1 className="editorial-title border-b border-line pb-5">Brief inbox</h1>
+      {demo && <p className="text-base text-muted-foreground">Demo inbox for briefs sent with your verified number.</p>}
       {verify ? <ClientOnboarding onVerified={refresh} /> : (
         <>
-          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          {error && <p role="alert" className="text-base text-destructive">{error}</p>}
           <div className="flex flex-wrap gap-2" aria-label="Filter briefs">
             {filters.map((value) => (
               <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
-                className={cn("min-h-11 rounded-sm border border-line px-3 text-sm capitalize", filter === value && "border-primary bg-primary text-primary-foreground")}>
+                className={cn("min-h-11 rounded-sm border border-line px-3 text-base capitalize", filter === value && "border-primary bg-primary text-primary-foreground")}>
                 {value}
               </button>
             ))}
@@ -100,12 +100,12 @@ export function CreatorInbox({ initialBrief, demo }: { initialBrief?: string; de
                     <h2 className="min-w-0 break-words font-semibold">{brief.client_name} · {brief.creator_name}</h2>
                     <BriefStatus status={brief.status} />
                   </div>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-base text-muted-foreground">
                     {[briefTypeLabel(brief.brief_type), brief.category, brief.location].filter(Boolean).join(" · ")}
                     {brief.event_date && <span className="font-mono"> · {formatDateIn(brief.event_date)}</span>}
                     {brief.budget && <span className="font-mono"> · {brief.budget}</span>}
                   </p>
-                  <p className="whitespace-pre-wrap text-sm [overflow-wrap:anywhere]">{brief.message}</p>
+                  <p className="whitespace-pre-wrap text-base [overflow-wrap:anywhere]">{brief.message}</p>
                   <div className="flex flex-wrap gap-2">
                     <Button type="button" variant="outline" className="min-h-11"
                       aria-expanded={open === brief.id} aria-controls={`thread-${brief.id}`}
@@ -135,10 +135,10 @@ export function CreatorInbox({ initialBrief, demo }: { initialBrief?: string; de
                       event.preventDefault();
                       void changeStatus(brief.id, "accepted");
                     }}>
-                      <label htmlFor={phoneId} className="text-sm font-medium">Your WhatsApp number</label>
+                      <label htmlFor={phoneId} className="text-base font-medium">Your WhatsApp number</label>
                       <Input id={phoneId} type="tel" autoComplete="tel" required maxLength={32}
                         className="min-h-11 max-w-xs" value={phone} onChange={(event) => setPhone(event.target.value)} />
-                      <p className="text-xs text-muted-foreground">The client can open WhatsApp with you after you accept.</p>
+                      <p className="text-base text-muted-foreground">The client can open WhatsApp with you after you accept.</p>
                       <div className="flex flex-wrap gap-2">
                         <Button type="submit" className="min-h-11" disabled={Boolean(busy)}>Save and accept</Button>
                         <Button type="button" variant="outline" className="min-h-11" disabled={Boolean(busy)}
@@ -152,8 +152,8 @@ export function CreatorInbox({ initialBrief, demo }: { initialBrief?: string; de
                 </li>
               ))}
             </ul>
-          ) : <p className="text-sm text-muted-foreground">No briefs here yet.</p>
-          : !error && <p role="status" className="text-sm text-muted-foreground">Loading briefs…</p>}
+          ) : <p className="text-base text-muted-foreground">No briefs here yet.</p>
+          : !error && <p role="status" className="text-base text-muted-foreground">Loading briefs…</p>}
         </>
       )}
     </div>

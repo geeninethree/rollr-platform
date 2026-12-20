@@ -1,35 +1,19 @@
 "use client";
 
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  CalendarCheck,
-  ClipboardList,
-  FileText,
-  FolderOpen,
-  IndianRupee,
-  Lock,
-  Package,
-  Receipt,
-  Send,
-} from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BUSINESS_KIT_TOOLS } from "@/lib/business-kit";
 import { PLAN_COPY } from "@/lib/plans";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { cn } from "@/lib/utils";
 
-const ICONS: Record<string, ComponentType<{ className?: string }>> = {
-  "/invoices": Receipt,
-  "/quotes": FileText,
-  "/bookings": CalendarCheck,
-  "/rate-cards": IndianRupee,
-  "/delivery": Package,
-  "/clients": FolderOpen,
-  "/earnings": ClipboardList,
-  "/inbox": Send,
-};
+const workflow = [
+  ["Brief", "The client sends a request. Accept it in Inbox."],
+  ["Quote or book", "Send an estimate or confirm the date with a deposit."],
+  ["Invoice", "Send the bill and follow up on WhatsApp."],
+  ["Deliver", "Hand over the work with a delivery note."],
+] as const;
 
 export default function ToolsPage() {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
@@ -46,140 +30,89 @@ export default function ToolsPage() {
   }, []);
 
   const unlocked = signedIn === true;
+  const showSignup = signedIn === false;
 
   return (
-    <div className="bg-grid-fade">
-      <div className="page-shell max-w-4xl space-y-8 py-8 sm:py-12">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="max-w-xl space-y-2">
-            <p className="text-[13px] font-medium uppercase tracking-[0.14em] text-primary">
-              For creators
-            </p>
-            <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-              Business kit
-            </h1>
-            <p className="text-sm leading-relaxed text-white/45">
-              Quote → book → invoice → deliver without losing the thread in
-              WhatsApp. You stay the seller — ROLLR never takes a cut or
-              collects payment.
-            </p>
-          </div>
-          {!unlocked && signedIn !== null && (
-            <div className="flex flex-col gap-2 sm:items-end">
-              <Button asChild className="font-semibold">
-                <Link href="/signup?role=creator&next=/tools">
-                  Sign up free to use
-                </Link>
+    <div className="editorial-shell">
+      <header className="editorial-spread grid gap-8 border-b border-line lg:grid-cols-[7fr_5fr] lg:items-end">
+        <div>
+          <p className="editorial-meta mb-3 uppercase text-primary">For creators</p>
+          <h1 className="editorial-title">Business kit</h1>
+        </div>
+        <div className="space-y-5">
+          <p className="max-w-[44ch] text-lg leading-relaxed text-paper">
+            Quote, book, invoice and deliver in one place. You collect payment directly
+            and keep the full amount.
+          </p>
+          {showSignup && (
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <Button asChild>
+                <Link href="/signup?role=creator&next=/tools">Sign up free to use</Link>
               </Button>
-              <Link
-                href="/login?next=/tools"
-                className="text-center text-xs text-white/40 hover:text-primary"
-              >
+              <Link href="/login?next=/tools" className="inline-flex min-h-11 items-center text-paper-dim underline underline-offset-4 hover:text-primary">
                 Already have an account? Sign in
               </Link>
             </div>
           )}
         </div>
+      </header>
 
-        {!unlocked && signedIn !== null && (
-          <div className="rounded-2xl border border-primary/25 bg-primary/10 px-5 py-4 text-sm">
-            <p className="font-medium text-foreground">
-              Preview only — tools unlock after creator signup
-            </p>
-            <p className="mt-1 text-muted-foreground">
-              {PLAN_COPY.long}{" "}
-              <Link href="/list" className="font-medium text-primary hover:underline">
-                See pricing & plan →
-              </Link>
-            </p>
+      {showSignup && (
+        <aside className="grid gap-2 border-b border-line bg-card px-5 py-5 sm:grid-cols-[1fr_2fr] sm:px-8">
+          <p className="font-semibold">Preview only. Tools unlock after creator signup.</p>
+          <div>
+            <p className="text-paper-dim">{PLAN_COPY.long}</p>
+            <Link href="/list" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">
+              See pricing &amp; plan
+            </Link>
           </div>
-        )}
+        </aside>
+      )}
 
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {BUSINESS_KIT_TOOLS.map((t) => {
-            const Icon = ICONS[t.href] || FileText;
-            const href = unlocked
-              ? t.href
-              : `/signup?role=creator&next=${encodeURIComponent(t.href)}`;
-            return (
-              <li key={t.href}>
-                <Link href={href} className="block h-full">
-                  <Card
-                    className={cn(
-                      "h-full transition-colors hover:border-primary/30",
-                      !unlocked && "opacity-95"
-                    )}
-                  >
-                    <CardHeader className="flex flex-row items-start gap-3 space-y-0 pb-2">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <CardTitle className="flex items-center gap-2 text-base text-white">
-                          {t.title}
-                          {!unlocked && (
-                            <Lock className="h-3.5 w-3.5 text-white/30" />
-                          )}
-                        </CardTitle>
-                        <CardContent className="space-y-1 p-0 pt-1">
-                          <p className="text-sm text-white/45">{t.desc}</p>
-                          <p className="text-xs leading-relaxed text-white/30">
-                            {t.pitch}
-                          </p>
-                          {!unlocked && (
-                            <p className="pt-1 text-[11px] font-medium text-primary/80">
-                              Sign up as creator →
-                            </p>
-                          )}
-                        </CardContent>
-                      </div>
-                    </CardHeader>
-                  </Card>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+      <ol aria-label="Business kit tools" className="grid grid-cols-1 sm:grid-cols-2">
+        {BUSINESS_KIT_TOOLS.map((tool, index) => {
+          const href = unlocked
+            ? tool.href
+            : `/signup?role=creator&next=${encodeURIComponent(tool.href)}`;
 
-        <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] px-5 py-5">
-          <p className="text-sm font-medium text-white/90">How it fits the job</p>
-          <ol className="mt-3 space-y-2 text-sm text-white/45">
-            <li>
-              <span className="font-medium text-white/70">1. Brief</span> — client
-              sends request → you accept in Inbox
+          return (
+            <li key={tool.href} className="min-w-0 border-b border-line sm:even:border-l">
+              <Link
+                href={href}
+                className="group grid h-full min-h-11 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 px-3 py-6 transition-colors hover:bg-card focus-visible:z-10 focus-visible:ring-inset sm:gap-5 sm:px-6 lg:px-8 lg:py-9"
+              >
+                <span aria-hidden className="editorial-meta pt-1 text-primary">{String(index + 1).padStart(2, "0")}</span>
+                <div className="space-y-2">
+                  <h2 className="text-2xl leading-none group-hover:text-primary sm:text-3xl">{tool.title}</h2>
+                  <p className="font-semibold text-paper">{tool.desc}</p>
+                  <p className="text-paper-dim">{tool.pitch}</p>
+                  {showSignup && <p className="text-sm font-semibold text-primary">Sign up as creator</p>}
+                </div>
+                <ArrowUpRight aria-hidden className="size-5 text-primary" />
+              </Link>
             </li>
-            <li>
-              <span className="font-medium text-white/70">2. Quote / book</span> —
-              estimate or booking confirmation with deposit
-            </li>
-            <li>
-              <span className="font-medium text-white/70">3. Invoice</span> — bill
-              them, share link, payment reminder on WhatsApp
-            </li>
-            <li>
-              <span className="font-medium text-white/70">4. Deliver</span> —
-              delivery note
-            </li>
-          </ol>
-        </div>
+          );
+        })}
+      </ol>
 
-        <p className="text-center text-xs text-white/30">
-          <Link href="/list" className="text-primary/80 hover:underline">
-            Creator plan
-          </Link>
-          {" · "}
-          <Link
-            href="/guides/creators"
-            className="text-primary/80 hover:underline"
-          >
-            Creator guide
-          </Link>
-          {" · "}
-          <Link href="/" className="text-primary/80 hover:underline">
-            Browse directory
-          </Link>
-        </p>
-      </div>
+      <section className="editorial-spread grid gap-8 border-b border-line lg:grid-cols-[4fr_8fr]">
+        <h2 className="editorial-title">How it fits the job</h2>
+        <ol className="divide-y divide-line border-y border-line">
+          {workflow.map(([title, description], index) => (
+            <li key={title} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 py-4 sm:grid-cols-[auto_1fr_2fr]">
+              <span aria-hidden className="editorial-meta self-center text-primary">{String(index + 1).padStart(2, "0")}</span>
+              <h3 className="self-center text-xl leading-none">{title}</h3>
+              <p className="col-start-2 text-paper-dim sm:col-start-auto">{description}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <nav aria-label="Creator resources" className="flex flex-wrap gap-x-6 py-6">
+        <Link href="/list" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Creator plan</Link>
+        <Link href="/guides/creators" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Creator guide</Link>
+        <Link href="/" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Browse directory</Link>
+      </nav>
     </div>
   );
 }

@@ -26,15 +26,15 @@ export function QualityChecklist({ creator, score }: QualityChecklistProps) {
   return (
     <div className="surface-panel space-y-4 p-5">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[13px] font-medium uppercase tracking-[0.12em] text-white/35">
+        <p className="editorial-meta font-medium uppercase tracking-[0.12em] text-paper-dim">
           Quality
         </p>
-        <p className="text-sm font-semibold tabular-nums text-primary">
+        <p className="text-base font-semibold font-mono tabular-nums text-primary">
           {score}
-          <span className="text-white/30">/100</span>
+          <span className="text-paper-dim">/100</span>
         </p>
       </div>
-      <div className="h-1 overflow-hidden rounded-full bg-white/[0.06]">
+      <div className="h-1 overflow-hidden rounded-full bg-card">
         <div
           className="h-full rounded-full bg-primary transition-all duration-500 ease-out-expo"
           style={{ width: `${Math.min(100, score)}%` }}
@@ -42,32 +42,32 @@ export function QualityChecklist({ creator, score }: QualityChecklistProps) {
       </div>
       <ul className="space-y-2">
         {checks.map((c) => (
-          <li key={c.id} className="flex items-start gap-2 text-xs">
+          <li key={c.id} className="flex items-start gap-2 text-base">
             {c.ok ? (
               <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
             ) : (
               <Circle
                 className={cn(
                   "mt-0.5 h-3.5 w-3.5 shrink-0",
-                  c.required ? "text-white/25" : "text-white/15"
+                  c.required ? "text-paper-dim" : "text-paper-dim"
                 )}
               />
             )}
             <span
               className={cn(
-                c.ok ? "text-white/80" : "text-white/40",
+                c.ok ? "text-paper" : "text-paper-dim",
                 !c.required && !c.ok && "opacity-80"
               )}
             >
               {c.label}
               {!c.required && (
-                <span className="text-white/25"> · optional</span>
+                <span className="text-paper-dim"> · optional</span>
               )}
             </span>
           </li>
         ))}
       </ul>
-      <p className="text-[11px] leading-relaxed text-white/30">
+      <p className="text-base leading-relaxed text-paper-dim">
         Required items must pass before submit. ROLLR reviews before you go live.
       </p>
     </div>

@@ -89,11 +89,11 @@ export function CategoryView({
         </div>
         <dl className="grid divide-y divide-line border-y border-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           <div className="py-3 sm:pr-4">
-            <dt className="font-bold"><span className="font-mono">0%</span> commission</dt>
+            <dt className="font-bold"><span className="font-mono">0%</span> commission on every job</dt>
             <dd className="mt-1 text-muted-foreground">Clients pay you directly.</dd>
           </div>
           <div className="py-3 sm:px-4">
-            <dt className="font-bold">Free for <span className="font-mono">{TRIAL_DAYS}</span> days</dt>
+            <dt className="font-bold">Listing free for <span className="font-mono">{TRIAL_DAYS}</span> days</dt>
             <dd className="mt-1 text-muted-foreground">No card needed.</dd>
           </div>
           <div className="py-3 sm:pl-4">

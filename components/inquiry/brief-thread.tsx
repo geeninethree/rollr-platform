@@ -9,7 +9,7 @@ import { CONTACT_HINT, MESSAGE_MAX_LENGTH, type BriefSide, type BriefThread as T
 import { briefTypeLabel, formatDateIn } from "@/lib/format";
 
 export function BriefStatus({ status }: { status: Thread["brief"]["status"] }) {
-  return <span className="font-mono text-xs capitalize text-muted-foreground">{status}</span>;
+  return <span className="font-mono text-base capitalize text-muted-foreground">{status}</span>;
 }
 
 export function BriefThread({ id, side, sample }: { id: string; side: BriefSide; sample?: Thread }) {
@@ -128,10 +128,10 @@ export function BriefThread({ id, side, sample }: { id: string; side: BriefSide;
   if (needsVerification) return <ClientOnboarding onVerified={afterVerification} />;
   if (!thread) return error ? (
     <div className="space-y-2">
-      <p role="alert" className="text-sm text-muted-foreground">{error}</p>
+      <p role="alert" className="text-base text-muted-foreground">{error}</p>
       <Button type="button" variant="outline" className="min-h-11" onClick={() => void load()}>Try again</Button>
     </div>
-  ) : <p role="status" className="text-sm text-muted-foreground">Loading brief…</p>;
+  ) : <p role="status" className="text-base text-muted-foreground">Loading brief…</p>;
 
   const { brief, messages, whatsappUrl } = thread;
   return (
@@ -139,7 +139,7 @@ export function BriefThread({ id, side, sample }: { id: string; side: BriefSide;
       {(side === "client" || sample) && (
         <header className="space-y-2">
           <h2 className="break-words text-xl font-semibold">{side === "client" ? brief.creator_name : brief.client_name}</h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             {[briefTypeLabel(brief.brief_type), brief.category, brief.location].filter(Boolean).join(" · ")}
             {brief.event_date && <span className="font-mono"> · {formatDateIn(brief.event_date)}</span>}
             {brief.budget && <span className="font-mono"> · {brief.budget}</span>}
@@ -148,7 +148,7 @@ export function BriefThread({ id, side, sample }: { id: string; side: BriefSide;
           <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{brief.message}</p>
           {side === "client" && (
             <Link href={`/creators/${encodeURIComponent(brief.creator_id)}`}
-              className="inline-flex min-h-11 items-center text-sm text-primary hover:underline">View profile</Link>
+              className="inline-flex min-h-11 items-center text-base text-primary hover:underline">View profile</Link>
           )}
         </header>
       )}
@@ -158,17 +158,17 @@ export function BriefThread({ id, side, sample }: { id: string; side: BriefSide;
         </Button>
       )}
       {brief.status === "accepted" && !whatsappUrl && (
-        <p className="text-sm text-muted-foreground">WhatsApp is unavailable for this brief.</p>
+        <p className="text-base text-muted-foreground">WhatsApp is unavailable for this brief.</p>
       )}
       {thread.review === "verify" && (
         <details className="border-t border-line py-3">
-          <summary className="cursor-pointer text-sm text-primary">Verify WhatsApp to review your booking</summary>
+          <summary className="cursor-pointer text-base text-primary">Verify WhatsApp to review your booking</summary>
           <ClientOnboarding onVerified={afterVerification} />
         </details>
       )}
       {thread.review === "confirm" && (
         <div className="space-y-2 border-t border-line py-3">
-          <p className="text-sm text-paper-dim">Did this booking happen?</p>
+          <p className="text-base text-paper-dim">Did this booking happen?</p>
           <Button type="button" variant="outline" className="min-h-11" disabled={reviewBusy}
             onClick={() => void saveReview("confirm_booking")}>Yes, confirm booking</Button>
         </div>
@@ -178,14 +178,14 @@ export function BriefThread({ id, side, sample }: { id: string; side: BriefSide;
           event.preventDefault();
           void saveReview("review");
         }}>
-          <label className="grid gap-1 text-sm">
+          <label className="grid gap-1 text-base">
             Your rating
             <select value={rating} onChange={(event) => setRating(event.target.value)}
               className="min-h-11 max-w-40 rounded-sm border border-line bg-ink px-3 font-mono">
               {[5, 4, 3, 2, 1].map((value) => <option key={value} value={value}>{value} {value === 1 ? "star" : "stars"}</option>)}
             </select>
           </label>
-          <label className="grid gap-1 text-sm">
+          <label className="grid gap-1 text-base">
             Your review (optional)
             <textarea rows={3} maxLength={2000} value={reviewBody} onChange={(event) => setReviewBody(event.target.value)}
               className="rounded-sm border border-line bg-background px-3 py-2" />
@@ -193,41 +193,41 @@ export function BriefThread({ id, side, sample }: { id: string; side: BriefSide;
           <Button type="submit" className="min-h-11" disabled={reviewBusy}>Post review</Button>
         </form>
       )}
-      {thread.review === "submitted" && <p role="status" className="text-sm">Your review is posted.</p>}
-      {reviewError && <p role="alert" className="text-sm text-grease">{reviewError}</p>}
+      {thread.review === "submitted" && <p role="status" className="text-base">Your review is posted.</p>}
+      {reviewError && <p role="alert" className="text-base text-grease">{reviewError}</p>}
       <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-b border-line">
-        <h3 className="text-sm font-semibold">Messages</h3>
+        <h3 className="text-base font-semibold">Messages</h3>
         {!sample && <Button type="button" variant="ghost" className="min-h-11" onClick={() => void load()}>Refresh</Button>}
       </div>
       {messages.length ? (
         <ol className="divide-y divide-line" aria-live="polite" aria-relevant="additions text">
           {messages.map((message) => (
             <li key={message.id} className="space-y-1 py-3">
-              <p className="text-xs text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 {message.sender === side ? "You" : side === "client" ? brief.creator_name : brief.client_name}
                 <time dateTime={message.created_at} className="ml-2 font-mono">
                   {formatDateIn(message.created_at, { hour: "numeric", minute: "2-digit" })}
                 </time>
               </p>
-              <p className="whitespace-pre-wrap text-sm [overflow-wrap:anywhere]">{message.body}</p>
+              <p className="whitespace-pre-wrap text-base [overflow-wrap:anywhere]">{message.body}</p>
             </li>
           ))}
         </ol>
-      ) : <p className="text-sm text-muted-foreground">No replies yet.</p>}
+      ) : <p className="text-base text-muted-foreground">No replies yet.</p>}
       {pending && (
         <form className="space-y-2" onSubmit={(event) => void send(event)}>
-          <label htmlFor={inputId} className="text-sm font-medium">Message</label>
+          <label htmlFor={inputId} className="text-base font-medium">Message</label>
           <textarea id={inputId} value={body} maxLength={MESSAGE_MAX_LENGTH} required rows={3}
             aria-describedby={`${inputId}-hint`} onChange={(event) => setBody(event.target.value)}
-            className="block w-full rounded-sm border border-line bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary" />
-          <p id={`${inputId}-hint`} className="text-xs text-muted-foreground">{CONTACT_HINT}.</p>
-          {sendError && <p role="alert" className="text-sm text-destructive">{sendError}</p>}
+            className="block w-full rounded-sm border border-line bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary" />
+          <p id={`${inputId}-hint`} className="text-base text-muted-foreground">{CONTACT_HINT}.</p>
+          {sendError && <p role="alert" className="text-base text-destructive">{sendError}</p>}
           <Button type="submit" className="min-h-11" disabled={busy || !body.trim()}>
             {busy ? "Sending…" : "Send message"}
           </Button>
         </form>
       )}
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="text-base text-destructive">{error}</p>}
     </section>
   );
 }

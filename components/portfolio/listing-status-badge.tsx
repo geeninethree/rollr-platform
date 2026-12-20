@@ -14,11 +14,11 @@ export function ListingStatusBadge({
     <Badge
       variant="outline"
       className={cn(
-        "text-[10px] font-medium",
+        "text-base font-medium",
         status === "published" &&
-          "border-emerald-500/40 bg-emerald-500/10 text-emerald-400",
+          "border-primary/40 bg-primary/10 text-primary",
         status === "pending_review" &&
-          "border-amber-500/40 bg-amber-500/10 text-amber-400",
+          "border-line bg-card text-paper",
         status === "draft" && "border-border text-muted-foreground",
         status === "rejected" &&
           "border-destructive/40 bg-destructive/10 text-destructive",

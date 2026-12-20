@@ -676,7 +676,7 @@ export default function StudioPage() {
 
   if (!mounted || loading) {
     return (
-      <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-16 text-sm text-muted-foreground">
+      <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-16 text-base text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" />
         Loading your listing…
       </div>
@@ -686,7 +686,7 @@ export default function StudioPage() {
   if (signupPending) {
     return (
       <div className="mx-auto max-w-lg space-y-4 px-5 py-12">
-        <h1 className="display-xl text-4xl">Finish your signup</h1>
+        <h1 className="editorial-title">Finish your signup</h1>
         {draft.full_name && <p className="text-paper-dim">{draft.full_name} · {draft.cities?.join(", ")}</p>}
         <Button asChild className="min-h-12"><Link href="/start?resume=1">Continue signup</Link></Button>
       </div>
@@ -696,18 +696,18 @@ export default function StudioPage() {
   const trial = access && planState({ ...access, listing_status: draft.listing_status });
 
   return (
-    <div className="bg-grid-fade">
-      <div className="page-shell min-w-0 space-y-8 pb-20 pt-8 sm:pt-10">
+    <div className="workspace">
+      <div className="editorial-shell space-y-8 pb-20 pt-10 lg:pt-16">
         {/* Header */}
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-5 border-b border-line pb-6">
           <div className="min-w-0 space-y-2">
-            <p className="text-[13px] font-medium uppercase tracking-[0.14em] text-white/35">
+            <p className="editorial-meta font-medium uppercase tracking-[0.14em] text-paper-dim">
               Portfolio
             </p>
-            <h1 className="text-[1.75rem] font-semibold tracking-[-0.03em] text-white sm:text-3xl">
+            <h1 className="editorial-title">
               Build your listing
             </h1>
-            <p className="max-w-xl text-sm text-white/40">
+            <p className="max-w-xl text-base text-paper-dim">
               Step {currentMeta.number} of {STUDIO_STEPS.length} ·{" "}
               {completedCount}/{requiredSteps} complete
             </p>
@@ -729,21 +729,21 @@ export default function StudioPage() {
         )}
 
         {trial?.kind === "free" && (
-          <p className="border border-line px-4 py-3 text-sm text-paper">
+          <p className="border border-line px-4 py-3 text-base text-paper">
             <span className="font-mono">{trial.daysLeft}</span>{" "}
             {trial.daysLeft === 1 ? "day" : "days"} left of your free trial. Then{" "}
             <span className="font-mono">{PLAN_COPY.amount}</span> a month.
           </p>
         )}
         {trial?.kind === "grace" && (
-          <p className="border border-line px-4 py-3 text-sm text-paper">
+          <p className="border border-line px-4 py-3 text-base text-paper">
             {trial.after === "paid" ? "Your paid month has ended." : "Your free trial has ended."}{" "}
             You&apos;re still listed for <span className="font-mono">{trial.daysLeft}</span> more{" "}
             {trial.daysLeft === 1 ? "day" : "days"}.
           </p>
         )}
         {trial?.kind === "due" && (
-          <div className="space-y-2 border border-line px-4 py-3 text-sm text-paper">
+          <div className="space-y-2 border border-line px-4 py-3 text-base text-paper">
             <p>Your listing is hidden. Pay <span className="font-mono">{PLAN_COPY.amount}</span> to show it again.</p>
             <Button type="button" size="sm" onClick={() => setPaymentNotice(true)}>
               Pay <span className="font-mono">{PLAN_COPY.amount}</span>
@@ -752,7 +752,7 @@ export default function StudioPage() {
           </div>
         )}
 
-        <div className="h-1 overflow-hidden rounded-full bg-white/[0.06]">
+        <div className="h-1 overflow-hidden rounded-full bg-card">
           <div
             className="h-full rounded-full bg-primary transition-all duration-500 ease-out-expo"
             style={{
@@ -768,14 +768,14 @@ export default function StudioPage() {
 
         {error && (
           <p
-            className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+            className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-base text-destructive"
             role="alert"
           >
             {error}
           </p>
         )}
         {statusMsg && (
-          <p className="rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-foreground">
+          <p className="rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 text-base text-foreground">
             {statusMsg}
           </p>
         )}
@@ -785,13 +785,13 @@ export default function StudioPage() {
           <div className="min-w-0 space-y-4">
             <Card className="overflow-hidden">
               <CardHeader className="space-y-1">
-                <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/35">
+                <p className="editorial-meta font-medium uppercase tracking-[0.14em] text-paper-dim">
                   Step {currentMeta.number}
                 </p>
-                <CardTitle className="text-lg text-white">
+                <CardTitle className="font-condensed text-2xl font-extrabold uppercase text-paper">
                   {currentMeta.title}
                 </CardTitle>
-                <p className="text-sm text-white/40">
+                <p className="text-base text-paper-dim">
                   {currentMeta.description}
                 </p>
               </CardHeader>
@@ -800,7 +800,7 @@ export default function StudioPage() {
                 {step === "about" && (
                   <div className="grid gap-3">
                     <div className="space-y-1.5">
-                      <label className="text-xs text-muted-foreground">
+                      <label className="text-base text-muted-foreground">
                         Name / studio
                       </label>
                       <Input
@@ -813,7 +813,7 @@ export default function StudioPage() {
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-xs text-muted-foreground">
+                      <label className="text-base text-muted-foreground">
                         Tagline
                       </label>
                       <Input
@@ -827,12 +827,12 @@ export default function StudioPage() {
                     </div>
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
-                        <label className="text-xs text-muted-foreground">
+                        <label className="text-base text-muted-foreground">
                           Bio
                         </label>
                         <span
                           className={cn(
-                            "text-[11px] tabular-nums",
+                            "text-base font-mono tabular-nums",
                             draft.bio.trim().length >= 40
                               ? "text-primary"
                               : "text-muted-foreground"
@@ -846,7 +846,7 @@ export default function StudioPage() {
                         value={draft.bio}
                         onChange={(e) => updateLocal({ bio: e.target.value })}
                         placeholder="Tell clients what you shoot/edit (40+ characters)"
-                        className="flex w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm"
+                        className="flex w-full rounded-md border border-input bg-background/50 px-3 py-2 text-base"
                       />
                     </div>
                   </div>
@@ -872,7 +872,7 @@ export default function StudioPage() {
                         />
                       </>
                     ) : (
-                      <p className="text-xs text-muted-foreground sm:col-span-2">
+                      <p className="text-base text-muted-foreground sm:col-span-2">
                         Sign in to upload photos.
                       </p>
                     )}
@@ -882,7 +882,7 @@ export default function StudioPage() {
                 {step === "services" && (
                   <div className="space-y-5">
                     <div>
-                      <p className="mb-2 text-xs text-muted-foreground">
+                      <p className="mb-2 text-base text-muted-foreground">
                         I offer
                       </p>
                       <div className="flex flex-wrap gap-2">
@@ -892,10 +892,10 @@ export default function StudioPage() {
                             type="button"
                             onClick={() => toggleMode(m)}
                             className={cn(
-                              "rounded-full border px-3 py-1.5 text-xs font-medium",
+                              "min-h-11 rounded-full border px-3 text-base font-medium",
                               draft.service_modes.includes(m)
                                 ? "border-primary/50 bg-primary text-primary-foreground"
-                                : "border-white/10 bg-transparent text-white/50"
+                                : "border-line bg-transparent text-paper-dim"
                             )}
                           >
                             {m === "shoot"
@@ -906,7 +906,7 @@ export default function StudioPage() {
                       </div>
                     </div>
                     <div>
-                      <p className="mb-2 text-xs text-muted-foreground">Areas</p>
+                      <p className="mb-2 text-base text-muted-foreground">Areas</p>
                       <div className="flex flex-wrap gap-1.5">
                         {Array.from(new Set([
                           ...areasForCities(draft.cities ?? [CITIES[0].name]),
@@ -917,10 +917,10 @@ export default function StudioPage() {
                             type="button"
                             onClick={() => toggleRegion(loc)}
                             className={cn(
-                              "rounded-md px-2 py-0.5 text-[11px] font-medium",
+                              "min-h-11 rounded-full px-3 text-base font-medium",
                               draft.sub_regions.includes(loc)
                                 ? "bg-primary text-primary-foreground"
-                                : "bg-white/[0.06] text-white/50"
+                                : "bg-card text-paper-dim"
                             )}
                           >
                             {loc}
@@ -929,7 +929,7 @@ export default function StudioPage() {
                       </div>
                     </div>
                     <div>
-                      <p className="mb-2 text-xs text-muted-foreground">
+                      <p className="mb-2 text-base text-muted-foreground">
                         Categories
                       </p>
                       <div className="flex flex-wrap gap-1.5">
@@ -939,10 +939,10 @@ export default function StudioPage() {
                             type="button"
                             onClick={() => toggleCategory(cat)}
                             className={cn(
-                              "rounded-md px-2 py-0.5 text-[11px] font-medium",
+                              "min-h-11 rounded-full px-3 text-base font-medium",
                               draft.categories.includes(cat)
                                 ? "bg-primary text-primary-foreground"
-                                : "bg-white/[0.06] text-white/50"
+                                : "bg-card text-paper-dim"
                             )}
                           >
                             {cat}
@@ -956,7 +956,7 @@ export default function StudioPage() {
                 {step === "pricing" && (
                   <div className="space-y-5">
                     <div className="space-y-1.5">
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-base text-muted-foreground">
                         Add{" "}
                         <strong className="text-foreground">
                           named packages
@@ -966,14 +966,14 @@ export default function StudioPage() {
                         <strong className="text-foreground">From ₹…</strong> on
                         your card.
                       </p>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-base text-muted-foreground">
                         Categories (Services step) are for{" "}
                         <em>filters</em>. Packages are what you actually sell.
                       </p>
                     </div>
 
                     {(draft.pricing_packages || []).length === 0 && (
-                      <p className="rounded-lg border border-dashed border-border px-3 py-4 text-sm text-muted-foreground">
+                      <p className="rounded-lg border border-dashed border-border px-3 py-4 text-base text-muted-foreground">
                         No packages yet. Add a custom one or quick-add from a
                         category below.
                       </p>
@@ -983,16 +983,16 @@ export default function StudioPage() {
                       {(draft.pricing_packages || []).map((pkg, idx) => (
                         <li
                           key={pkg.id}
-                          className="space-y-3 rounded-xl border border-border bg-background/40 p-3 sm:p-4"
+                          className="space-y-3 border-y border-line bg-background/40 p-3 sm:p-4"
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                            <p className="editorial-meta font-medium uppercase tracking-wide text-muted-foreground">
                               Package {idx + 1}
                             </p>
                             <button
                               type="button"
                               onClick={() => removePackage(pkg.id)}
-                              className="rounded-md p-1 text-muted-foreground hover:bg-white/[0.06] hover:text-destructive"
+                              className="rounded-md p-1 text-muted-foreground hover:bg-card hover:text-destructive"
                               aria-label="Remove package"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -1000,7 +1000,7 @@ export default function StudioPage() {
                           </div>
                           <div className="grid gap-2 sm:grid-cols-[1fr_110px]">
                             <div className="space-y-1">
-                              <label className="text-[11px] text-muted-foreground">
+                              <label className="text-base text-muted-foreground">
                                 Name
                               </label>
                               <Input
@@ -1015,7 +1015,7 @@ export default function StudioPage() {
                               />
                             </div>
                             <div className="space-y-1">
-                              <label className="text-[11px] text-muted-foreground">
+                              <label className="text-base text-muted-foreground">
                                 Price ₹
                               </label>
                               <Input
@@ -1027,12 +1027,12 @@ export default function StudioPage() {
                                 onChange={(e) =>
                                   onPackagePriceChange(pkg.id, e.target.value)
                                 }
-                                className="bg-background/50 tabular-nums"
+                                className="bg-background/50 font-mono tabular-nums"
                               />
                             </div>
                           </div>
                           <div className="space-y-1">
-                            <label className="text-[11px] text-muted-foreground">
+                            <label className="text-base text-muted-foreground">
                               What’s included (optional)
                             </label>
                             <textarea
@@ -1044,12 +1044,12 @@ export default function StudioPage() {
                                 })
                               }
                               placeholder="Hours, deliverables, team size…"
-                              className="w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm"
+                              className="w-full rounded-md border border-input bg-background/50 px-3 py-2 text-base"
                             />
                           </div>
                           <div className="grid gap-2 sm:grid-cols-3">
                             <div className="space-y-1">
-                              <label className="text-[11px] text-muted-foreground">
+                              <label className="text-base text-muted-foreground">
                                 Type
                               </label>
                               <select
@@ -1059,7 +1059,7 @@ export default function StudioPage() {
                                     mode: e.target.value as PackageMode,
                                   })
                                 }
-                                className="flex h-9 w-full rounded-md border border-input bg-background/50 px-3 text-sm"
+                                className="flex min-h-11 w-full rounded-md border border-input bg-background/50 px-3 text-base"
                               >
                                 <option value="shoot">Shoot / coverage</option>
                                 <option value="edit">Edit / post</option>
@@ -1067,7 +1067,7 @@ export default function StudioPage() {
                               </select>
                             </div>
                             <div className="space-y-1">
-                              <label className="text-[11px] text-muted-foreground">
+                              <label className="text-base text-muted-foreground">
                                 Unit label
                               </label>
                               <Input
@@ -1082,7 +1082,7 @@ export default function StudioPage() {
                               />
                             </div>
                             <div className="space-y-1">
-                              <label className="text-[11px] text-muted-foreground">
+                              <label className="text-base text-muted-foreground">
                                 Category
                               </label>
                               <select
@@ -1092,7 +1092,7 @@ export default function StudioPage() {
                                     category: e.target.value || undefined,
                                   })
                                 }
-                                className="flex h-9 w-full rounded-md border border-input bg-background/50 px-3 text-sm"
+                                className="flex min-h-11 w-full rounded-md border border-input bg-background/50 px-3 text-base"
                               >
                                 <option value="">Choose a category</option>
                                 {(pkg.mode === "edit" ? EDIT_SPECIALTIES : draft.categories.filter((category) =>
@@ -1103,22 +1103,22 @@ export default function StudioPage() {
                                 ))}
                               </select>
                             </div>
-                            <label className="grid gap-1 text-xs text-paper-dim">
+                            <label className="grid gap-1 text-base text-paper-dim">
                               Package scope
                               <select value={pkg.scope ?? "service"} onChange={(event) => updatePackage(pkg.id, {
                                 scope: event.target.value === "add_on" ? "add_on" : "service",
-                              })} className="h-9 rounded-sm border border-line bg-ink px-2 text-paper">
+                              })} className="min-h-11 rounded-sm border border-line bg-ink px-2 text-paper">
                                 <option value="service">Complete package</option>
                                 <option value="add_on">Add-on</option>
                               </select>
                             </label>
                             {pkg.mode !== "edit" && (draft.shoot_media?.length ?? 0) > 1 && (
-                              <label className="grid gap-1 text-xs text-paper-dim">
+                              <label className="grid gap-1 text-base text-paper-dim">
                                 Coverage
                                 <select value={pkg.medium ?? ""} onChange={(event) => {
                                   const value = event.target.value;
                                   updatePackage(pkg.id, { medium: value === "photo" || value === "video" || value === "both" ? value : undefined });
-                                }} className="h-9 rounded-sm border border-line bg-ink px-2 text-paper">
+                                }} className="min-h-11 rounded-sm border border-line bg-ink px-2 text-paper">
                                   <option value="">Choose coverage</option>
                                   <option value="photo">Photography</option>
                                   <option value="video">Videography</option>
@@ -1127,7 +1127,7 @@ export default function StudioPage() {
                               </label>
                             )}
                             {pkg.category && pkg.scope !== "add_on" && minimumPackagePrice(pkg.category, pkg.mode ?? "shoot") > 0 && (
-                              <p className="text-xs text-paper-dim">
+                              <p className="text-base text-paper-dim">
                                 Minimum starting price <span className="font-mono">₹{minimumPackagePrice(pkg.category, pkg.mode ?? "shoot").toLocaleString("en-IN")}</span>
                               </p>
                             )}
@@ -1166,7 +1166,7 @@ export default function StudioPage() {
                     {draft.categories.length > 0 &&
                       draft.service_modes.includes("shoot") && (
                         <div className="space-y-2">
-                          <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                          <p className="editorial-meta font-medium uppercase tracking-wide text-muted-foreground">
                             Quick-add shoot packages
                           </p>
                           <div className="flex flex-wrap gap-1.5">
@@ -1175,7 +1175,7 @@ export default function StudioPage() {
                                 key={cat}
                                 type="button"
                                 onClick={() => addPackageForCategory(cat)}
-                                className="rounded-full border border-border bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-white/60 hover:border-primary/40 hover:text-primary"
+                                className="rounded-full border border-border bg-card min-h-11 px-3 text-base font-medium text-paper-dim hover:border-primary/40 hover:text-primary"
                               >
                                 + {cat}
                               </button>
@@ -1186,7 +1186,7 @@ export default function StudioPage() {
 
                     {draft.service_modes.includes("edit") && (
                       <div className="space-y-2">
-                        <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                        <p className="editorial-meta font-medium uppercase tracking-wide text-muted-foreground">
                           Quick-add edit packages
                         </p>
                         <div className="flex flex-wrap gap-1.5">
@@ -1200,7 +1200,7 @@ export default function StudioPage() {
                               key={label}
                               type="button"
                               onClick={() => addEditPackagePreset(label)}
-                              className="rounded-full border border-border bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-white/60 hover:border-primary/40 hover:text-primary"
+                              className="rounded-full border border-border bg-card min-h-11 px-3 text-base font-medium text-paper-dim hover:border-primary/40 hover:text-primary"
                             >
                               + {label}
                             </button>
@@ -1210,7 +1210,7 @@ export default function StudioPage() {
                     )}
 
                     <div className="space-y-1.5 border-t border-border pt-4">
-                      <label className="text-xs font-medium text-muted-foreground">
+                      <label className="text-base font-medium text-muted-foreground">
                         Pricing notes (optional)
                       </label>
                       <textarea
@@ -1220,9 +1220,9 @@ export default function StudioPage() {
                           updateLocal({ pricing_notes: e.target.value })
                         }
                         placeholder="e.g. 30% deposit · Travel outside Mumbai extra · Final quote after brief"
-                        className="w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm"
+                        className="w-full rounded-md border border-input bg-background/50 px-3 py-2 text-base"
                       />
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-base text-muted-foreground">
                         Shown on your public profile under packages.
                       </p>
                     </div>
@@ -1245,15 +1245,15 @@ export default function StudioPage() {
                         ) : null}
                         Publish as public rate card
                       </Button>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-base text-muted-foreground">
                         Shareable link for Insta / clients (saves listing first).
                       </p>
                     </div>
                     {rateCardMsg && (
-                      <p className="text-xs text-primary">{rateCardMsg}</p>
+                      <p className="text-base text-primary">{rateCardMsg}</p>
                     )}
 
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-base text-muted-foreground">
                       Directory card shows{" "}
                       <span className="font-medium text-foreground">
                         {formatFromPrice(
@@ -1268,7 +1268,7 @@ export default function StudioPage() {
 
                 {step === "portfolio" && (
                   <div className="space-y-4">
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-base text-muted-foreground">
                       {!draft.portfolio_rule_id && "Min 3 pieces · feature your best 3. "}
                       {UPLOAD_SIZE_HINT} · up to 12 at once.
                     </p>
@@ -1278,7 +1278,7 @@ export default function StudioPage() {
                         onChange={(e) =>
                           setWorkRole(e.target.value as typeof workRole)
                         }
-                        className="h-9 w-full rounded-md border border-input bg-background/50 px-2 text-sm sm:w-auto"
+                        className="min-h-11 w-full rounded-md border border-input bg-background/50 px-2 text-base sm:w-auto"
                       >
                         <option value="shoot">Shoot</option>
                         <option value="edit">Edit</option>
@@ -1329,7 +1329,7 @@ export default function StudioPage() {
                     {uploadWorkError && (
                       <p
                         className={cn(
-                          "text-xs leading-snug",
+                          "text-base leading-snug",
                           uploadWorkError.toLowerCase().includes("uploaded")
                             ? "text-foreground"
                             : "text-destructive"
@@ -1359,7 +1359,7 @@ export default function StudioPage() {
                     </div>}
                     <ul className="space-y-2">
                       {draft.works.length === 0 && (
-                        <li className="text-sm text-muted-foreground">
+                        <li className="text-base text-muted-foreground">
                           No pieces yet — add at least 3.
                         </li>
                       )}
@@ -1380,10 +1380,10 @@ export default function StudioPage() {
                               />}
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-xs font-medium">
+                              <p className="truncate text-base font-medium">
                                 {w.video_url ? <a href={w.video_url} target="_blank" rel="noreferrer" className="underline">{w.title}</a> : w.title}
                               </p>
-                              <p className="text-[11px] text-muted-foreground">
+                              <p className="text-base text-muted-foreground">
                                 {w.role}
                                 {w.is_featured ? " · featured" : ""}
                               </p>
@@ -1394,7 +1394,7 @@ export default function StudioPage() {
                               type="button"
                               size="sm"
                               variant="outline"
-                              className="text-xs"
+                              className="text-base"
                               onClick={() => toggleFeatured(w.id)}
                             >
                               {w.is_featured ? "Unfeature" : "Feature"}
@@ -1412,7 +1412,7 @@ export default function StudioPage() {
                         </li>
                       ))}
                     </ul>
-                    {!draft.portfolio_rule_id && <p className="text-[11px] text-muted-foreground">
+                    {!draft.portfolio_rule_id && <p className="text-base text-muted-foreground">
                       Featured:{" "}
                       {draft.works.filter((w) => w.is_featured).length}/3
                       required
@@ -1424,7 +1424,7 @@ export default function StudioPage() {
                   <div className="space-y-5">
                     <div className="grid gap-3">
                       <div className="space-y-1.5">
-                        <label className="text-xs text-muted-foreground">
+                        <label className="text-base text-muted-foreground">
                           Portfolio URL{" "}
                           <span className="text-muted-foreground/70">
                             (optional)
@@ -1445,7 +1445,7 @@ export default function StudioPage() {
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="text-xs text-muted-foreground">
+                        <label className="text-base text-muted-foreground">
                           Instagram URL{" "}
                           <span className="text-muted-foreground/70">
                             (optional)
@@ -1466,7 +1466,7 @@ export default function StudioPage() {
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="text-xs text-muted-foreground">
+                        <label className="text-base text-muted-foreground">
                           Showreel URL{" "}
                           <span className="text-muted-foreground/70">
                             (optional)
@@ -1489,8 +1489,8 @@ export default function StudioPage() {
                     </div>
 
                     {/* Summary of remaining issues */}
-                    {!draft.portfolio_rule_id && <div className="rounded-xl border border-border bg-background/40 p-4">
-                      <p className="text-sm font-semibold">Before you submit</p>
+                    {!draft.portfolio_rule_id && <div className="border-y border-line bg-background/40 p-4">
+                      <p className="text-base font-semibold">Before you submit</p>
                       <ul className="mt-3 space-y-2">
                         {STUDIO_STEPS.filter((s) => s.id !== "review").map(
                           (s) => {
@@ -1509,12 +1509,12 @@ export default function StudioPage() {
                                       goToStep(s.id);
                                     }
                                   }}
-                                  className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-secondary/60"
+                                  className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-base hover:bg-secondary/60"
                                 >
                                   {ok ? (
                                     <Check className="h-4 w-4 shrink-0 text-primary" />
                                   ) : (
-                                    <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-destructive/50 text-[10px] text-destructive">
+                                    <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-destructive/50 text-base text-destructive">
                                       !
                                     </span>
                                   )}
@@ -1555,10 +1555,10 @@ export default function StudioPage() {
                     className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2.5"
                     role="alert"
                   >
-                    <p className="text-xs font-semibold text-destructive">
+                    <p className="text-base font-semibold text-destructive">
                       Fix these to continue
                     </p>
-                    <ul className="mt-1.5 list-inside list-disc space-y-0.5 text-xs text-destructive">
+                    <ul className="mt-1.5 list-inside list-disc space-y-0.5 text-base text-destructive">
                       {stepErrors.map((err) => (
                         <li key={err}>{err}</li>
                       ))}
@@ -1673,7 +1673,7 @@ export default function StudioPage() {
                     <p className="truncate font-semibold">
                       {draft.full_name || "Your name"}
                     </p>
-                    <p className="truncate text-xs text-muted-foreground">
+                    <p className="truncate text-base text-muted-foreground">
                       {draft.tagline || "Your tagline"}
                     </p>
                   </div>
@@ -1689,7 +1689,7 @@ export default function StudioPage() {
 
             {FEATURE_FLAGS.referralCredits && userId && <ReferralPanel userId={userId} />}
 
-            <p className="text-center text-[11px] leading-relaxed text-muted-foreground">
+            <p className="text-center text-base leading-relaxed text-muted-foreground">
               Save anytime. Submit when all required steps are green — ROLLR
               approves before you appear in the directory.
             </p>

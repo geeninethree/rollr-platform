@@ -29,7 +29,7 @@ export default function QuotesPage() {
   return (
     <Suspense
       fallback={
-        <div className="page-shell flex items-center gap-2 py-16 text-sm text-muted-foreground">
+        <div className="page-shell flex items-center gap-2 py-16 text-base text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" /> Loading quotes…
         </div>
       }
@@ -154,24 +154,24 @@ function QuotesInner() {
 
   if (loading) {
     return (
-      <div className="page-shell flex items-center gap-2 py-16 text-sm text-muted-foreground">
+      <div className="page-shell flex items-center gap-2 py-16 text-base text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" /> Loading quotes…
       </div>
     );
   }
 
   return (
-    <div className="bg-grid-fade">
-      <div className="page-shell max-w-3xl space-y-8 py-8 sm:py-12">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="workspace">
+      <div className="editorial-shell max-w-5xl space-y-10 py-10 lg:py-16">
+        <div className="flex flex-wrap items-end justify-between gap-5 border-b border-line pb-6">
           <div className="space-y-2">
-            <p className="text-[13px] font-medium uppercase tracking-[0.14em] text-primary">
+            <p className="editorial-meta font-medium uppercase tracking-[0.14em] text-primary">
               Creator tools
             </p>
-            <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+            <h1 className="editorial-title">
               Quotes
             </h1>
-            <p className="max-w-lg text-sm text-white/45">
+            <p className="max-w-lg text-base text-paper-dim">
               Send an estimate before the job. Convert to invoice when ready.
             </p>
           </div>
@@ -182,7 +182,7 @@ function QuotesInner() {
         </div>
 
         {error && (
-          <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+          <p className="border-y border-line bg-card px-4 py-3 text-base text-paper">
             {error}
           </p>
         )}
@@ -191,12 +191,12 @@ function QuotesInner() {
           0 && (
           <Card>
             <CardHeader>
-              <CardTitle className="text-base text-white">
+              <CardTitle className="font-condensed text-2xl font-extrabold uppercase text-paper">
                 From your packages
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
-              <p className="text-xs text-white/40">
+              <p className="text-base text-paper-dim">
                 Prefill a quote with packages from your portfolio pricing.
               </p>
               <Button
@@ -237,12 +237,12 @@ function QuotesInner() {
                         }));
                         setShowForm(true);
                       }}
-                      className="flex w-full items-center justify-between gap-3 rounded-xl border border-white/[0.06] px-3 py-2 text-left text-sm hover:border-primary/30"
+                      className="flex w-full items-center justify-between gap-3 border-y border-line px-3 py-2 text-left text-base transition-colors hover:bg-card hover:text-primary"
                     >
-                      <span className="font-medium text-white/90">
+                      <span className="font-medium text-paper">
                         {pkg.name}
                       </span>
-                      <span className="text-xs text-primary">
+                      <span className="text-base text-primary">
                         {formatQuoteMoney(pkg.price)} →
                       </span>
                     </button>
@@ -255,7 +255,7 @@ function QuotesInner() {
         {accepted.length > 0 && (
           <Card>
             <CardHeader>
-              <CardTitle className="text-base text-white">From briefs</CardTitle>
+              <CardTitle className="font-condensed text-2xl font-extrabold uppercase text-paper">From briefs</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               {accepted.slice(0, 6).map((inq) => (
@@ -273,15 +273,15 @@ function QuotesInner() {
                     }));
                     setShowForm(true);
                   }}
-                  className="flex w-full items-center justify-between gap-3 rounded-xl border border-white/[0.06] px-3 py-2.5 text-left text-sm hover:border-primary/30"
+                  className="flex w-full items-center justify-between gap-3 border-y border-line px-3 py-2.5 text-left text-base transition-colors hover:bg-card hover:text-primary"
                 >
                   <span>
-                    <span className="font-medium text-white/90">{inq.client_name}</span>
-                    <span className="mt-0.5 block text-xs text-white/40">
+                    <span className="font-medium text-paper">{inq.client_name}</span>
+                    <span className="mt-0.5 block text-base text-paper-dim">
                       {inq.category} · {inq.location}
                     </span>
                   </span>
-                  <span className="text-xs text-primary">Prefill →</span>
+                  <span className="text-base text-primary">Prefill →</span>
                 </button>
               ))}
             </CardContent>
@@ -291,7 +291,7 @@ function QuotesInner() {
         {showForm && (
           <Card>
             <CardHeader>
-              <CardTitle className="text-base text-white">Create quote</CardTitle>
+              <CardTitle className="font-condensed text-2xl font-extrabold uppercase text-paper">Create quote</CardTitle>
             </CardHeader>
             <CardContent>
               <form onSubmit={(e) => void onCreate(e)} className="space-y-4">
@@ -352,7 +352,7 @@ function QuotesInner() {
                 ))}
                 <button
                   type="button"
-                  className="text-xs text-primary"
+                  className="text-base text-primary"
                   onClick={() =>
                     setForm((f) => ({
                       ...f,
@@ -365,9 +365,9 @@ function QuotesInner() {
                 >
                   + Add line
                 </button>
-                <div className="flex justify-between rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm">
-                  <span className="text-white/50">Total</span>
-                  <span className="font-semibold text-primary tabular-nums">
+                <div className="flex justify-between rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-base">
+                  <span className="text-paper-dim">Total</span>
+                  <span className="font-semibold text-primary font-mono tabular-nums">
                     {formatQuoteMoney(totals.total)}
                   </span>
                 </div>
@@ -381,11 +381,11 @@ function QuotesInner() {
         )}
 
         <div className="space-y-2">
-          <h2 className="text-[13px] font-medium uppercase tracking-[0.12em] text-white/35">
+          <h2 className="editorial-meta font-medium uppercase tracking-[0.12em] text-paper-dim">
             Your quotes
           </h2>
           {quotes.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-white/10 px-4 py-10 text-center text-sm text-white/40">
+            <p className="border-y border-line px-4 py-10 text-center text-base text-paper-dim">
               No quotes yet.
             </p>
           ) : (
@@ -394,11 +394,11 @@ function QuotesInner() {
                 <li key={q.id}>
                   <Link
                     href={`/quotes/${q.id}`}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.06] px-4 py-3 hover:border-primary/30"
+                    className="flex flex-wrap items-center justify-between gap-3 border-y border-line px-4 py-3 transition-colors hover:bg-card hover:text-primary"
                   >
                     <div>
-                      <p className="font-medium text-white/90">{q.client_name}</p>
-                      <p className="text-xs text-white/40">
+                      <p className="font-medium text-paper">{q.client_name}</p>
+                      <p className="text-base text-paper-dim">
                         {q.quote_number} · {q.issue_date}
                       </p>
                     </div>
@@ -406,7 +406,7 @@ function QuotesInner() {
                       <Badge variant="secondary" className="capitalize">
                         {q.status}
                       </Badge>
-                      <span className="font-semibold tabular-nums text-primary">
+                      <span className="font-semibold font-mono tabular-nums text-primary">
                         {formatQuoteMoney(q.total)}
                       </span>
                     </div>
@@ -417,8 +417,8 @@ function QuotesInner() {
           )}
         </div>
 
-        <p className="text-center text-xs text-white/30">
-          <Link href="/tools" className="text-primary/80 hover:underline">
+        <p className="border-t border-line pt-2 text-base text-paper-dim [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
+          <Link href="/tools" className="text-primary hover:underline">
             ← All tools
           </Link>
         </p>
