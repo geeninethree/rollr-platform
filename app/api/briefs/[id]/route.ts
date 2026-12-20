@@ -52,20 +52,22 @@ export async function GET(req: Request, context: Context) {
       brief: publicBrief(brief),
       messages: messages.map((item) => ({ ...item, body: maskContact(item.body) })),
     };
-    if (brief.status === "accepted") {
-      let phone = side === "creator" ? whatsappNumber(brief.client_whatsapp) : DEMO_CREATOR_PHONE;
+    if (brief.status === "accepted" && side === "creator") {
+      const phone = whatsappNumber(brief.client_whatsapp);
+      if (phone) thread.creatorWhatsAppUrl = "https://wa.me/" + phone;
+    }
+    if (brief.status === "accepted" && side === "client" && (demo || brief.client_verified)) {
       let creatorUserId: string | undefined;
-      if (side === "client" && svc) {
+      let creatorNumber: string | null = DEMO_CREATOR_PHONE;
+      if (svc) {
         const { data, error } = await svc.from("creator_profiles").select("profile_id").eq("id", brief.creator_id).single();
         if (error) throw error;
         creatorUserId = data.profile_id;
-        phone = await creatorPhone(svc, data.profile_id);
+        creatorNumber = actor.phone ? await creatorPhone(svc, data.profile_id) : null;
       }
-      if (phone) thread.whatsappUrl = `https://wa.me/${phone}`;
-      if (side === "client" && (demo || brief.client_verified) &&
-          (!creatorUserId || (creatorUserId !== actor.userId && creatorUserId !== brief.client_user_id))) {
+      if (!creatorUserId || (creatorUserId !== actor.userId && creatorUserId !== brief.client_user_id)) {
         if (!actor.phone) thread.review = "verify";
-        else if (actor.phone === brief.client_whatsapp && actor.phone !== phone &&
+        else if (actor.phone === brief.client_whatsapp && actor.phone !== creatorNumber &&
                  (!brief.client_user_id || brief.client_user_id === actor.userId)) {
           let reviewed = Boolean(demo?.reviewed);
           if (svc && brief.client_confirmed_at) {

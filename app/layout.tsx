@@ -4,6 +4,7 @@ import { DemoBanner } from "@/components/layout/demo-banner";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
+import { RollrConcierge } from "@/components/layout/rollr-concierge";
 import { ChromeGate } from "@/components/layout/chrome-gate";
 import { siteOrigin } from "@/lib/site";
 import "./globals.css";
@@ -64,6 +65,7 @@ export default function RootLayout({
             <Footer />
             <MobileTabBar />
           </ChromeGate>
+          <RollrConcierge />
         </div>
       </body>
     </html>

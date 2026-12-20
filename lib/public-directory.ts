@@ -13,10 +13,11 @@ export const loadDirectory = cache(async () => {
     ? await fetchPublishedCreators(client)
     : { creators: [], error: "Directory unavailable" };
   if (DEMO_DATA && !result.creators.length) {
-    return { creators: getPublishedCreators(), error: null };
+    return { creators: getPublishedCreators(), error: null, demo: true };
   }
   return {
     creators: result.creators,
+    demo: false,
     error: result.error ? "Could not load creators. Please try again." : null,
   };
 });

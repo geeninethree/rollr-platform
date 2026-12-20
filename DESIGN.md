@@ -19,7 +19,7 @@ typography:
   body:    { family: Archivo, wdth: 100, weight: [400, 500, 600] }
   meta:    { family: JetBrains Mono, size: 12, use: "frame numbers, prices, areas, dates, counts" }
 radius: { none: 0, sm: 12px, md: 12px, lg: 12px, xl: 16px, full: 9999px }
-spacing: 4px base; major spreads 56px on phones and 96px on desktop
+spacing: 4px base; major spreads 40px on phones and 56px on desktop
 ---
 
 > Tokens live in `tailwind.config.ts`, `app/globals.css` (CSS vars) and `lib/motion.ts`.
@@ -53,7 +53,7 @@ spacing: 4px base; major spreads 56px on phones and 96px on desktop
 
 ## Editorial grid and type
 
-The public canvas is at most 1440px wide. Use 20px phone margins, 24px tablet margins and 48px desktop margins. Desktop spreads use 12 columns and 24px gutters. The home cover is split 7/5, and the story uses 4/8. Directories use three regular columns at desktop widths and one on phones.
+The public canvas is at most 1440px wide. Use 20px phone margins, 24px tablet margins and 48px desktop margins. Desktop spreads use 12 columns and 24px gutters. The home cover uses an eight-column photo stage with a solid ink title backing over its left edge. On desktop, the first three directory results use a 6/3/3 spread before the standard three-column grid. Phones use a single-column directory.
 
 | Role | Desktop | 390px phone |
 |---|---|---|
@@ -68,11 +68,11 @@ The public canvas is at most 1440px wide. Use 20px phone margins, 24px tablet ma
 
 Motion tokens live in `lib/motion.ts` and `app/globals.css`.
 
-- Keep native scroll. On a desktop viewport with enough height, CSS holds the home story’s media while all three chapters scroll in document order. Motion values drive a bounded tilt, a grease mark and the progress rule.
+- Keep native scroll. The home photo stage has bounded scroll depth and slow image drift. The filmstrip pauses during hover, focus and drag.
 - The cover text is readable from the first frame. Its 400ms entrance offsets each line by 55ms.
-- Frame previews change on request. Keep the current photo visible while the requested frame decodes, then fade the new frame in over 180ms. Fine pointers get a small loupe. Preview controls and shortlist controls sit outside the creator link.
+- A fine pointer scrubs portfolio frames after 110ms. Keep the current photo visible while the next frame decodes, then crossfade over 120ms. Numbered controls and shortlist controls sit outside the creator link.
 - The profile lead and chapter photos stay in document flow. One availability button gets a 5px fine-pointer pull. The lightbox keeps keyboard and swipe navigation.
-- Reduced motion removes pinning, decorative transforms and fades. Sheets keep their focus handling.
+- Reduced motion removes automatic scrolling, decorative transforms and fades. Sheets keep their focus handling.
 
 ## Portfolio rules (lib/portfolio-rules.ts) — required to publish
 | Specialty | Minimum |
@@ -92,6 +92,6 @@ Also required to publish from signup: an Instagram profile **or** website, verif
 - **Creator tile** uses a 4:5 photo, frame controls when work is available, a separate shortlist button and a caption with one package price.
 - **Contact sheet** uses raised ink, an amber frame index and one grease mark.
 - **Sentence search** starts with “I need a photographer,” “I need a videographer,” or “I need an editor.” Empty style reads “any style.”
-- **City line** identifies Mumbai and Bengaluru in a static ruled caption.
+- **Cover caption** identifies Mumbai, Bengaluru and 0% commission.
 - **Send-brief sheet**: budget band (warns if below starts-from), date shows "● Free on X" or "Booked on X".
 - **Onboarding**: one question per screen, thin amber progress bar, autosave, big tap targets, optional steps skippable.

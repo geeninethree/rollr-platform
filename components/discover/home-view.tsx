@@ -1,127 +1,123 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { CityLine } from "@/components/discover/city-line";
 import { CategoryChooser } from "@/components/discover/category-chooser";
 import { ContactSheetStory } from "@/components/discover/contact-sheet-story";
-import type { PreviewFrame } from "@/components/portfolio/frame-preview";
+import { FreshFilmstrip } from "@/components/discover/fresh-filmstrip";
 import { HomeHeroMedia } from "@/components/discover/home-hero-media";
+import { Magnetic } from "@/components/showcase/magnetic";
 import { EditorialReveal } from "@/components/ui/editorial-reveal";
 import { DIRECTORY_CATEGORIES, matchesCategory } from "@/lib/categories";
 import { CITIES } from "@/lib/cities";
-import { DEMO_DATA } from "@/lib/demo";
-import { coverForMode, featuredUrls, worksForMode } from "@/lib/portfolio";
+import { PLAN_COPY } from "@/lib/plans";
+import { creatorProfileHref, portfolioFrameUrls } from "@/lib/portfolio";
 import type { CreatorCardModel } from "@/lib/types";
 
-const samples = [
-  "photo-1519741497674-611481863552",
-  "photo-1501386761578-eac5c94b800a",
-  "photo-1492691527719-9d1e07e534b4",
-  "photo-1478720568477-152d9b164e26",
-].map((id): PreviewFrame => ({
-  src: `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=80`,
-  caption: "Sample photography",
-}));
+function homePhotography(creators: CreatorCardModel[]) {
+  const entries = DIRECTORY_CATEGORIES.flatMap((category) => creators
+    .filter((creator) => matchesCategory(creator, category))
+    .map((creator) => ({
+      creator, category, urls: portfolioFrameUrls(creator, category.mode),
+      href: creatorProfileHref(creator, category.mode, category.medium),
+    })));
+  const covers = new Set(entries.map(({ urls }) => urls[0]));
+  const selected = new Set<string>();
+  const authors = new Set<string>();
+  const hero = [];
+
+  for (const category of DIRECTORY_CATEGORIES) {
+    const candidates = entries.filter((item) => item.category === category && !authors.has(item.creator.id));
+    const entry = candidates.find(({ urls }) => urls.some((url) => !covers.has(url) && !selected.has(url)))
+      ?? candidates.find(({ urls }) => urls.some((url) => !selected.has(url)));
+    if (!entry) continue;
+    const src = entry.urls.find((url) => !covers.has(url) && !selected.has(url))
+      ?? entry.urls.find((url) => !selected.has(url));
+    if (!src) continue;
+    selected.add(src);
+    authors.add(entry.creator.id);
+    hero.push({ src, caption: entry.creator.full_name, href: entry.href });
+  }
+
+  for (const { creator, urls, href } of entries) {
+    if (hero.length >= 3) break;
+    const src = urls.find((url) => !covers.has(url) && !selected.has(url)) ?? urls.find((url) => !selected.has(url));
+    if (!src) continue;
+    selected.add(src);
+    hero.push({ src, caption: creator.full_name, href });
+  }
+
+  const heroPhotos = Array.from(selected);
+  const discoveryPhotos = new Set(DIRECTORY_CATEGORIES.flatMap((category) =>
+    entries.filter((entry) => entry.category === category).slice(0, 3)
+      .flatMap(({ urls }) => urls.filter((url) => !selected.has(url)).slice(0, 4))));
+  const recent = [...entries].sort((a, b) => (Date.parse(b.creator.published_at ?? "") || 0) - (Date.parse(a.creator.published_at ?? "") || 0));
+  const freshAuthors = new Set<string>();
+  const fresh = [];
+  for (const { creator, category, urls, href } of recent) {
+    if (freshAuthors.has(creator.id)) continue;
+    const src = urls.find((url) => !selected.has(url) && !discoveryPhotos.has(url)) ??
+      urls.find((url) => !selected.has(url) && !covers.has(url));
+    if (!src) continue;
+    selected.add(src);
+    freshAuthors.add(creator.id);
+    fresh.push({ src, caption: creator.full_name, label: category.singular, href });
+    if (fresh.length >= 9) break;
+  }
+  return { hero, reservedPhotos: [...heroPhotos, ...fresh.map(({ src }) => src)], fresh };
+}
 
 export function HomeView({ creators }: { creators: CreatorCardModel[] }) {
-  const entries = DIRECTORY_CATEGORIES.map((category, index) => {
-    const creator = creators.find((entry) => matchesCategory(entry, category) && coverForMode(entry, category.mode));
-    const frames = creator
-      ? Array.from(new Set([coverForMode(creator, category.mode), ...featuredUrls(creator, category.mode, 3)]))
-        .filter(Boolean)
-        .map((src): PreviewFrame => ({ src, caption: creator.full_name }))
-      : DEMO_DATA ? [samples[index], samples[3]] : [];
-    const edits = creator && category.mode === "edit" ? worksForMode(creator.works, "edit") : [];
-    const beforeIndex = edits.findIndex((work, i) =>
-      work.title?.trim().toLowerCase() === "before" &&
-      Boolean(work.url && edits[i + 1]?.url) &&
-      edits[i + 1]?.title?.trim().toLowerCase() === "after",
-    );
-    const pair = beforeIndex < 0 ? undefined : edits.slice(beforeIndex, beforeIndex + 2)
-      .map((work, index) => ({ src: work.url, caption: index === 0 ? "Before" : "After" }));
-    return { category, creator, frames, pair };
-  });
-  const covers = entries.flatMap(({ frames }) => frames.slice(0, 1));
-  const lead = covers[0];
-  const second = covers.find((frame) => frame.src !== lead?.src && frame.caption !== lead?.caption)
-    ?? (DEMO_DATA && lead?.caption === "Sample photography" ? samples[1] : undefined);
-  const storyFrames = Array.from(new Map([...covers, ...entries.flatMap(({ frames }) => frames)].map((frame) => [frame.src, frame])).values()).slice(0, 3);
-  const [firstCity, secondCity] = CITIES;
-  const [photo, ...otherRoles] = DIRECTORY_CATEGORIES;
+  const { hero, reservedPhotos, fresh } = homePhotography(creators);
 
   return (
     <>
-      <section className="editorial-shell grid items-center gap-8 pb-10 pt-10 lg:min-h-[min(740px,calc(100svh-64px))] lg:grid-cols-12 lg:gap-6 lg:py-14">
-        <div className="min-w-0 [container-type:inline-size] lg:col-span-7">
-          <p className="cover-detail editorial-meta mb-3 font-semibold tracking-wide text-foreground sm:text-sm">
-            <span className="whitespace-nowrap">{firstCity.name} {"\u00B7"} {secondCity.name}</span>{" "}
-            <span className="whitespace-nowrap">{"\u00B7"} <span className="text-primary">0% commission</span></span>
-          </p>
-          <h1 className="cover-title">
-            <span><span>PHOTOGRAPHERS,</span></span>{" "}
-            <span><span>VIDEOGRAPHERS</span></span>{" "}
-            <span><span>&amp; EDITORS</span></span>
-          </h1>
-          <p className="cover-detail cover-subcopy mt-6 max-w-[48ch] text-muted-foreground">
-            Browse photographers, videographers and editors. Send a brief, then hear from them on WhatsApp if they accept. You pay them directly.
-          </p>
-          <div className="cover-detail cover-actions mt-5 flex flex-wrap gap-2">
-            <Link href={photo.href} className="editorial-action bg-primary text-primary-foreground hover:bg-primary/90">
-              Browse photographers <ArrowUpRight size={18} aria-hidden />
-            </Link>
-            <Link href="/list" className="editorial-action border border-foreground/50 text-foreground hover:border-primary hover:text-primary">
-              List your work <ArrowUpRight size={18} aria-hidden />
-            </Link>
-          </div>
-          <div className="cover-detail cover-actions mt-1 flex flex-wrap gap-x-5">
-            {otherRoles.map((role) => (
-              <Link key={role.slug} href={role.href} className="inline-flex min-h-11 items-center text-sm font-semibold hover:text-primary">{role.label}</Link>
-            ))}
+      <section className="editorial-shell grid items-center gap-4 pb-7 pt-8 lg:grid-cols-12 lg:gap-x-6 lg:gap-y-1 lg:py-10">
+        <div className="relative z-10 min-w-0 lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:self-center">
+          <div className="home-cover-copy min-w-0 [container-type:inline-size] lg:rounded-xl lg:bg-background lg:py-6 lg:pr-5">
+            <p className="cover-detail editorial-meta mb-3 flex flex-wrap gap-x-2 gap-y-1 font-semibold">
+              <span>{CITIES.map(({ name }) => name).join(" / ")}</span>
+              <span className="text-primary">0% commission</span>
+            </p>
+            <h1 className="cover-title">
+              <span><span>PHOTOGRAPHERS,</span></span>{" "}
+              <span><span>VIDEOGRAPHERS</span></span>{" "}
+              <span><span>&amp; EDITORS</span></span>
+            </h1>
+            <p className="cover-detail cover-subcopy mt-4 max-w-[36ch] text-paper-dim">
+              Find work you love, then send a brief. If the creator accepts, they’ll message you on WhatsApp.
+            </p>
+            <div className="cover-detail cover-actions mt-4">
+              <Magnetic>
+                <Link href="#browse-by-craft" className="editorial-action bg-primary text-primary-foreground hover:bg-primary/90">
+                  Explore portfolios <ArrowUpRight size={18} aria-hidden />
+                </Link>
+              </Magnetic>
+            </div>
           </div>
         </div>
-        {lead ? (
-          <HomeHeroMedia lead={lead} inset={second} />
-        ) : (
-          <div className="grid min-h-32 place-content-center border-y border-line lg:col-span-5 lg:aspect-[4/5]" aria-hidden>
-            <span className="editorial-meta text-primary">{firstCity.name} / {secondCity.name}</span>
-          </div>
-        )}
+        {hero.length > 0 && <HomeHeroMedia frames={hero} />}
       </section>
 
-      <section aria-labelledby="home-listing-title" className="bg-primary text-primary-foreground">
-        <EditorialReveal className="editorial-shell grid gap-5 py-9 md:grid-cols-[minmax(0,1fr)_auto] md:items-center lg:py-12">
+      <CategoryChooser creators={creators} reservedPhotos={reservedPhotos} />
+      {fresh.length > 0 && <FreshFilmstrip frames={fresh} />}
+      <ContactSheetStory />
+
+      <section aria-labelledby="home-listing-title" className="border-y border-line bg-card">
+        <EditorialReveal className="editorial-shell grid gap-5 py-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
           <div>
-            <p className="editorial-meta font-semibold uppercase text-primary-foreground">For creators</p>
-            <h2 id="home-listing-title" className="editorial-title mt-2 text-balance">
-              Keep <span className="creator-title-percent tabular-nums">100%</span> of the job.
+            <h2 id="home-listing-title" className="editorial-title text-balance">
+              Keep <span className="font-mono">100%</span> of the job.
             </h2>
-            <p className="mt-3 font-semibold">
-              Flat monthly listing, never a cut of your jobs. First 15 days free — no card needed.
-            </p>
+            <p className="mt-3 text-paper-dim">Flat monthly listing. {PLAN_COPY.short}</p>
           </div>
-          <Link href="/list" className="editorial-action bg-background text-foreground hover:bg-card focus-visible:ring-background focus-visible:ring-offset-primary">
-            List your work <ArrowUpRight size={18} aria-hidden />
-          </Link>
+          <div className="justify-self-start">
+            <Magnetic>
+              <Link href="/list" className="editorial-action bg-primary text-primary-foreground hover:bg-primary/90">
+                List your work <ArrowUpRight size={18} aria-hidden />
+              </Link>
+            </Magnetic>
+          </div>
         </EditorialReveal>
       </section>
-
-      <CityLine />
-      <ContactSheetStory frames={storyFrames} />
-      <CategoryChooser entries={entries} />
-      {entries.some(({ creator }) => creator) && (
-        <section className="editorial-shell editorial-spread">
-          <h2 className="editorial-title mb-6">Fresh on the sheet</h2>
-          <ul className="divide-y divide-line border-y border-line">
-            {entries.filter(({ creator }, index) => creator && entries.findIndex((entry) => entry.creator?.id === creator.id) === index).map(({ category, creator }) => creator && (
-              <li key={creator.id}>
-                <Link href={creator.handle ? `/@${creator.handle}` : `/creators/${creator.id}${category.mode === "edit" ? "?tab=edit" : category.medium === "video" ? "?from=videographers" : ""}`} className="flex min-h-14 flex-wrap items-center justify-between gap-3 py-2 hover:text-primary">
-                  <span className="text-xl font-bold">{creator.full_name}</span>
-                  <span className="editorial-meta flex items-center gap-3">{category.label} <ArrowUpRight size={16} aria-hidden /></span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </>
   );
 }

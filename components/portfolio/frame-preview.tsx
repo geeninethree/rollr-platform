@@ -2,192 +2,186 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { motion, useMotionValue, useReducedMotion, type MotionValue } from "motion/react";
-import { useRef, useState } from "react";
+import { motion, useReducedMotion, type MotionValue } from "motion/react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { editorial, spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-export type PreviewFrame = { src: string; caption: string };
+export type PreviewFrame = { src: string; caption: string; href?: string };
 
 export function FramePreview({
-  frames,
-  aspect,
-  sizes,
-  priority = false,
-  loupe = false,
-  href,
-  linkLabel,
-  showCaption = true,
-  imageMotion,
-  onActivate,
-  active,
-  activationLabel,
+  frames, aspect, sizes, priority = false, href, linkLabel, showcase = false, imageMotion,
 }: {
   frames: PreviewFrame[];
   aspect: string;
   sizes: string;
   priority?: boolean;
-  loupe?: boolean;
   href?: string;
   linkLabel?: string;
-  showCaption?: boolean;
+  showcase?: boolean;
   imageMotion?: { y: MotionValue<string>; scale: MotionValue<number> };
-  onActivate?: () => void;
-  active?: boolean;
-  activationLabel?: string;
 }) {
+  const reduce = useReducedMotion();
   const [current, setCurrent] = useState(0);
   const [pending, setPending] = useState<number | null>(null);
   const [previous, setPrevious] = useState<number | null>(null);
   const [failed, setFailed] = useState<number[]>([]);
-  const [showLoupe, setShowLoupe] = useState(false);
-  const request = useRef({ index: 0, version: 0 });
-  const bounds = useRef<DOMRect | null>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const reduce = useReducedMotion();
+  const target = useRef(0);
+  const request = useRef(0);
+  const hover = useRef<{ timer: number; bounds: DOMRect; index: number } | null>(null);
+  const duration = showcase ? editorial.heroSwap : current === 0 ? editorial.coverReturn : editorial.scrubSwap;
   const frame = frames[current];
-  const version = request.current.version;
-  const layers = pending !== null ? [current, pending] : previous !== null && !reduce ? [previous, current] : [current];
-  const next = frames.findIndex((_, index) =>
-    index > (pending ?? current) && !failed.includes(index));
-  const nextIndex = next >= 0 ? next : frames.findIndex((_, index) =>
-    index !== (pending ?? current) && !failed.includes(index));
+  const multiple = frames.length > 1;
+  const ticket = request.current;
+
+  useEffect(() => () => window.clearTimeout(hover.current?.timer), []);
+  useEffect(() => {
+    if (previous === null) return;
+    const timer = window.setTimeout(() => setPrevious(null), duration * 1000 + 60);
+    return () => window.clearTimeout(timer);
+  }, [current, duration, previous]);
 
   function select(index: number) {
-    if (index < 0 || index === pending || failed.includes(index)) return;
-    request.current = { index, version: request.current.version + 1 };
-    if (index === previous) {
-      setCurrent(index);
-      setPrevious(reduce ? null : current);
+    if (failed.includes(index) || target.current === index) return;
+    target.current = index;
+    request.current += 1;
+    if (index === current) {
       setPending(null);
-      return;
+    } else if (index === previous) {
+      setPrevious(reduce ? null : current);
+      setCurrent(index);
+      setPending(null);
+    } else {
+      setPending(index);
     }
-    setPrevious(null);
-    setPending(index === current ? null : index);
   }
 
-  function unavailable(index: number, requestedVersion: number) {
-    if (index !== current && request.current.version !== requestedVersion) return;
-    setFailed((previous) => previous.includes(index) ? previous : [...previous, index]);
-    setPending((previous) => previous === index ? null : previous);
+  function fail(index: number) {
+    setFailed((items) => items.includes(index) ? items : [...items, index]);
+    if (target.current === index) {
+      target.current = current;
+      setPending(null);
+    }
+  }
+
+  function segment(event: PointerEvent, bounds: DOMRect) {
+    const position = (event.clientX - bounds.left) / bounds.width;
+    return Math.min(frames.length - 1, Math.max(0, Math.floor(position * frames.length)));
   }
 
   return (
-    <figure className="min-w-0">
+    <figure className={cn("min-w-0", showcase && "lg:contents")}>
       <div
-        className={cn("media-frame group bg-card", aspect, "rounded-xl")}
+        className={cn("media-frame group rounded-xl bg-card", aspect, showcase && "lg:col-start-5 lg:col-span-8 lg:row-start-1")}
         onPointerEnter={(event) => {
-          if (!loupe || reduce || event.pointerType !== "mouse" || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-          bounds.current = event.currentTarget.getBoundingClientRect();
-          x.set(event.clientX - bounds.current.left);
-          y.set(event.clientY - bounds.current.top);
-          setShowLoupe(true);
+          if (showcase || !multiple || reduce || event.pointerType !== "mouse" ||
+              !matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
+          const bounds = event.currentTarget.getBoundingClientRect();
+          const intent = { timer: 0, bounds, index: segment(event, bounds) };
+          hover.current = intent;
+          intent.timer = window.setTimeout(() => {
+            intent.timer = 0;
+            select(intent.index);
+          }, editorial.scrubIntent);
         }}
         onPointerMove={(event) => {
-          if (!bounds.current) return;
-          x.set(event.clientX - bounds.current.left);
-          y.set(event.clientY - bounds.current.top);
+          const intent = hover.current;
+          if (!intent) return;
+          intent.index = segment(event, intent.bounds);
+          if (!intent.timer) select(intent.index);
         }}
         onPointerLeave={() => {
-          bounds.current = null;
-          setShowLoupe(false);
+          if (!hover.current) return;
+          window.clearTimeout(hover.current.timer);
+          hover.current = null;
+          select(0);
         }}
       >
-        <motion.div
-          className="absolute inset-0"
-          data-hero-photo={imageMotion ? "" : undefined}
-          style={reduce ? undefined : imageMotion}
-        >
-        {layers.map((index) => {
-          const image = frames[index];
-          if (!image || failed.includes(index)) return null;
-          const visible = index === current;
-          return (
-            <Image
-              key={image.src}
-              src={image.src}
-              alt={visible && showCaption ? image.caption : ""}
-              aria-hidden={!visible || undefined}
-              fill
-              sizes={sizes}
-              priority={priority && index === 0}
-              loading={!visible ? "eager" : undefined}
-              className={cn("object-cover", index === pending && "opacity-0", visible && previous !== null && "preview-frame-enter")}
-              onAnimationEnd={() => {
-                if (visible) setPrevious(null);
-              }}
-              onLoad={async (event) => {
-                if (index !== pending) return;
-                try {
-                  await event.currentTarget.decode();
-                  if (request.current.index !== index || request.current.version !== version) return;
-                  setCurrent(index);
-                  setPrevious(reduce ? null : current);
-                  setPending(null);
-                } catch {
-                  unavailable(index, version);
-                }
-              }}
-              onError={() => unavailable(index, version)}
-            />
-          );
-        })}
-        {(!frame || failed.includes(current)) && (
-          <span className="absolute inset-0 grid place-content-center px-3 text-center editorial-meta">Portfolio preview unavailable</span>
-        )}
+        <motion.div className="absolute inset-0" data-hero-photo={showcase ? "" : undefined}
+          style={reduce ? undefined : imageMotion}>
+          {frames.map(({ src, caption }, index) => {
+            const active = index === current;
+            const loading = index === pending;
+            if ((!active && !loading && index !== previous) || failed.includes(index)) return null;
+            return (
+              <div key={src} className={cn("absolute inset-0", active ? "z-[1]" : loading && "invisible")}
+                aria-hidden={!active || !showcase}>
+                <Image
+                  src={src}
+                  alt={active && showcase ? `Portfolio work by ${caption}` : ""}
+                  fill
+                  sizes={sizes}
+                  priority={priority && index === 0}
+                  loading={loading ? "eager" : undefined}
+                  className={cn("object-cover", active && previous !== null && (showcase ? "showcase-cut" : "scrub-cut"), showcase && active && "showcase-drift")}
+                  style={{ animationDuration: showcase ? undefined : `${duration}s`, "--showcase-cut": `${duration}s` } as React.CSSProperties}
+                  onLoad={async (event) => {
+                    if (!loading) return;
+                    try {
+                      await event.currentTarget.decode();
+                      if (request.current !== ticket || target.current !== index) return;
+                      setPrevious(reduce ? null : current);
+                      setCurrent(index);
+                      setPending(null);
+                    } catch {
+                      if (request.current === ticket) fail(index);
+                    }
+                  }}
+                  onError={() => fail(index)}
+                />
+              </div>
+            );
+          })}
+          {(!frame || failed.includes(current)) && (
+            <span className="absolute inset-0 grid place-content-center px-3 text-center editorial-meta">Portfolio preview unavailable</span>
+          )}
         </motion.div>
-        {loupe && showLoupe && !reduce && frame && !failed.includes(current) && (
-          <motion.span aria-hidden className="preview-loupe pointer-events-none absolute left-0 top-0 size-10" style={{ x, y }}>
-            <span className="block size-full -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary ring-1 ring-ink" />
-          </motion.span>
-        )}
-        {href && <Link href={href} aria-label={linkLabel} className="absolute inset-0 z-[1] rounded-xl focus-visible:ring-inset" />}
-        {onActivate && (
-          <button
-            type="button"
-            aria-label={activationLabel}
-            aria-pressed={active}
-            onFocus={onActivate}
-            onClick={onActivate}
-            className="absolute inset-0 z-[1] rounded-xl focus-visible:ring-inset"
-          />
+        {href && <Link href={href} aria-label={linkLabel} className="absolute inset-0 z-[2] rounded-xl focus-visible:ring-inset" />}
+        {!showcase && multiple && (
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] border-t border-line bg-ink px-2.5 pb-1.5 pt-1">
+            <div className="relative h-0.5 bg-line">
+              <motion.span className="absolute inset-0 origin-left bg-amber"
+                initial={false} animate={{ scaleX: (current + 1) / frames.length }}
+                transition={reduce ? { duration: 0 } : spring.snappy} />
+            </div>
+            <span className="mt-1 block text-right font-mono text-xs text-paper tabular-nums" data-frame-count>
+              {String(current + 1).padStart(2, "0")} / {String(frames.length).padStart(2, "0")}
+            </span>
+          </div>
         )}
       </div>
-      {(showCaption || frames.length > 1) && (
-        <figcaption className="mt-3 space-y-1">
-          {showCaption && frame && <p className="editorial-meta" aria-live="polite">{frame.caption}</p>}
-          {frames.length > 1 && (
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line">
-              <button
-                type="button"
-                onClick={() => select(nextIndex)}
-                disabled={nextIndex < 0}
-                className="inline-flex min-h-11 items-center gap-2 text-left text-sm font-semibold hover:text-primary disabled:opacity-50"
-              >
-                Preview work <ArrowRight size={14} aria-hidden />
-              </button>
-              <div className="flex flex-wrap" role="group" aria-label="Portfolio frames">
-                {frames.map(({ src }, index) => (
-                  <button
-                    key={src}
-                    type="button"
-                    onClick={() => select(index)}
-                    disabled={failed.includes(index)}
-                    aria-label={`Frame ${index + 1} of ${frames.length}`}
-                    aria-pressed={index === current}
-                    className="min-h-11 min-w-11 rounded-full font-mono text-xs text-muted-foreground hover:text-foreground aria-pressed:text-primary disabled:opacity-50"
-                  >
-                    {String(index + 1).padStart(2, "0")}
-                  </button>
-                ))}
-              </div>
-              <span role="status" className="sr-only">
-                {pending !== null ? `Loading frame ${pending + 1}` : `Frame ${current + 1} of ${frames.length}`}
-              </span>
-            </div>
-          )}
+      {showcase && frame && (
+        <figcaption className="mt-2 flex min-h-8 flex-wrap items-center gap-x-2 editorial-meta lg:col-start-5 lg:col-span-8 lg:row-start-2" aria-live="polite">
+          <span className="text-primary">{String(current + 1).padStart(2, "0")} / {String(frames.length).padStart(2, "0")}</span>
+          {frame.href ? <Link href={frame.href} className="underline-offset-4 hover:text-primary hover:underline">{frame.caption}</Link> : frame.caption}
         </figcaption>
+      )}
+      {multiple && (
+        <div role="group" aria-label={showcase ? "Showcase frames" : "Portfolio frames"}
+          className={showcase ? "no-scrollbar flex snap-x gap-2 overflow-x-auto px-1 py-1 lg:col-start-5 lg:col-span-8 lg:row-start-3" : "flex flex-wrap border-b border-line"}>
+          {frames.map(({ src, caption }, index) => (
+            <button key={src} type="button"
+              aria-label={showcase ? `Frame ${index + 1}, ${caption}` : `Frame ${index + 1} of ${frames.length}`}
+              aria-pressed={index === current}
+              disabled={failed.includes(index)}
+              onClick={() => select(index)}
+              onFocus={showcase ? () => select(index) : undefined}
+              onPointerEnter={showcase ? (event) => { if (event.pointerType === "mouse") select(index); } : undefined}
+              className={showcase
+                ? "group/thumb w-[76px] shrink-0 snap-start text-left lg:w-[100px]"
+                : "min-h-11 min-w-11 rounded-full font-mono text-xs text-muted-foreground hover:text-paper aria-pressed:bg-card aria-pressed:text-primary disabled:opacity-50"}
+            >
+              {showcase ? (
+                <>
+                  <span className="relative block h-12 overflow-hidden rounded-xl border border-line group-aria-pressed/thumb:border-amber lg:h-16">
+                    <Image src={src} alt="" fill sizes="(min-width: 1024px) 100px, 76px" className="object-cover" />
+                  </span>
+                  <span className="mt-1 block truncate font-mono text-xs text-paper-dim group-aria-pressed/thumb:text-amber">{caption}</span>
+                </>
+              ) : String(index + 1).padStart(2, "0")}
+            </button>
+          ))}
+        </div>
       )}
     </figure>
   );

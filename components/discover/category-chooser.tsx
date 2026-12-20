@@ -1,71 +1,111 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { FramePreview, type PreviewFrame } from "@/components/portfolio/frame-preview";
-import { EditorialFrameSwap } from "@/components/ui/editorial-frame-swap";
+import { LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { CreatorGrid } from "@/components/discover/creator-grid";
 import { EditorialReveal } from "@/components/ui/editorial-reveal";
-import type { CategoryDef } from "@/lib/categories";
+import { DIRECTORY_CATEGORIES, type CategorySlug } from "@/lib/categories";
+import { CITIES, displayCity } from "@/lib/cities";
+import { filteredDirectoryHref } from "@/lib/directory-query";
+import { EMPTY_FILTERS, filterCreators } from "@/lib/filters";
+import { spring } from "@/lib/motion";
+import type { CreatorCardModel, SearchFilters } from "@/lib/types";
 
-export function CategoryChooser({ entries }: { entries: { category: CategoryDef; frames: PreviewFrame[]; pair?: PreviewFrame[] }[] }) {
-  const [active, setActive] = useState(() => Math.max(0, entries.findIndex(({ frames }) => frames.length > 0)));
-  const selected = entries[active];
-  const leadFrames = selected && active === 0 && selected.frames.length > 1
-    ? [...selected.frames.slice(1), selected.frames[0]]
-    : selected?.frames ?? [];
+const field = "min-h-11 min-w-0 w-full rounded-md border border-line bg-card px-3 text-base";
+
+export function CategoryChooser({ creators, reservedPhotos }: { creators: CreatorCardModel[]; reservedPhotos: string[] }) {
+  const [category, setCategory] = useState(DIRECTORY_CATEGORIES[0]);
+  const [filters, setFilters] = useState<SearchFilters>(EMPTY_FILTERS);
+  const reduce = useReducedMotion();
+  const id = useId();
+  const tabs = useRef<Partial<Record<CategorySlug, HTMLButtonElement | null>>>({});
+  const all = filterCreators(creators, EMPTY_FILTERS, category.mode, category.medium);
+  const styles = Array.from(new Set(all.flatMap((creator) =>
+    category.mode === "edit" ? [...(creator.edit_specialties ?? []), ...creator.categories] : creator.categories))).sort();
+  const supportsDates = all.some(({ availability_confirmed_at, busy_dates }) => availability_confirmed_at || busy_dates?.length);
+  const matches = filterCreators(all, filters, category.mode, category.medium);
+
+  function switchCraft(index: number) {
+    const next = DIRECTORY_CATEGORIES[index];
+    if (next === category) return;
+    setCategory(next);
+    setFilters((previous) => ({ ...previous, categories: [] }));
+  }
 
   return (
-    <section className="editorial-shell editorial-spread border-t border-line">
-      <EditorialReveal><h2 className="editorial-title mb-8">Browse by craft</h2></EditorialReveal>
-      <div className="divide-y divide-line border-y border-line">
-        {entries.map(({ category, frames, pair }, index) => (
-          <article
-            key={category.slug}
-            data-craft-active={active === index || undefined}
-            onPointerEnter={(event) => {
-              if (index !== 0 && event.pointerType === "mouse" && frames.length > 0) setActive(index);
-            }}
-            className={index === 0 ? "grid gap-6 py-6 lg:grid-cols-12 lg:items-center" : "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-5 sm:gap-6"}
-          >
-            <div className={index === 0 ? "relative min-w-0 [container-type:inline-size] lg:col-span-5" : "relative min-w-0 [container-type:inline-size]"}>
-              <span aria-hidden className="craft-indicator pointer-events-none absolute -top-2 left-0 h-px w-10 origin-left bg-primary" />
-              <h3 className={index === 0 ? "craft-title craft-title-lead" : "craft-title"}>
-                <Link href={category.href}
-                  onPointerEnter={(event) => {
-                    if (event.pointerType === "mouse" && frames.length > 0) setActive(index);
-                  }}
-                  onFocus={() => { if (frames.length > 0) setActive(index); }}
-                  className="inline-flex min-h-11 items-center gap-2 hover:text-primary"
-                >
-                  {category.label} <ArrowUpRight className="size-[0.55em] shrink-0" aria-hidden />
-                </Link>
-              </h3>
-              <p className="mt-1 max-w-sm text-muted-foreground">{category.blurb}</p>
-            </div>
-            {index === 0 ? (selected && leadFrames.length > 0 && (
-              <div className="min-w-0 lg:col-span-7" data-craft-stage={selected.category.slug}>
-                <EditorialReveal curtain>
-                  <EditorialFrameSwap frameKey={selected.category.slug}>
-                    <FramePreview frames={leadFrames} aspect="aspect-[3/2]" sizes="(min-width: 1440px) 775px, (min-width: 1024px) 54vw, 92vw" loupe />
-                  </EditorialFrameSwap>
-                </EditorialReveal>
-              </div>
-            )) : pair ? (
-              <EditorialReveal curtain className="grid w-28 grid-cols-2 gap-1 sm:w-56 sm:gap-2 lg:w-72">
-                {pair.map((frame) => (
-                  <FramePreview key={frame.caption} frames={[frame]} aspect="aspect-square" sizes="(min-width: 640px) 140px, 56px"
-                    onActivate={() => setActive(index)} active={active === index} activationLabel={`Preview ${category.label.toLowerCase()}: ${frame.caption.toLowerCase()}`} />
-                ))}
-              </EditorialReveal>
-            ) : frames.length > 0 && (
-              <EditorialReveal curtain className="w-28 sm:w-56 lg:w-72">
-                <FramePreview frames={frames} aspect="aspect-[4/3] sm:aspect-video" sizes="(min-width: 1024px) 288px, (min-width: 640px) 224px, 112px"
-                  onActivate={() => setActive(index)} active={active === index} activationLabel={`Preview ${category.label.toLowerCase()}`} />
-              </EditorialReveal>
-            )}
-          </article>
-        ))}
+    <section className="editorial-shell border-t border-line pb-8 pt-7 lg:pb-12 lg:pt-10" id="browse-by-craft" aria-labelledby="craft-heading">
+      <EditorialReveal className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <h2 className="editorial-title" id="craft-heading">Browse by craft</h2>
+        <Link href={filteredDirectoryHref(category, filters)}
+          aria-label={`See all ${matches.length} ${category.label.toLowerCase()} in directory`}
+          className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline">
+          See all <span className="font-mono">{matches.length}</span> in directory <ArrowUpRight size={17} aria-hidden />
+        </Link>
+      </EditorialReveal>
+      <LayoutGroup id={id}>
+        <div role="tablist" aria-label="Craft"
+          className="mb-4 flex flex-wrap gap-1 rounded-xl border border-line bg-card p-1 sm:w-fit">
+          {DIRECTORY_CATEGORIES.map((craft, index) => {
+            const active = craft === category;
+            return (
+              <button key={craft.slug} ref={(element) => { tabs.current[craft.slug] = element; }}
+                role="tab" type="button" id={`${id}-${craft.slug}`} aria-selected={active}
+                aria-controls={`${id}-results`} tabIndex={active ? 0 : -1}
+                onClick={() => switchCraft(index)}
+                onKeyDown={(event) => {
+                  const last = DIRECTORY_CATEGORIES.length - 1;
+                  const next = event.key === "Home" ? 0 : event.key === "End" ? last :
+                    event.key === "ArrowRight" ? (index + 1) % (last + 1) :
+                    event.key === "ArrowLeft" ? (index + last) % (last + 1) : -1;
+                  if (next < 0) return;
+                  event.preventDefault();
+                  switchCraft(next);
+                  tabs.current[DIRECTORY_CATEGORIES[next].slug]?.focus();
+                }}
+                className="relative isolate min-h-11 flex-1 whitespace-nowrap rounded-full px-2 text-xs font-bold hover:text-paper aria-selected:text-ink aria-selected:hover:text-ink sm:px-5 sm:text-sm">
+                {active && <motion.span layoutId={reduce ? undefined : "craft-pill"} transition={spring.snappy}
+                  className="absolute inset-0 -z-10 rounded-full bg-primary" />}
+                {craft.label}
+              </button>
+            );
+          })}
+        </div>
+      </LayoutGroup>
+      <div role="tabpanel" id={`${id}-results`} aria-labelledby={`${id}-${category.slug}`} tabIndex={0}>
+        <div className="mb-5 grid grid-cols-2 items-end gap-2 sm:flex sm:flex-wrap">
+          <label className="min-w-0 sm:w-40">
+            <span className="editorial-meta mb-1 block">City</span>
+            <select aria-label="City" className={field} value={filters.locations[0] ?? ""}
+              onChange={(event) => setFilters({ ...filters, locations: event.target.value ? [event.target.value] : [] })}>
+              <option value="">All cities</option>
+              {CITIES.map(({ name, travelArea }) => <option key={name} value={travelArea}>{name}</option>)}
+            </select>
+          </label>
+          {styles.length > 0 && (
+            <label className="min-w-0 sm:w-48">
+              <span className="editorial-meta mb-1 block">Style</span>
+              <select aria-label="Style" className={field} value={filters.categories[0] ?? ""}
+                onChange={(event) => setFilters({ ...filters, categories: event.target.value ? [event.target.value] : [] })}>
+                <option value="">All styles</option>
+                {styles.map((style) => <option key={style} value={style}>{displayCity(style)}</option>)}
+              </select>
+            </label>
+          )}
+          {(supportsDates || filters.eventDate) && (
+            <label className="min-w-0 sm:w-48">
+              <span className="editorial-meta mb-1 block">Date</span>
+              <input type="date" className={`${field} font-mono`} value={filters.eventDate}
+                onChange={(event) => setFilters({ ...filters, eventDate: event.target.value })} />
+            </label>
+          )}
+        </div>
+        <p role="status" className="sr-only">{matches.length} {category.label.toLowerCase()} match</p>
+        <CreatorGrid creators={matches.slice(0, 3)} surface={category.mode} medium={category.medium} compact
+          categories={filters.categories} eventDate={filters.eventDate} reservedPhotos={reservedPhotos}
+          emptyTitle={`No ${category.label.toLowerCase()} match`}
+          emptyBody="Try another city, style or date." onClearFilters={() => setFilters(EMPTY_FILTERS)} />
       </div>
     </section>
   );

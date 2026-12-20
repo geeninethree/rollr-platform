@@ -2,7 +2,7 @@
 
 import { useRef, type CSSProperties, type ReactNode } from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
-import { editorial } from "@/lib/motion";
+import { editorial, spring } from "@/lib/motion";
 
 export function EditorialReveal({ children, className, delay = 0, curtain = false, mount = false }: {
   children: ReactNode;
@@ -21,7 +21,7 @@ export function EditorialReveal({ children, className, delay = 0, curtain = fals
         clipPath: ["inset(0% 0% 32% 0%)", editorial.open],
         transitionEnd: { clipPath: "none" },
       }
-    : { opacity: [0.65, 1], y: [16, 0] };
+    : { opacity: [0.72, 1], y: [30, 0] };
 
   // Render the resting state until triggered. A skipped observer or a fast
   // scroll can never leave the content concealed.
@@ -37,7 +37,10 @@ export function EditorialReveal({ children, className, delay = 0, curtain = fals
       } as CSSProperties : undefined}
       initial={false}
       animate={!mount && !reduce && inView ? entrance : resting}
-      transition={reduce ? { duration: 0 } : { ...timing, delay }}
+      transition={reduce ? { duration: 0 } : curtain ? { ...timing, delay } : {
+        y: { ...spring.snappy, delay },
+        opacity: { duration: editorial.reveal.duration, ease: editorial.reveal.ease, delay },
+      }}
     >
       {children}
     </motion.div>

@@ -138,7 +138,7 @@ export function CreatorInbox({ initialBrief, demo }: { initialBrief?: string; de
                       <label htmlFor={phoneId} className="text-base font-medium">Your WhatsApp number</label>
                       <Input id={phoneId} type="tel" autoComplete="tel" required maxLength={32}
                         className="min-h-11 max-w-xs" value={phone} onChange={(event) => setPhone(event.target.value)} />
-                      <p className="text-base text-muted-foreground">The client can open WhatsApp with you after you accept.</p>
+                      <p className="text-base text-muted-foreground">Your number stays private on ROLLR. Once you accept, you can message the client on WhatsApp.</p>
                       <div className="flex flex-wrap gap-2">
                         <Button type="submit" className="min-h-11" disabled={Boolean(busy)}>Save and accept</Button>
                         <Button type="button" variant="outline" className="min-h-11" disabled={Boolean(busy)}

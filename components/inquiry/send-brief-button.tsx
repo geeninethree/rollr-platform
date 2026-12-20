@@ -4,6 +4,7 @@ import { useState } from "react";
 import { FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SendBriefDialog } from "@/components/inquiry/send-brief-dialog";
+import type { BriefPrefill } from "@/lib/brief-prefill";
 import type { BriefType, CreatorCardModel } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +12,7 @@ type SendBriefButtonProps = {
   creator: CreatorCardModel;
   defaultBriefType?: BriefType;
   presetEventDate?: string;
+  prefill?: BriefPrefill;
   surface?: "shoot" | "edit";
   size?: "default" | "sm" | "lg";
   className?: string;
@@ -22,6 +24,7 @@ export function SendBriefButton({
   creator,
   defaultBriefType,
   presetEventDate,
+  prefill,
   surface,
   size = "sm",
   className,
@@ -48,6 +51,7 @@ export function SendBriefButton({
         onOpenChange={setOpen}
         defaultBriefType={defaultBriefType}
         presetEventDate={presetEventDate}
+        prefill={prefill}
         surface={surface}
       />
     </>

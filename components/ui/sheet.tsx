@@ -38,6 +38,7 @@ export function Sheet({
   dismissable = true,
   labelledBy,
   className,
+  placement = "center",
   header,
   children,
 }: {
@@ -46,6 +47,7 @@ export function Sheet({
   dismissable?: boolean;
   labelledBy?: string;
   className?: string;
+  placement?: "center" | "side";
   header?: ReactNode;
   children: ReactNode;
 }) {
@@ -67,10 +69,12 @@ export function Sheet({
   };
 
   const panelMotion = reduce
-    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
+    ? { initial: false as const }
     : mobile
       ? { initial: { y: "100%" }, animate: { y: 0 }, exit: { y: "100%" } }
-      : {
+      : placement === "side"
+        ? { initial: { x: "102%" }, animate: { x: 0 }, exit: { x: "102%" } }
+        : {
           initial: { opacity: 0, scale: 0.98, y: 8 },
           animate: { opacity: 1, scale: 1, y: 0 },
           exit: { opacity: 0, scale: 0.98, y: 8 },
@@ -80,15 +84,16 @@ export function Sheet({
     <AnimatePresence>
       {open ? (
         <div
-          className="fixed inset-0 z-[200] flex items-end justify-center sm:items-center sm:p-4"
+          className={cn("fixed inset-0 z-[200] flex items-end justify-center overflow-hidden",
+            placement === "side" ? "sm:items-stretch sm:justify-end sm:p-3" : "sm:items-center sm:p-4")}
         >
           <motion.div
             data-modal-backdrop
             aria-hidden="true"
             className="absolute inset-0 bg-black/75"
-            initial={{ opacity: 0 }}
+            initial={reduce ? false : { opacity: 0.1 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={reduce ? undefined : { opacity: 0.1 }}
             transition={{ duration: reduce ? 0 : duration.base, ease: ease.out }}
             onClick={() => dismissable && onClose()}
           />
@@ -108,6 +113,7 @@ export function Sheet({
             onDragEnd={onDragEnd}
             className={cn(
               "relative z-10 flex max-h-[min(92vh,100dvh)] w-full max-w-lg flex-col overflow-hidden rounded-t-xl border border-border bg-card will-change-transform sm:rounded-xl",
+              placement === "side" && "h-[min(86dvh,720px)] sm:h-full sm:max-h-none",
               className
             )}
           >

@@ -2,16 +2,18 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { Check, ChevronDown, X } from "lucide-react";
-import { EDIT_SPECIALTIES, SHOOT_CATEGORIES, type CategoryDef } from "@/lib/categories";
+import type { CategoryDef } from "@/lib/categories";
 import { hasActiveFilters } from "@/lib/filters";
 import { BUDGET_BANDS, bandById } from "@/lib/budget";
 import { thisWeekend, shortDay } from "@/lib/busy-dates";
-import { CITY_AREAS } from "@/lib/cities";
+import { CITY_AREAS, displayCity } from "@/lib/cities";
 import type { SearchFilters } from "@/lib/types";
+import { motion, useReducedMotion } from "motion/react";
+import { spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const fieldLabel = "block px-3 pt-2 font-mono text-xs uppercase tracking-wider text-muted-foreground";
-const fieldControl = "block min-h-11 w-full min-w-0 bg-transparent px-3 text-base focus-visible:ring-inset focus-visible:ring-offset-0";
+const fieldControl = "block min-h-11 w-full min-w-0 rounded-md bg-transparent px-3 text-base focus-visible:ring-inset focus-visible:ring-offset-0";
 
 function FilterSelect({ label, value, className, onChange, children }: {
   label: string;
@@ -25,6 +27,7 @@ function FilterSelect({ label, value, className, onChange, children }: {
       <span className={fieldLabel}>{label}</span>
       <span className="relative block">
         <select
+          aria-label={label}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           className={cn(fieldControl, "cursor-pointer appearance-none truncate pr-8", value && "text-amber")}
@@ -37,15 +40,16 @@ function FilterSelect({ label, value, className, onChange, children }: {
   );
 }
 
-export function SentenceSearch({ category, filters, onChange, onClear, resultCount, loading }: {
+export function SentenceSearch({ category, styles, filters, onChange, onClear, resultCount, loading }: {
   category: CategoryDef;
+  styles: string[];
   filters: SearchFilters;
   onChange: (filters: SearchFilters) => void;
   onClear: () => void;
   resultCount: number;
   loading?: boolean;
 }) {
-  const kinds: readonly string[] = category.mode === "edit" ? EDIT_SPECIALTIES : SHOOT_CATEGORIES;
+  const reduce = useReducedMotion();
   const kind = filters.categories[0] ?? "";
   const area = filters.locations[0] ?? "";
   const kindWord = kind.toLowerCase();
@@ -65,13 +69,13 @@ export function SentenceSearch({ category, filters, onChange, onClear, resultCou
     >
       <h1 className="search-title">
         I need {article} {kindWord && <>{kindWord} </>}<span className="text-primary">{category.singular}</span>
-        {area && <> in {area}</>}
+        {area && <> in {CITY_AREAS.find(({ travelArea }) => travelArea === area)?.name ?? displayCity(area)}</>}
       </h1>
       <div>
         <div className="grid grid-cols-2 border-y border-line bg-[hsl(var(--surface-2))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1.5fr)_auto]">
           <FilterSelect label="Style" value={kind} className="border-b border-r border-line lg:border-b-0" onChange={(value) => onChange({ ...filters, categories: value ? [value] : [] })}>
             <option value="">any style</option>
-            {kinds.map((item) => <option key={item} value={item}>{item.toLowerCase()}</option>)}
+            {styles.map((item) => <option key={item} value={item}>{displayCity(item).toLowerCase()}</option>)}
           </FilterSelect>
           <FilterSelect label="Area" value={area} className="border-b border-line lg:border-b-0 lg:border-r" onChange={(value) => onChange({ ...filters, locations: value ? [value] : [] })}>
             <option value="">any area</option>
@@ -111,8 +115,12 @@ export function SentenceSearch({ category, filters, onChange, onClear, resultCou
             onClick={() => onChange({ ...filters, freeWeekend: !filters.freeWeekend })}
             className={cn("col-span-2 flex min-h-11 items-center gap-2 border-t border-line px-3 text-left text-sm hover:text-amber focus-visible:ring-inset focus-visible:ring-offset-0 lg:col-span-1 lg:border-t-0", filters.freeWeekend && "text-amber")}
           >
-            <span aria-hidden className={cn("grid size-4 shrink-0 place-items-center border", filters.freeWeekend ? "border-amber" : "border-muted-foreground")}>
-              {filters.freeWeekend && <Check className="size-3" />}
+            <span aria-hidden className="relative grid h-5 w-9 shrink-0 items-center rounded-full border border-line bg-ink">
+              <motion.span layoutId={reduce ? undefined : "directory-weekend-pill"} layout={reduce ? false : "position"} transition={spring.snappy}
+                className={cn("mx-0.5 grid size-4 place-items-center rounded-full",
+                  filters.freeWeekend ? "justify-self-end bg-amber text-ink" : "justify-self-start bg-paper-dim")}>
+                {filters.freeWeekend && <Check className="size-3" />}
+              </motion.span>
             </span>
             Free this weekend
           </button>

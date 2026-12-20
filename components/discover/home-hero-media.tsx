@@ -1,38 +1,21 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { useScroll, useSpring, useTransform } from "motion/react";
 import { FramePreview, type PreviewFrame } from "@/components/portfolio/frame-preview";
-import { EditorialReveal } from "@/components/ui/editorial-reveal";
+import { spring } from "@/lib/motion";
 
-export function HomeHeroMedia({ lead, inset }: { lead: PreviewFrame; inset?: PreviewFrame }) {
-  const reduce = useReducedMotion();
+export function HomeHeroMedia({ frames }: { frames: PreviewFrame[] }) {
   const { scrollY } = useScroll();
-  const y = useTransform(scrollY, [0, 680], ["0%", "-9%"]);
-  const scale = useTransform(scrollY, [0, 680], [1.14, 1.3]);
-  const insetY = useTransform(scrollY, [0, 680], [0, 68]);
+  const depth = useSpring(scrollY, spring.magnetic);
+  const y = useTransform(depth, [0, 720], ["0%", "-5%"]);
+  const scale = useTransform(depth, [0, 720], [1.02, 1.16]);
 
   return (
-    <div className="relative min-w-0 lg:col-span-5">
-      <EditorialReveal mount curtain delay={0.24}>
-        <FramePreview
-          frames={[lead]}
-          aspect="aspect-[3/2] lg:aspect-[4/5]"
-          sizes="(min-width: 1024px) 38vw, 92vw"
-          imageMotion={{ y, scale }}
-          priority
-        />
-      </EditorialReveal>
-      {inset && (
-        <motion.div
-          data-hero-inset=""
-          style={reduce ? undefined : { y: insetY }}
-          className="absolute bottom-12 -left-12 hidden w-[32%] lg:block"
-        >
-          <EditorialReveal mount curtain delay={0.38} className="border-4 border-background bg-background">
-            <FramePreview frames={[inset]} aspect="aspect-square" sizes="13vw" />
-          </EditorialReveal>
-        </motion.div>
-      )}
+    <div className="min-w-0 lg:contents">
+      <FramePreview frames={frames}
+        aspect="aspect-[4/3] lg:aspect-[16/10] lg:max-h-[620px]"
+        sizes="(min-width: 1440px) 900px, (min-width: 1024px) 65vw, 92vw"
+        imageMotion={{ y, scale }} showcase priority />
     </div>
   );
 }

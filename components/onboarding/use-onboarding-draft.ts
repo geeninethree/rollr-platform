@@ -14,10 +14,10 @@ function needsBasics(draft: OnboardingDraft) {
 }
 
 async function request(body?: object) {
-  const response = await fetch("/api/onboarding", body ? {
+  const response = await fetch(body ? "/api/onboarding" : "/api/onboarding?optional=1", body ? {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   } : { cache: "no-store" });
-  if (response.status === 401) return null;
+  if (response.status === 204 || response.status === 401) return null;
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "Couldn’t save your signup. Try again.");
   return data as OnboardingSnapshot;

@@ -8,6 +8,7 @@ import { SentenceSearch } from "@/components/discover/sentence-search";
 import { EmptyState } from "@/components/ui/empty-state";
 import { categoryBySlug, type CategorySlug } from "@/lib/categories";
 import { CITIES } from "@/lib/cities";
+import { directoryFilters, directoryStyles, type PageQuery } from "@/lib/directory-query";
 import { EMPTY_FILTERS, filterCreators } from "@/lib/filters";
 import { PLAN_COPY, TRIAL_DAYS } from "@/lib/plans";
 import type { CreatorCardModel, SearchFilters } from "@/lib/types";
@@ -19,13 +20,27 @@ export function CategoryView({
   slug,
   creators: live,
   error,
+  query,
 }: {
   slug: CategorySlug;
   creators: CreatorCardModel[];
   error: string | null;
+  query: PageQuery;
 }) {
   const category = categoryBySlug(slug)!;
-  const [filters, setFilters] = useState<SearchFilters>(EMPTY_FILTERS);
+  const styles = useMemo(() => directoryStyles(category, live), [category, live]);
+  const initial = useMemo(() => directoryFilters(query, styles), [query, styles]);
+  return <CategoryResults key={JSON.stringify(initial)} {...{ category, live, error, initial, styles }} />;
+}
+
+function CategoryResults({ category, live, error, initial, styles }: {
+  category: NonNullable<ReturnType<typeof categoryBySlug>>;
+  live: CreatorCardModel[];
+  error: string | null;
+  initial: SearchFilters;
+  styles: string[];
+}) {
+  const [filters, setFilters] = useState<SearchFilters>(initial);
 
   const creators = useMemo(
     () => filterCreators(live, filters, category.mode, category.medium),
@@ -36,6 +51,7 @@ export function CategoryView({
     <div className="space-y-8 pb-28 pt-8 lg:space-y-10 lg:pt-12">
       <SentenceSearch
         category={category}
+        styles={styles}
         filters={filters}
         onChange={setFilters}
         onClear={() => setFilters(EMPTY_FILTERS)}
@@ -66,6 +82,7 @@ export function CategoryView({
         ) : !error && (
           <CreatorGrid
             creators={creators}
+            editorialOpening
             surface={category.mode}
             medium={category.medium}
             categories={filters.categories}

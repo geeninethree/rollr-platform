@@ -29,7 +29,7 @@ export function whatsappNumber(raw: string | null | undefined) {
 export function publicBrief(row: Inquiry): BriefSummary {
   const safe = (text: string) => row.status === "accepted" ? text : maskContact(text);
   return {
-    id: row.id, creator_id: row.creator_id, creator_name: safe(row.creator_name),
+    id: row.id, creator_id: row.creator_id, creator_name: maskContact(row.creator_name),
     client_name: safe(row.client_name), brief_type: row.brief_type,
     event_date: row.event_date ?? "", location: safe(row.location ?? ""),
     category: safe(row.category ?? ""), budget: row.budget ? safe(row.budget) : undefined,

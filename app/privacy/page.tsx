@@ -53,8 +53,8 @@ export default function PrivacyPage() {
           rates, areas) are visible to anyone on the site.
         </li>
         <li>
-          <strong>Creators:</strong> receive client brief details; WhatsApp is
-          intended to be used only after accept.
+          <strong>Creators:</strong> receive client brief details and can open WhatsApp to the client after
+          accepting. ROLLR keeps the creator’s number private.
         </li>
         <li>
           <strong>Processors:</strong> Supabase (database/auth/storage), Vercel

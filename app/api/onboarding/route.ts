@@ -92,7 +92,11 @@ function withIssue(snapshot: OnboardingSnapshot) {
 export async function GET(req: Request) {
   try {
     const current = await load(req);
-    return current ? respond(withIssue(current)) : respond({ error: "Verify your WhatsApp number." }, 401);
+    if (current) return respond(withIssue(current));
+    if (new URL(req.url).searchParams.get("optional") === "1") {
+      return new NextResponse(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+    }
+    return respond({ error: "Verify your WhatsApp number." }, 401);
   } catch {
     return respond({ error: "Couldn’t load your signup. Try again." }, 503);
   }

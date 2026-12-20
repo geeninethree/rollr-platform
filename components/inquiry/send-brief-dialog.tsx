@@ -21,6 +21,7 @@ import { Turnstile } from "@/components/security/turnstile";
 import { SHOOT_CATEGORIES, EDIT_SPECIALTIES } from "@/lib/categories";
 import { areasForCities, CITIES, LOCATIONS } from "@/lib/cities";
 import { ClientOnboarding } from "@/components/onboarding/client-onboarding";
+import type { BriefPrefill } from "@/lib/brief-prefill";
 import { CONTACT_HINT } from "@/lib/brief-thread";
 import type { BriefType, CreatorCardModel } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,7 @@ type SendBriefDialogProps = {
   onOpenChange: (open: boolean) => void;
   defaultBriefType?: BriefType;
   presetEventDate?: string;
+  prefill?: BriefPrefill;
   surface?: "shoot" | "edit";
 };
 
@@ -60,6 +62,7 @@ export function SendBriefDialog({
   onOpenChange,
   defaultBriefType,
   presetEventDate,
+  prefill,
   surface,
 }: SendBriefDialogProps) {
   const allowed = useMemo(() => allowedBriefTypes(creator), [creator]);
@@ -108,7 +111,14 @@ export function SendBriefDialog({
     setChallenge((value) => value + 1);
 
     const saved = getSavedClientBrief();
-    if (saved) {
+    if (prefill) {
+      setBudget(prefill.budget);
+      setMessage(prefill.notes);
+      setEventDate(prefill.date);
+      setLocation(prefill.city || defaultLocation);
+      setSaveForNext(false);
+      setUsingSaved(false);
+    } else if (saved) {
       setBudget(saved.budget);
       setMessage(saved.message);
       setEventDate(presetEventDate || saved.event_date || "");
@@ -129,11 +139,11 @@ export function SendBriefDialog({
     }
 
     setCategory(
-      surface === "edit"
+      prefill?.style || (surface === "edit"
         ? (creator.edit_specialties?.[0] ?? creator.categories[0] ?? "Wedding")
-        : (creator.categories[0] ?? "Wedding")
+        : (creator.categories[0] ?? "Wedding"))
     );
-  }, [open, creator, cityLocations, defaultBriefType, defaultLocation, presetEventDate, surface]);
+  }, [open, creator, cityLocations, defaultBriefType, defaultLocation, presetEventDate, prefill, surface]);
 
   useEffect(() => {
     if (submittedId) successHeading.current?.focus();
@@ -452,7 +462,10 @@ export function SendBriefDialog({
                 >
                   Budget
                 </label>
-                <select
+                {prefill ? (
+                  <Input id="budget" value={budget} maxLength={80} onChange={(event) => setBudget(event.target.value)}
+                    className="min-h-11 bg-background/50" />
+                ) : <select
                   id="budget"
                   value={budgetBand}
                   onChange={(e) => setBudgetBand(e.target.value)}
@@ -464,7 +477,7 @@ export function SendBriefDialog({
                       {b.label}
                     </option>
                   ))}
-                </select>
+                </select>}
                 {budgetMismatch && (
                   <p className="font-mono text-sm text-paper" aria-live="polite">
                     <span className="text-grease" aria-hidden>● </span>Starts from {formatPriceInr(startsFromPrice)}, above this budget.

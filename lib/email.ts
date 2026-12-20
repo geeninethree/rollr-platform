@@ -287,7 +287,7 @@ export function briefNotifyEmail(input: {
     `Open your inbox to accept and WhatsApp them:`,
     input.inboxUrl,
     ``,
-    `Your number stays private until you accept.`,
+    `Your number stays private on ROLLR.`,
     ``,
     `— ROLLR`,
     siteUrl(),
@@ -301,7 +301,7 @@ export function briefNotifyEmail(input: {
     metaLine(meta),
     quoteBlock(input.message),
     mutedP(
-      `Accept in Inbox to open WhatsApp to them. Your number stays private until you do.`
+      `Accept in Inbox to open WhatsApp to them. Your number stays private on ROLLR.`
     ),
   ].join("");
 

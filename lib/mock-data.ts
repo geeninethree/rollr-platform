@@ -504,7 +504,11 @@ function withPortfolio(c: CreatorSeed): CreatorCardModel {
     quality_score: 0,
     category_prices,
   };
-  base.pricing_packages = ensurePackages(base);
+  base.pricing_packages = ensurePackages(base).map((pkg) =>
+    pkg.mode === "shoot" && !pkg.medium && (c.shoot_media?.length ?? 0) > 1
+      ? { ...pkg, medium: "both" }
+      : pkg,
+  );
   base.handle = c.handle ?? slug;
   base.instagram_handle = c.instagram_handle ?? slug;
   base.website_url = c.website_url ?? null;

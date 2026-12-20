@@ -120,7 +120,7 @@ export function ClientOnboarding({ onVerified }: { onVerified: () => void }) {
         <motion.div className="h-full origin-left bg-primary" animate={{ scaleX: (step + 1) / 3 }}
           initial={false} transition={reduce ? { duration: 0 } : spring.sheet} />
       </div>
-      <motion.section key={step} initial={reduce ? false : { opacity: 0, x: 12 }}
+      <motion.section key={step} initial={reduce ? false : { opacity: 0.72, x: 12 }}
         animate={{ opacity: 1, x: 0 }} transition={reduce ? { duration: 0 } : spring.sheet}>
         <h2 id={questionId} ref={heading} tabIndex={-1} className="editorial-title">
           {["What’s your name?", "What’s your WhatsApp number?", "Verify your number"][step]}

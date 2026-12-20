@@ -155,7 +155,7 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
           {!done && <span className="font-mono text-sm text-paper-dim">{TIME[step]}</span>}
         </header>
         <motion.section key={step} aria-labelledby="signup-title"
-          initial={reduce ? false : { opacity: 0, x: direction * 12 }}
+          initial={reduce ? false : { opacity: 0.72, x: direction * 12 }}
           animate={{ opacity: 1, x: 0 }} transition={reduce ? { duration: 0 } : spring.sheet}
           className="min-h-[27rem] space-y-6 rounded-xl">
           <h1 id="signup-title" tabIndex={-1} ref={question} className="editorial-title">{title}</h1>

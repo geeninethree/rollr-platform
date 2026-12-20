@@ -1,4 +1,5 @@
 import { CategoryView } from "@/components/discover/category-view";
+import type { PageQuery } from "@/lib/directory-query";
 import { loadDirectory } from "@/lib/public-directory";
 import { cityNames } from "@/lib/cities";
 
@@ -8,6 +9,6 @@ export const metadata = {
   alternates: { canonical: "/videographers" },
 };
 
-export default async function VideographersPage() {
-  return <CategoryView slug="videographers" {...await loadDirectory()} />;
+export default async function VideographersPage({ searchParams }: { searchParams: Promise<PageQuery> }) {
+  return <CategoryView slug="videographers" query={await searchParams} {...await loadDirectory()} />;
 }

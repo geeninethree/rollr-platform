@@ -5,6 +5,7 @@ import type {
   PortfolioRole,
   QualityCheck,
   ServiceMode,
+  ShootMedium,
 } from "@/lib/types";
 
 export function worksForMode(
@@ -48,6 +49,21 @@ export function coverForMode(
     return creator.edit_portfolio[0];
   }
   return creator.cover_url;
+}
+
+export function portfolioFrameUrls(creator: CreatorCardModel, mode: ServiceMode): string[] {
+  const works = worksForMode(creator.works, mode).filter((work) => work.media_type !== "video");
+  return Array.from(new Set([
+    coverForMode(creator, mode),
+    ...works.filter((work) => work.is_featured).map((work) => work.url),
+    ...works.map((work) => work.url),
+    ...(mode === "edit" ? creator.edit_portfolio ?? [] : creator.portfolio),
+  ].filter(Boolean)));
+}
+
+export function creatorProfileHref(creator: CreatorCardModel, mode: ServiceMode, medium?: ShootMedium) {
+  const profile = creator.handle ? "/@" + encodeURIComponent(creator.handle) : "/creators/" + encodeURIComponent(creator.id);
+  return profile + (mode === "edit" ? "?tab=edit" : medium === "video" ? "?from=videographers" : "");
 }
 
 export function workCount(creator: CreatorCardModel, mode?: ServiceMode) {

@@ -133,7 +133,8 @@ export function BriefThread({ id, side, sample }: { id: string; side: BriefSide;
     </div>
   ) : <p role="status" className="text-base text-muted-foreground">Loading brief…</p>;
 
-  const { brief, messages, whatsappUrl } = thread;
+  const { brief, messages } = thread;
+  const whatsappUrl = side === "creator" && brief.status === "accepted" ? thread.creatorWhatsAppUrl : undefined;
   return (
     <section aria-label="Brief conversation" className="min-w-0 space-y-4">
       {(side === "client" || sample) && (
@@ -157,7 +158,10 @@ export function BriefThread({ id, side, sample }: { id: string; side: BriefSide;
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">Open WhatsApp</a>
         </Button>
       )}
-      {brief.status === "accepted" && !whatsappUrl && (
+      {side === "client" && brief.status === "accepted" && (
+        <p role="status" className="text-base text-paper">Brief accepted. Look out for a WhatsApp message from the creator.</p>
+      )}
+      {side === "creator" && brief.status === "accepted" && !whatsappUrl && (
         <p className="text-base text-muted-foreground">WhatsApp is unavailable for this brief.</p>
       )}
       {thread.review === "verify" && (
@@ -220,7 +224,7 @@ export function BriefThread({ id, side, sample }: { id: string; side: BriefSide;
           <textarea id={inputId} value={body} maxLength={MESSAGE_MAX_LENGTH} required rows={3}
             aria-describedby={`${inputId}-hint`} onChange={(event) => setBody(event.target.value)}
             className="block w-full rounded-sm border border-line bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary" />
-          <p id={`${inputId}-hint`} className="text-base text-muted-foreground">{CONTACT_HINT}.</p>
+          <p id={`${inputId}-hint`} className="text-base text-muted-foreground">{side === "creator" ? "Accept the brief to message the client on WhatsApp." : CONTACT_HINT + "."}</p>
           {sendError && <p role="alert" className="text-base text-destructive">{sendError}</p>}
           <Button type="submit" className="min-h-11" disabled={busy || !body.trim()}>
             {busy ? "Sending…" : "Send message"}
