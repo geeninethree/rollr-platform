@@ -9,10 +9,10 @@ import { PLAN_COPY } from "@/lib/plans";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const workflow = [
-  ["Brief", "The client sends a request. Accept it in Inbox."],
+  ["Enquiry", "The client sends a request. Accept it in Inbox."],
   ["Quote or book", "Send an estimate or confirm the date with a deposit."],
   ["Invoice", "Send the bill and follow up on WhatsApp."],
-  ["Deliver", "Hand over the work with a delivery note."],
+  ["Deliver", "Share the finished work and a delivery note."],
 ] as const;
 
 export default function ToolsPage() {
@@ -36,18 +36,18 @@ export default function ToolsPage() {
     <div className="editorial-shell">
       <header className="editorial-spread grid gap-8 border-b border-line lg:grid-cols-[7fr_5fr] lg:items-end">
         <div>
-          <p className="editorial-meta mb-3 uppercase text-primary">For creators</p>
-          <h1 className="editorial-title">Business kit</h1>
+          <p className="editorial-meta mb-3 uppercase text-primary">For freelancers</p>
+          <h1 className="editorial-title">Free tools</h1>
         </div>
         <div className="space-y-5">
           <p className="max-w-[44ch] text-lg leading-relaxed text-paper">
-            Quote, book, invoice and deliver in one place. You collect payment directly
+            Make quotes, booking notes and invoices, and share your work with clients. You get paid directly
             and keep the full amount.
           </p>
           {showSignup && (
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <Button asChild>
-                <Link href="/signup?role=creator&next=/tools">Sign up free to use</Link>
+                <Link href="/signup?role=creator&next=/tools">Sign up free</Link>
               </Button>
               <Link href="/login?next=/tools" className="inline-flex min-h-11 items-center text-paper-dim underline underline-offset-4 hover:text-primary">
                 Already have an account? Sign in
@@ -59,7 +59,7 @@ export default function ToolsPage() {
 
       {showSignup && (
         <aside className="grid gap-2 border-b border-line bg-card px-5 py-5 sm:grid-cols-[1fr_2fr] sm:px-8">
-          <p className="font-semibold">Preview only. Tools unlock after creator signup.</p>
+          <p className="font-semibold">Preview the tools here. Sign up to use them.</p>
           <div>
             <p className="text-paper-dim">{PLAN_COPY.long}</p>
             <Link href="/list" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">
@@ -69,7 +69,7 @@ export default function ToolsPage() {
         </aside>
       )}
 
-      <ol aria-label="Business kit tools" className="grid grid-cols-1 sm:grid-cols-2">
+      <ol aria-label="Free tools" className="grid grid-cols-1 sm:grid-cols-2">
         {BUSINESS_KIT_TOOLS.map((tool, index) => {
           const href = unlocked
             ? tool.href
@@ -86,7 +86,7 @@ export default function ToolsPage() {
                   <h2 className="text-2xl leading-none group-hover:text-primary sm:text-3xl">{tool.title}</h2>
                   <p className="font-semibold text-paper">{tool.desc}</p>
                   <p className="text-paper-dim">{tool.pitch}</p>
-                  {showSignup && <p className="text-sm font-semibold text-primary">Sign up as creator</p>}
+                  {showSignup && <p className="text-sm font-semibold text-primary">List your work</p>}
                 </div>
                 <ArrowUpRight aria-hidden className="size-5 text-primary" />
               </Link>
@@ -108,9 +108,9 @@ export default function ToolsPage() {
         </ol>
       </section>
 
-      <nav aria-label="Creator resources" className="flex flex-wrap gap-x-6 py-6">
-        <Link href="/list" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Creator plan</Link>
-        <Link href="/guides/creators" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Creator guide</Link>
+      <nav aria-label="Resources for freelancers" className="flex flex-wrap gap-x-6 py-6">
+        <Link href="/list" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Listing plan</Link>
+        <Link href="/guides/creators" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Guide to listing your work</Link>
         <Link href="/" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Browse directory</Link>
       </nav>
     </div>

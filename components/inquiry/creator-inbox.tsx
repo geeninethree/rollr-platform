@@ -68,7 +68,7 @@ export function CreatorInbox({ initialBrief, demo }: { initialBrief?: string; de
       await refresh();
       window.dispatchEvent(new Event(INQUIRIES_CHANGED));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn’t update this brief. Try again.");
+      setError(err instanceof Error ? err.message : "Couldn’t update this enquiry. Try again.");
     } finally {
       setBusy(undefined);
     }
@@ -78,12 +78,12 @@ export function CreatorInbox({ initialBrief, demo }: { initialBrief?: string; de
   const visible = items?.filter((brief) => filter === "all" || brief.status === filter);
   return (
     <div className="editorial-shell workspace max-w-5xl space-y-6 py-10 lg:py-16">
-      <h1 className="editorial-title border-b border-line pb-5">Brief inbox</h1>
-      {demo && <p className="text-base text-muted-foreground">Demo inbox for briefs sent with your verified number.</p>}
+      <h1 className="editorial-title border-b border-line pb-5">Enquiry inbox</h1>
+      {demo && <p className="text-base text-muted-foreground">Sample inbox for enquiries sent from your verified number.</p>}
       {verify ? <ClientOnboarding onVerified={refresh} /> : (
         <>
           {error && <p role="alert" className="text-base text-destructive">{error}</p>}
-          <div className="flex flex-wrap gap-2" aria-label="Filter briefs">
+          <div className="flex flex-wrap gap-2" aria-label="Filter enquiries">
             {filters.map((value) => (
               <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
                 className={cn("min-h-11 rounded-sm border border-line px-3 text-base capitalize", filter === value && "border-primary bg-primary text-primary-foreground")}>
@@ -152,8 +152,8 @@ export function CreatorInbox({ initialBrief, demo }: { initialBrief?: string; de
                 </li>
               ))}
             </ul>
-          ) : <p className="text-base text-muted-foreground">No briefs here yet.</p>
-          : !error && <p role="status" className="text-base text-muted-foreground">Loading briefs…</p>}
+          ) : <p className="text-base text-muted-foreground">No enquiries here yet.</p>
+          : !error && <p role="status" className="text-base text-muted-foreground">Loading enquiries…</p>}
         </>
       )}
     </div>

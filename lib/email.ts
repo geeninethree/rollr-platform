@@ -204,12 +204,12 @@ export function emailShell(input: {
               <p style="margin:0 0 8px 0;font-size:12px;color:${MUTED};">
                 <a href="${escapeHtml(site)}" style="color:${GOLD_SOFT};text-decoration:none;">${escapeHtml(site.replace(/^https?:\/\//, ""))}</a>
                 &nbsp;·&nbsp;
-                <a href="${escapeHtml(site + "/guides/creators")}" style="color:${MUTED};text-decoration:none;">Creator guide</a>
+                <a href="${escapeHtml(site + "/guides/creators")}" style="color:${MUTED};text-decoration:none;">Guide to listing your work</a>
                 &nbsp;·&nbsp;
                 <a href="${escapeHtml(site + "/privacy")}" style="color:${MUTED};text-decoration:none;">Privacy</a>
               </p>
               <p style="margin:0;font-size:11px;color:#5c5a56;">
-                © ${year} ROLLR · Alpha · Transactional notice
+                © ${year} ROLLR · Early access
               </p>
             </td>
           </tr>
@@ -273,13 +273,13 @@ export function briefNotifyEmail(input: {
   inboxUrl: string;
 }): EmailPayload {
   const when = input.eventDate ? ` · ${input.eventDate}` : "";
-  const subject = `New ROLLR brief from ${input.clientName}`;
+  const subject = `New ROLLR enquiry from ${input.clientName}`;
   const meta = `${input.category}${when} · ${input.location}`;
 
   const text = [
     `Hi ${input.creatorName},`,
     ``,
-    `${input.clientName} sent you a brief on ROLLR.`,
+    `${input.clientName} sent you an enquiry on ROLLR.`,
     meta,
     ``,
     input.message,
@@ -296,7 +296,7 @@ export function briefNotifyEmail(input: {
   const bodyHtml = [
     mutedP(`Hi ${escapeHtml(input.creatorName)},`),
     mutedP(
-      `${strongText(input.clientName)} sent you a brief on ROLLR.`
+      `${strongText(input.clientName)} sent you an enquiry on ROLLR.`
     ),
     metaLine(meta),
     quoteBlock(input.message),
@@ -307,13 +307,13 @@ export function briefNotifyEmail(input: {
 
   const html = emailShell({
     preheader: `${input.clientName} · ${meta}`,
-    eyebrow: "New brief",
+    eyebrow: "New enquiry",
     title: "Someone wants to hire you",
     bodyHtml,
     cta: { label: "Open inbox → Accept", href: input.inboxUrl },
     secondaryCta: { label: "Go to ROLLR", href: siteUrl() },
     footerNote:
-      "You received this because a client sent a brief to your live listing.",
+      "You received this because a client sent an enquiry from your profile.",
   });
 
   return { subject, html, text };
@@ -329,22 +329,22 @@ export function briefAdminCopyEmail(input: {
   message: string;
   inboxUrl: string;
 }): EmailPayload {
-  const subject = `[ROLLR] Brief for ${input.creatorName}: ${input.clientName}`;
+  const subject = `[ROLLR] Enquiry for ${input.creatorName}: ${input.clientName}`;
   const text = [
-    `New brief on ROLLR`,
-    `Creator: ${input.creatorName} (${input.creatorEmail})`,
+    `New enquiry on ROLLR`,
+    `Freelancer: ${input.creatorName} (${input.creatorEmail})`,
     `Client: ${input.clientName}`,
     `${input.category} · ${input.location}`,
     ``,
     input.message,
     ``,
-    `Creator inbox: ${input.inboxUrl}`,
+    `Inbox: ${input.inboxUrl}`,
   ].join("\n");
 
   const bodyHtml = [
-    mutedP(`A client sent a brief. Nudge the creator if they miss Inbox.`),
+    mutedP(`A client sent an enquiry. Remind the freelancer to check their inbox.`),
     detailRows([
-      { label: "Creator", value: `${input.creatorName} · ${input.creatorEmail}` },
+      { label: "Freelancer", value: `${input.creatorName} · ${input.creatorEmail}` },
       { label: "Client", value: input.clientName },
       { label: "Details", value: `${input.category} · ${input.location}` },
     ]),
@@ -352,11 +352,11 @@ export function briefAdminCopyEmail(input: {
   ].join("");
 
   const html = emailShell({
-    preheader: `Brief · ${input.creatorName} · ${input.clientName}`,
+    preheader: `Enquiry · ${input.creatorName} · ${input.clientName}`,
     eyebrow: "Ops",
-    title: "New brief (admin copy)",
+    title: "New enquiry (admin copy)",
     bodyHtml,
-    cta: { label: "Creator inbox", href: input.inboxUrl },
+    cta: { label: "Inbox", href: input.inboxUrl },
     secondaryCta: { label: "Admin", href: `${siteUrl()}/admin` },
   });
 
@@ -428,7 +428,7 @@ export function listingStatusEmail(input: {
       : "Your portfolio was approved. Visit Studio to see how to show it in the directory again.";
     const nextLine = input.plan.kind === "free"
       ? `${input.plan.daysLeft} ${input.plan.daysLeft === 1 ? "day" : "days"} left of your free trial. Then ${PLAN_COPY.monthly}.`
-      : live ? "Clients can send you briefs from your profile." : null;
+      : live ? "Clients can send you enquiries from your profile." : null;
     const text = [
       `Hi ${input.creatorName},`,
       ``,
@@ -437,7 +437,7 @@ export function listingStatusEmail(input: {
       input.profileUrl ? `Profile: ${input.profileUrl}` : null,
       `Update anytime: ${input.studioUrl}`,
       ``,
-      live ? "Check Inbox for new briefs. You can WhatsApp clients after you accept." : null,
+      live ? "Check your inbox for new enquiries. Once you accept, you can message the client on WhatsApp." : null,
       ``,
       `— ROLLR`,
       siteUrl(),
@@ -449,7 +449,7 @@ export function listingStatusEmail(input: {
       mutedP(`Hi ${escapeHtml(input.creatorName)},`),
       mutedP(escapeHtml(listingLine)),
       nextLine ? mutedP(escapeHtml(nextLine)) : "",
-      live ? mutedP("Check Inbox for new briefs. You can WhatsApp clients after you accept.") : "",
+      live ? mutedP("Check your inbox for new enquiries. Once you accept, you can message the client on WhatsApp.") : "",
     ].join("");
 
     const html = emailShell({
@@ -483,7 +483,7 @@ export function listingStatusEmail(input: {
     const bodyHtml = [
       mutedP(`Hi ${escapeHtml(input.creatorName)},`),
       mutedP(
-        `Thanks for submitting. We’re not publishing yet — strengthen portfolio stills, bio, areas, and package floors, then submit again.`
+        `Thanks for sending your listing. Please update your sample photos, bio, work areas and starting prices. Then send it back for another review.`
       ),
     ].join("");
 

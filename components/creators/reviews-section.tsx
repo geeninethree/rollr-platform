@@ -37,8 +37,7 @@ export function ReviewsSection({
       <section className="space-y-2">
         <h2 className="text-lg font-semibold tracking-tight">Reviews</h2>
         <p className="text-sm text-muted-foreground">
-          No reviews yet. Only the client who sent the brief can leave a review,
-          after they confirm the booking happened.
+          No reviews yet. Only clients who sent an enquiry and confirmed the booking can leave a review.
         </p>
       </section>
     );

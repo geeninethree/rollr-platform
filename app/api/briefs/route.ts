@@ -48,7 +48,7 @@ export async function GET(req: Request) {
       hasCreatorPhone: Boolean(phone),
     });
   } catch {
-    return briefJson({ error: "Couldn’t load your briefs. Try again." }, 503);
+    return briefJson({ error: "Couldn’t load your enquiries. Try again." }, 503);
   }
 }
 
@@ -64,7 +64,7 @@ export async function POST(req: Request) {
   const creatorId = field("creator_id");
   const verified = await readVerifiedPhone(req);
   if (!verified) {
-    return briefJson({ ok: false, error: "Verify your WhatsApp to send this brief." }, 401);
+    return briefJson({ ok: false, error: "Verify your WhatsApp number to send this enquiry." }, 401);
   }
   const { name, phone: digits } = verified;
   const message = maskContact(field("message"));
@@ -74,15 +74,15 @@ export async function POST(req: Request) {
   const band = bandById(bandId);
   const svc = getServiceSupabase();
   const demo = DEMO_DATA && !svc;
-  if (!svc && !demo) return briefJson({ ok: false, error: "Briefs are unavailable." }, 503);
+  if (!svc && !demo) return briefJson({ ok: false, error: "Enquiries are unavailable." }, 503);
   if (!creatorId || (!demo && !BRIEF_ID.test(creatorId)) || !field("message") || field("message").length > 4000 || message.length > 4000) {
     return NextResponse.json({ ok: false, error: "Missing fields" }, { status: 400 });
   }
   if (body?.consent !== true) {
-    return NextResponse.json({ ok: false, error: "Please agree to share your brief and WhatsApp number." }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Please agree to share your event details and WhatsApp number." }, { status: 400 });
   }
   if (!BRIEF_TYPES.has(type)) {
-    return NextResponse.json({ ok: false, error: "Bad brief type" }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Choose a valid event or job type." }, { status: 400 });
   }
   if (date) {
     const parsed = new Date(`${date}T00:00:00Z`);
@@ -98,7 +98,7 @@ export async function POST(req: Request) {
   if (!(await limit(`brief:ip:${ipKey}`, 10, 3600)) || !(await limit(`brief:wa:${await hashRateKey(digits)}`, 8, 86400)) ||
       (demo && !(await limit(`brief:creator:${creatorId}`, CREATOR_BRIEFS_PER_HOUR, 3600)))) {
     return NextResponse.json(
-      { ok: false, error: "Too many briefs from here. Try again in a while." },
+      { ok: false, error: "Too many enquiries from here. Try again in a while." },
       { status: 429 }
     );
   }
@@ -125,7 +125,7 @@ export async function POST(req: Request) {
   if (!svc) {
     const creator = getCreatorById(creatorId);
     if (!creator || creator.listing_status !== "published") {
-      return briefJson({ ok: false, error: "This creator is not live on the directory yet." }, 409);
+      return briefJson({ ok: false, error: "This profile isn’t taking enquiries yet." }, 409);
     }
     if (!creatorIsListed(creator)) {
       return briefJson({ ok: false, error: NOT_TAKING_BOOKINGS }, 409);
@@ -158,19 +158,19 @@ export async function POST(req: Request) {
   if (error) {
     const m = error.message || "";
     const map: [string, string, number][] = [
-      ["CREATOR_FLOOD_LIMIT", "This creator has received too many briefs. Try again later.", 429],
-      ["RATE_LIMIT", "Too many briefs from this contact. Try again later.", 429],
+      ["CREATOR_FLOOD_LIMIT", "This profile has received too many enquiries. Try again later.", 429],
+      ["RATE_LIMIT", "Too many enquiries from this contact. Try again later.", 429],
       ["BRIEF_EXPIRED", "Choose a date that has not passed.", 409],
       ["CREATOR_NOT_TAKING_BOOKINGS", NOT_TAKING_BOOKINGS, 409],
-      ["CREATOR_NOT_PUBLIC", "This creator is not live on the directory yet.", 409],
-      ["CREATOR_NOT_FOUND", "This creator is not live on the directory yet.", 409],
+      ["CREATOR_NOT_PUBLIC", "This profile isn’t taking enquiries yet.", 409],
+      ["CREATOR_NOT_FOUND", "This profile isn’t taking enquiries yet.", 409],
       ["BUDGET_BELOW_STARTS_FROM", "This budget is below their starting price.", 409],
       ["CREATOR_BUSY_ON_DATE", "They’re booked on that date. Pick another date.", 409],
     ];
     const hit = map.find(([k]) => m.includes(k));
     if (!hit) console.warn("[api/briefs] insert", error.code);
     return NextResponse.json(
-      { ok: false, error: hit ? hit[1] : "Couldn’t send your brief. Try again." },
+      { ok: false, error: hit ? hit[1] : "Couldn’t send your enquiry. Try again." },
       { status: hit ? hit[2] : 500 }
     );
   }

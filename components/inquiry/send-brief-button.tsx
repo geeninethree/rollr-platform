@@ -28,7 +28,7 @@ export function SendBriefButton({
   surface,
   size = "sm",
   className,
-  label = "Send brief",
+  label = "Send enquiry",
   variant = "outline",
 }: SendBriefButtonProps) {
   const [open, setOpen] = useState(false);

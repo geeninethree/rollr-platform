@@ -100,8 +100,7 @@ export function ProfileRateCard({
       </ul>
 
       <p className="text-sm leading-relaxed text-paper-dim">
-        Indicative packages from {creatorName}. Final quote after brief · pay
-        creator directly · 0% to ROLLR.
+        Estimated package prices from {creatorName}. Send an enquiry for a final quote. You pay them directly. ROLLR takes 0% commission.
       </p>
     </section>
   );

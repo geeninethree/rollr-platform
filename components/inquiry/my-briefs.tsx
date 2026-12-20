@@ -28,7 +28,7 @@ export function MyBriefs() {
       setDemo(result.demo === true);
       setBriefs(result.briefs);
     } catch {
-      setError("Couldn’t load your briefs. Try again.");
+      setError("Couldn’t load your enquiries. Try again.");
     }
   }, []);
 
@@ -40,7 +40,7 @@ export function MyBriefs() {
 
   return (
     <div className="editorial-shell workspace max-w-4xl space-y-6 py-10 lg:py-16">
-      <h1 className="editorial-title border-b border-line pb-5">My briefs</h1>
+      <h1 className="editorial-title border-b border-line pb-5">My enquiries</h1>
       {demo && <Button asChild variant="outline" className="min-h-11"><Link href="/inbox">Open demo inbox</Link></Button>}
       {verify ? <ClientOnboarding onVerified={load} /> : briefs ? (
         briefs.length ? (
@@ -63,11 +63,11 @@ export function MyBriefs() {
           </ul>
         ) : (
           <div className="space-y-2">
-            <p className="text-base text-muted-foreground">You haven’t sent a brief yet.</p>
+            <p className="text-base text-muted-foreground">You haven’t sent an enquiry yet.</p>
             <Button asChild variant="outline" className="min-h-11"><Link href="/">Find a photographer</Link></Button>
           </div>
         )
-      ) : !error && <p role="status" className="text-base text-muted-foreground">Loading your briefs…</p>}
+      ) : !error && <p role="status" className="text-base text-muted-foreground">Loading your enquiries…</p>}
       {error && (
         <div className="space-y-2">
           <p role="alert" className="text-base text-destructive">{error}</p>

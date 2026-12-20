@@ -161,7 +161,7 @@ export function FramePreview({
           className={showcase ? "no-scrollbar flex snap-x gap-2 overflow-x-auto px-1 py-1 lg:col-start-6 lg:col-span-7 lg:row-start-3" : "flex flex-wrap border-b border-line"}>
           {frames.map(({ src, caption }, index) => (
             <button key={src} type="button"
-              aria-label={showcase ? `Frame ${index + 1}, ${caption}` : `Frame ${index + 1} of ${frames.length}`}
+              aria-label={showcase ? `Photo ${index + 1}, ${caption}` : `Photo ${index + 1} of ${frames.length}`}
               aria-pressed={index === current}
               disabled={failed.includes(index)}
               onClick={() => select(index)}

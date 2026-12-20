@@ -74,7 +74,7 @@ export function HomeView({ creators }: { creators: CreatorCardModel[] }) {
         <div className="home-cover-copy min-w-0 [container-type:inline-size] lg:col-span-5 lg:col-start-1 lg:row-start-1">
           <p className="cover-detail editorial-meta mb-3 flex flex-wrap gap-x-2 gap-y-1 font-semibold">
             <span>{CITIES.map(({ name }) => name).join(" / ")}</span>
-            <span className="text-primary">0% commission</span>
+            <span className="text-primary">No middlemen, zero commission</span>
           </p>
           <h1 className="cover-title">
             <span><span>PHOTOGRAPHERS,</span></span>{" "}
@@ -82,12 +82,12 @@ export function HomeView({ creators }: { creators: CreatorCardModel[] }) {
             <span><span>&amp; EDITORS</span></span>
           </h1>
           <p className="cover-detail cover-subcopy mt-4 max-w-[36ch] text-paper-dim">
-            Find work you love, then send a brief. If the creator accepts, they’ll message you on WhatsApp.
+            Find work you like and send an enquiry. If they accept, they’ll message you on WhatsApp. Their number stays private.
           </p>
           <div className="cover-detail cover-actions mt-4">
             <Magnetic>
               <Link href="#browse-by-craft" className="editorial-action bg-primary text-primary-foreground hover:bg-primary/90">
-                Explore portfolios <ArrowUpRight size={18} aria-hidden />
+                Browse work <ArrowUpRight size={18} aria-hidden />
               </Link>
             </Magnetic>
           </div>

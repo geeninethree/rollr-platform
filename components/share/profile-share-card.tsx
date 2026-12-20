@@ -37,7 +37,7 @@ export function ProfileShareCard({
           url={url}
           label="Copy profile link"
           shareTitle={`${creatorName} on ROLLR`}
-          shareText={`Check out ${creatorName} on ROLLR — Mumbai visual creators.`}
+          shareText={`Check out ${creatorName} on ROLLR.`}
         />
       </div>
     );
@@ -60,7 +60,7 @@ export function ProfileShareCard({
         url={url}
         label="Copy profile link"
         shareTitle={`${creatorName} on ROLLR`}
-        shareText={`Check out ${creatorName} on ROLLR — Mumbai visual creators, zero commission.`}
+        shareText={`Check out ${creatorName} on ROLLR. No middlemen, zero commission.`}
       />
     </div>
   );

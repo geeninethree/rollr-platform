@@ -5,7 +5,7 @@ import { cityNames } from "@/lib/cities";
 
 export const metadata = {
   title: `Editors in ${cityNames}`,
-  description: `Find editors in ${cityNames}. Browse portfolios and packages. Send a brief directly.`,
+  description: `Find editors in ${cityNames}. Browse portfolios and packages. Send an enquiry directly.`,
   alternates: { canonical: "/editors" },
 };
 

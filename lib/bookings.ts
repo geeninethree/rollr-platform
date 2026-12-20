@@ -59,10 +59,10 @@ export type CreateBookingInput = {
   status?: BookingStatus;
 };
 
-const DEFAULT_TERMS = `1. Deposit confirms the date; balance due as agreed.
-2. Overtime, travel outside Mumbai city, and extra deliverables billed separately.
+const DEFAULT_TERMS = `1. The deposit confirms the date. Pay the rest as agreed.
+2. Extra hours, travel outside Mumbai and extra work cost more.
 3. Cancellation: deposit may be non-refundable if within 7 days of the event.
-4. Creator retains copyright; client receives usage rights for agreed deliverables.
+4. The freelancer keeps the copyright. The client can use the agreed work.
 5. ROLLR is a directory only — not a party to this booking.`;
 
 function rowToBooking(row: Record<string, unknown>): Booking {
@@ -183,7 +183,7 @@ export async function createBooking(
   input: CreateBookingInput
 ): Promise<{ booking?: Booking; error?: string }> {
   if (!input.creator_name.trim() || !input.client_name.trim()) {
-    return { error: "Creator and client names are required." };
+    return { error: "Enter both the freelancer’s name and the client’s name." };
   }
   if (!input.package_title.trim()) {
     return { error: "Package title is required." };

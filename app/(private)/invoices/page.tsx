@@ -63,7 +63,7 @@ function InvoicesInner() {
     line_items: [{ description: "Creative services", quantity: 1, unit_amount: 0 }],
     gst_percent: 0,
     payment_note:
-      "Pay the creator directly (UPI / bank). ROLLR does not collect payment.",
+      "Pay the freelancer directly by UPI or bank transfer. ROLLR does not collect payment.",
     notes: "",
   });
 
@@ -116,7 +116,7 @@ function InvoicesInner() {
         setForm((f) => ({
           ...f,
           ...draftFromInquiry(match, {
-            name: profile?.full_name || user.email?.split("@")[0] || "Creator",
+            name: profile?.full_name || user.email?.split("@")[0] || "Freelancer",
             email: profile?.email || user.email || undefined,
             phone: profile?.phone || undefined,
           }),
@@ -204,7 +204,7 @@ function InvoicesInner() {
         <div className="flex flex-wrap items-end justify-between gap-5 border-b border-line pb-6">
           <div className="space-y-2">
             <p className="editorial-meta font-medium uppercase tracking-[0.14em] text-primary">
-              Creator tools
+              Free tools
             </p>
             <h1 className="editorial-title">
               Invoices
@@ -234,7 +234,7 @@ function InvoicesInner() {
           <Card>
             <CardHeader>
               <CardTitle className="font-condensed text-2xl font-extrabold uppercase text-paper">
-                From accepted briefs
+                From accepted enquiries
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
@@ -254,7 +254,7 @@ function InvoicesInner() {
                     </span>
                   </span>
                   <span className="shrink-0 text-base font-medium text-primary">
-                    Prefill →
+                    Use details →
                   </span>
                 </button>
               ))}
@@ -510,7 +510,7 @@ function InvoicesInner() {
           </h2>
           {invoices.length === 0 ? (
             <p className="border-y border-line px-4 py-10 text-center text-base text-paper-dim">
-              No invoices yet. Create one or prefill from an accepted brief.
+              No invoices yet. Create one or use the details from an accepted enquiry.
             </p>
           ) : (
             <ul className="space-y-2">

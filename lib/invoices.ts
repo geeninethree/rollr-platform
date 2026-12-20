@@ -158,7 +158,7 @@ export function draftFromQuote(quote: {
       .join(" · ")
       .slice(0, 1000),
     payment_note:
-      "Pay the creator directly (UPI / bank). ROLLR does not collect payment.",
+      "Pay the freelancer directly by UPI or bank transfer. ROLLR does not collect payment.",
     status: "draft",
   };
 }
@@ -197,9 +197,9 @@ export function draftFromInquiry(
     ],
     gst_percent: 0,
     notes: inquiry.message
-      ? `Related brief: ${inquiry.message.slice(0, 200)}`
+      ? `Related enquiry: ${inquiry.message.slice(0, 200)}`
       : undefined,
-    payment_note: "Pay creator directly (UPI / bank). ROLLR does not collect payment.",
+    payment_note: "Pay the freelancer directly by UPI or bank transfer. ROLLR does not collect payment.",
     status: "draft",
   };
 }
@@ -311,7 +311,7 @@ export async function createInvoice(
     notes: input.notes?.trim().slice(0, 1000) || null,
     payment_note:
       input.payment_note?.trim().slice(0, 500) ||
-      "Pay the creator directly. ROLLR does not collect payment.",
+      "Pay the freelancer directly. ROLLR does not collect payment.",
     status: input.status || "draft",
   };
 

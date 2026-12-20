@@ -37,7 +37,7 @@ export function CategoryChooser({ creators, reservedPhotos }: { creators: Creato
   return (
     <section className="editorial-shell border-t border-line pb-8 pt-7 lg:pb-12 lg:pt-10" id="browse-by-craft" aria-labelledby="craft-heading">
       <EditorialReveal className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <h2 className="editorial-title" id="craft-heading">Browse by craft</h2>
+        <h2 className="editorial-title" id="craft-heading">What do you need?</h2>
         <Link href={filteredDirectoryHref(category, filters)}
           aria-label={`See all ${matches.length} ${category.label.toLowerCase()} in directory`}
           className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline">
@@ -45,7 +45,7 @@ export function CategoryChooser({ creators, reservedPhotos }: { creators: Creato
         </Link>
       </EditorialReveal>
       <LayoutGroup id={id}>
-        <div role="tablist" aria-label="Craft"
+        <div role="tablist" aria-label="Category"
           className="mb-4 flex flex-wrap gap-1 rounded-xl border border-line bg-card p-1 sm:w-fit">
           {DIRECTORY_CATEGORIES.map((craft, index) => {
             const active = craft === category;

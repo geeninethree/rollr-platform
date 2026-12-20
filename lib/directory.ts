@@ -160,7 +160,7 @@ export function rowToCreatorCard(row: Row): CreatorCardModel {
   const base: CreatorCardModel = {
     id: row.id,
     profile_id: row.profile_id,
-    full_name: profile?.full_name || "Creator",
+    full_name: profile?.full_name || "Freelancer",
     avatar_url: profile?.avatar_url || null,
     bio: row.bio,
     starting_price: fromPrice,
@@ -174,10 +174,10 @@ export function rowToCreatorCard(row: Row): CreatorCardModel {
       finalWorks.find((work) => work.url)?.url ||
       "",
     portfolio: shootUrls.length ? shootUrls : finalWorks.map((w) => w.url).filter(Boolean),
-    tagline: row.tagline || "Visual creator",
+    tagline: row.tagline || "Photo, video or editing services",
     rating: Number(row.rating_avg ?? 0) || 0,
     review_count: Number(row.review_count ?? 0) || 0,
-    response_label: "Message after brief accept",
+    response_label: "They’ll message you if they accept",
     service_modes: modes.length ? modes : ["shoot"],
     shoot_media: inferShootMedia(row.shoot_media, categories, row.tagline),
     edit_starting_price: startsFrom(pricing_packages, "edit", { categories: [...categories, ...edit_specialties] }),

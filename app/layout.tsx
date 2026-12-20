@@ -27,7 +27,7 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin()),
   title: { default: "ROLLR | Photographers, videographers & editors", template: "%s | ROLLR" },
-  description: "Find photographers, videographers and editors. Browse portfolios and packages, and send a brief directly. 0% commission.",
+  description: "Find photographers, videographers and editors. Browse portfolios and packages, and send an enquiry directly. 0% commission.",
   applicationName: "ROLLR",
   openGraph: { type: "website", siteName: "ROLLR", locale: "en_IN" },
   twitter: { card: "summary_large_image" },

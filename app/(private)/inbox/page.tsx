@@ -5,9 +5,9 @@ import { DEMO_DATA } from "@/lib/demo";
 import { getServiceSupabase } from "@/lib/server-supabase";
 
 export const metadata = {
-  title: "Brief inbox",
+  title: "Enquiry inbox",
   description:
-    "Creator inbox: accept client briefs and open WhatsApp to the client.",
+    "Accept enquiries and message clients on WhatsApp.",
 };
 
 export default async function InboxPage({ searchParams }: { searchParams: Promise<{ brief?: string }> }) {

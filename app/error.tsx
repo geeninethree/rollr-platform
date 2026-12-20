@@ -23,7 +23,7 @@ export default function Error({
           We hit a snag
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Try again, or head back to the directory. If this keeps happening,
+          Try again, or go back to the home page. If this keeps happening,
           refresh the page.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-2">
@@ -31,7 +31,7 @@ export default function Error({
             Try again
           </Button>
           <Button asChild variant="outline">
-            <Link href="/">Discover creators</Link>
+            <Link href="/">Browse work</Link>
           </Button>
         </div>
       </div>

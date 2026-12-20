@@ -176,7 +176,7 @@ export default function AdminPage() {
       };
       if (json.error && !json.skipped) {
         setError(
-          `Listing ${status}. Email notify: ${json.error} (set RESEND_API_KEY to email creators)`
+          `Listing ${status}. Email notify: ${json.error}. Check the email settings and try again.`
         );
       }
     } catch {
@@ -406,8 +406,7 @@ where email = '${email}';`}
           <ul className="space-y-3">
             {listings.length === 0 ? (
               <li className="rounded-xl border border-dashed border-border px-6 py-12 text-center text-sm text-muted-foreground">
-                No listings waiting for review. Creators use Portfolio → Submit
-                for review.
+                No listings are waiting for review. To send yours, choose Submit for review in Portfolio.
               </li>
             ) : (
               listings.map((row) => (
@@ -417,7 +416,7 @@ where email = '${email}';`}
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
                           <CardTitle className="text-base">
-                            {row.profiles?.full_name || "Creator"}
+                            {row.profiles?.full_name || "Profile owner"}
                           </CardTitle>
                           <p className="mt-0.5 text-sm text-muted-foreground">
                             {row.profiles?.email}

@@ -44,7 +44,7 @@ type CreatorGridProps = {
 
 export function CreatorGrid({
   creators, surface = "shoot", medium, categories, eventDate, onClearFilters,
-  emptyTitle = "No creators match", emptyBody = "Try another area, category, or clear filters.",
+  emptyTitle = "No matching profiles", emptyBody = "Try another area, category, or clear filters.",
   editorialOpening = false, compact = false, reservedPhotos,
 }: CreatorGridProps) {
   const opening = editorialOpening && creators.length >= 3;

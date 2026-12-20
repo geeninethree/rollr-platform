@@ -231,7 +231,7 @@ export default function JobBoardPage() {
     const result = await createPitch(supabase, {
       job_id: jobId,
       creator_user_id: userId,
-      creator_name: userName || "Creator",
+      creator_name: userName || "Freelancer",
       message: pitchMsg,
     });
     setPitching(false);
@@ -241,7 +241,7 @@ export default function JobBoardPage() {
     }
     setPitchJobId(null);
     setPitchMsg("");
-    setInfo("Pitch sent. If the poster accepts, you can WhatsApp them from Accepted pitches below.");
+    setInfo("Application sent. If the client accepts, you can message them on WhatsApp from Accepted applications below.");
     await load();
   }
 
@@ -270,7 +270,7 @@ export default function JobBoardPage() {
     const url = creatorToPosterWhatsAppUrl({
       posterWhatsapp: contact.poster_whatsapp,
       posterName: contact.poster_name || "there",
-      creatorName: userName || "Creator",
+      creatorName: userName || "Freelancer",
       jobTitle: contact.job_title || "your job",
     });
     window.open(url, "_blank", "noopener,noreferrer");
@@ -292,20 +292,19 @@ export default function JobBoardPage() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl space-y-2">
             <p className="editorial-meta uppercase text-primary">
-              Open calls
+              Open jobs
             </p>
             <h1 className="editorial-title">
               Job board
             </h1>
             <p className="text-base leading-relaxed text-paper-dim">
-              Browse open shoots, manage your posts, or publish a job. Creators
-              pitch; you accept; <strong className="text-foreground">they</strong>{" "}
-              WhatsApp you. Free:{" "}
-              <strong className="text-foreground">1 open job</strong> at a time.
+              Browse jobs or post your own. If you accept a freelancer’s application, <strong className="text-foreground">they</strong>{" "}
+              can message you on WhatsApp. Post{" "}
+              <strong className="text-foreground">one job</strong> at a time for free.
             </p>
           </div>
           <Button asChild variant="outline" className="h-11 w-full sm:h-9 sm:w-auto">
-            <Link href="/">Browse creators</Link>
+            <Link href="/">Browse work</Link>
           </Button>
         </div>
 
@@ -401,8 +400,7 @@ export default function JobBoardPage() {
                 <FileText className="mx-auto h-8 w-8 text-muted-foreground" />
                 <p className="mt-4 font-medium">No open jobs yet</p>
                 <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-                  Be the first to post. Sign up, publish one free open job, and
-                  let creators pitch.
+                  Post one job for free and let freelancers apply.
                 </p>
                 <Button
                   type="button"
@@ -437,7 +435,7 @@ export default function JobBoardPage() {
                         {!userId ? (
                           <Button asChild size="sm" variant="outline">
                             <Link href="/login?next=/job-board">
-                              Sign in to pitch
+                              Sign in to apply
                             </Link>
                           </Button>
                         ) : j.poster_id === userId ? (
@@ -455,7 +453,7 @@ export default function JobBoardPage() {
                                 rows={3}
                                 value={pitchMsg}
                                 onChange={(e) => setPitchMsg(e.target.value)}
-                                placeholder="Short pitch — why you're a fit"
+                                placeholder="Tell the client why you’re right for the job"
                                 className="w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm"
                               />
                               <div className="flex gap-2">
@@ -464,7 +462,7 @@ export default function JobBoardPage() {
                                   disabled={pitching || !pitchMsg.trim()}
                                   onClick={() => void onPitch(j.id)}
                                 >
-                                  Send pitch
+                                  Apply
                                 </Button>
                                 <Button
                                   size="sm"
@@ -481,17 +479,17 @@ export default function JobBoardPage() {
                               variant="outline"
                               onClick={() => setPitchJobId(j.id)}
                             >
-                              Pitch this job
+                              Apply for this job
                             </Button>
                           )
                         ) : (
                           <p className="text-sm text-muted-foreground">
-                            Pitching is for creators.{" "}
+                            Only freelancers can apply.{" "}
                             <Link
                               href="/start"
                               className="font-medium text-primary hover:underline"
                             >
-                              Switch to creator
+                              Switch to freelancer
                             </Link>
                             .
                           </p>
@@ -512,7 +510,7 @@ export default function JobBoardPage() {
               <div className="border-y border-line px-6 py-14 text-center">
                 <p className="font-medium">Sign in to manage your jobs</p>
                 <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-                  See pitches, accept creators, and close posts.
+                  See applications, accept freelancers and close posts.
                 </p>
                 <Button asChild className="mt-4 font-semibold">
                   <Link href="/login?next=/job-board">Sign in</Link>
@@ -522,7 +520,7 @@ export default function JobBoardPage() {
               <div className="border-y border-line px-6 py-14 text-center">
                 <p className="font-medium">No jobs posted yet</p>
                 <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-                  Publish a free open job and creators will pitch.
+                  Post a job for free so freelancers can apply.
                 </p>
                 <Button
                   type="button"
@@ -561,7 +559,7 @@ export default function JobBoardPage() {
                         {(pitchesByJob[j.id] || []).length > 0 && (
                           <div className="space-y-2">
                             <p className="text-sm font-medium text-foreground">
-                              Pitches
+                              Applications
                             </p>
                             {(pitchesByJob[j.id] || []).map((p) => (
                               <div
@@ -606,7 +604,7 @@ export default function JobBoardPage() {
                         {(pitchesByJob[j.id] || []).length === 0 &&
                           j.status === "open" && (
                             <p className="text-sm text-muted-foreground">
-                              No pitches yet — share the board with creators.
+                              No applications yet. Share the job board with freelancers.
                             </p>
                           )}
                       </CardContent>
@@ -638,7 +636,7 @@ export default function JobBoardPage() {
                 <p className="mt-4 font-medium">Sign up to post a job</p>
                 <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
                   One free open job at a time. Your WhatsApp stays private until
-                  you accept a pitch.
+                  you accept an application.
                 </p>
                 <Button asChild className="mt-4 font-semibold">
                   <Link href="/signup?next=/job-board">Sign up</Link>
@@ -649,8 +647,7 @@ export default function JobBoardPage() {
                 <CardHeader>
                   <CardTitle className="text-lg">Post a job</CardTitle>
                   <p className="text-sm text-muted-foreground">
-                    Your WhatsApp stays private until you accept a creator&apos;s
-                    pitch — then they message you.
+                    Your WhatsApp number stays private until you accept an application. Then the freelancer can message you.
                   </p>
                 </CardHeader>
                 <CardContent>
@@ -677,7 +674,7 @@ export default function JobBoardPage() {
                         rows={4}
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
-                        placeholder="Scope, hours, deliverables…"
+                        placeholder="Event details, hours, photos or videos needed…"
                         className="flex w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm"
                         disabled={Boolean(gateMsg) && !isRecruiter}
                       />
@@ -772,7 +769,7 @@ export default function JobBoardPage() {
                       </div>
                       <div className="space-y-1.5 sm:col-span-2">
                         <label className="text-sm text-muted-foreground">
-                          Your WhatsApp (private until you accept a pitch)
+                          Your WhatsApp (private until you accept an application)
                         </label>
                         <Input
                           required
@@ -1063,9 +1060,9 @@ function AcceptedPitchesPanel({
 
   return (
     <section className="space-y-3">
-      <h2 className="text-lg font-semibold">Accepted pitches</h2>
+      <h2 className="text-lg font-semibold">Accepted applications</h2>
       <p className="text-sm text-muted-foreground">
-        Poster accepted you — open WhatsApp to them (same as brief accept).
+        Your application was accepted. You can now message the client on WhatsApp.
       </p>
       <ul className="space-y-2">
         {pitches.map((p) => (
@@ -1073,7 +1070,7 @@ function AcceptedPitchesPanel({
             key={p.id}
             className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border px-4 py-3"
           >
-            <span className="text-sm">{p.creator_name} · pitch accepted</span>
+            <span className="text-sm">{p.creator_name} · accepted</span>
             <Button size="sm" onClick={() => onOpenWa(p.id)}>
               <MessageCircle className="h-4 w-4" />
               WhatsApp poster

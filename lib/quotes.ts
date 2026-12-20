@@ -142,7 +142,7 @@ export function draftQuoteFromInquiry(
     ],
     gst_percent: 0,
     notes: inquiry.message
-      ? `Brief: ${inquiry.message.slice(0, 200)}`
+      ? `Enquiry: ${inquiry.message.slice(0, 200)}`
       : undefined,
     valid_until: valid.toISOString().slice(0, 10),
     status: "draft",

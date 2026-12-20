@@ -23,7 +23,7 @@ const iphoneSteps = [
   },
   {
     title: "Open from your home screen",
-    body: "The icon works like a shortcut to the full site — inbox, briefs, and tools on the go.",
+    body: "The icon works like a shortcut to the full site — inbox, enquiries, and tools on the go.",
   },
 ];
 
@@ -60,7 +60,7 @@ export default function InstallPage() {
           <h1 className="editorial-title text-balance">Use ROLLR on your phone</h1>
         </div>
         <p className="max-w-[42ch] text-lg leading-relaxed text-paper-dim">
-          Add ROLLR to your home screen for one-tap access to briefs, inbox and tools.
+          Add ROLLR to your home screen for one-tap access to enquiries, inbox and tools.
           Open it in your browser without an App Store or Play Store download.
         </p>
       </header>
@@ -92,12 +92,12 @@ export default function InstallPage() {
         <h2 className="editorial-title">What you get</h2>
         <div>
           <ul className="divide-y divide-line border-y border-line text-paper-dim [&_li]:py-3">
-            <li>One-tap access to browse, briefs, inbox and tools</li>
+            <li>One-tap access to browse, enquiries, inbox and tools</li>
             <li>Use the same account on desktop and phone</li>
             <li>Updates are available as soon as you open the site</li>
           </ul>
           <div className="mt-6 flex flex-wrap gap-2">
-            <Button asChild><Link href="/">Browse creators</Link></Button>
+            <Button asChild><Link href="/">Browse work</Link></Button>
             <Button asChild variant="outline"><Link href="/start">List your work</Link></Button>
             <Button asChild variant="ghost"><Link href="/guides/clients">Client guide</Link></Button>
           </div>

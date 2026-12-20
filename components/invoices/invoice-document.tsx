@@ -26,7 +26,7 @@ export function InvoiceDocument({ invoice, className }: InvoiceDocumentProps) {
               R<span className="text-primary print:text-ink">◎</span>LLR
             </p>
             <p className="mt-1 font-mono text-xs uppercase tracking-wider text-paper-dim print:text-ink">
-              Creator invoice
+              Invoice
             </p>
           </div>
           <div className="text-right text-sm">
@@ -158,10 +158,7 @@ export function InvoiceDocument({ invoice, className }: InvoiceDocumentProps) {
         )}
 
         <p className="mt-10 text-sm leading-relaxed text-paper-dim print:text-ink">
-          This invoice is issued by the creator above. ROLLR is a directory
-          platform and is not a party to this engagement, does not collect
-          payment, and is not responsible for tax compliance. Verify bank/UPI
-          details with the creator directly.
+          The freelancer above issued this invoice. ROLLR does not take part in the booking, collect payment or handle taxes. Check the bank or UPI details directly with the freelancer.
         </p>
       </div>
     </div>

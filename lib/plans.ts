@@ -61,8 +61,8 @@ export const NOT_TAKING_BOOKINGS = "Not taking bookings right now.";
 const amount = `₹${LISTING_PLAN.price.toLocaleString("en-IN")}`;
 export const PLAN_COPY = {
   short: `Free for ${TRIAL_DAYS} days. No card needed.`,
-  early: `The first ${EARLY_TRIAL_CREATORS} creators to go live get ${EARLY_TRIAL_DAYS} days free.`,
-  long: `Your listing is free for ${TRIAL_DAYS} days, or ${EARLY_TRIAL_DAYS} days for the first ${EARLY_TRIAL_CREATORS} creators to go live. After that, the listing costs ${amount} a month. ROLLR never takes a cut of your bookings.`,
+  early: `The first ${EARLY_TRIAL_CREATORS} published profiles get ${EARLY_TRIAL_DAYS} days free.`,
+  long: `Your listing is free for ${TRIAL_DAYS} days, or ${EARLY_TRIAL_DAYS} days for the first ${EARLY_TRIAL_CREATORS} published profiles. After that, your listing costs ${amount} a month. ROLLR never takes a cut of your bookings.`,
   price: `${amount}/month`,
   monthly: `${amount} a month`,
   amount,

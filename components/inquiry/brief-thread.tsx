@@ -47,7 +47,7 @@ export function BriefThread({ id, side, sample }: { id: string; side: BriefSide;
       setError("");
       setThread(data);
     } catch {
-      if (!signal?.aborted && request === refreshed.current) setError("Couldn’t load this brief. Try again.");
+      if (!signal?.aborted && request === refreshed.current) setError("Couldn’t load this enquiry. Try again.");
     }
   }, [endpoint, side]);
 
@@ -131,12 +131,12 @@ export function BriefThread({ id, side, sample }: { id: string; side: BriefSide;
       <p role="alert" className="text-base text-muted-foreground">{error}</p>
       <Button type="button" variant="outline" className="min-h-11" onClick={() => void load()}>Try again</Button>
     </div>
-  ) : <p role="status" className="text-base text-muted-foreground">Loading brief…</p>;
+  ) : <p role="status" className="text-base text-muted-foreground">Loading enquiry…</p>;
 
   const { brief, messages } = thread;
   const whatsappUrl = side === "creator" && brief.status === "accepted" ? thread.creatorWhatsAppUrl : undefined;
   return (
-    <section aria-label="Brief conversation" className="min-w-0 space-y-4">
+    <section aria-label="Enquiry conversation" className="min-w-0 space-y-4">
       {(side === "client" || sample) && (
         <header className="space-y-2">
           <h2 className="break-words text-xl font-semibold">{side === "client" ? brief.creator_name : brief.client_name}</h2>
@@ -159,10 +159,10 @@ export function BriefThread({ id, side, sample }: { id: string; side: BriefSide;
         </Button>
       )}
       {side === "client" && brief.status === "accepted" && (
-        <p role="status" className="text-base text-paper">Brief accepted. Look out for a WhatsApp message from the creator.</p>
+        <p role="status" className="text-base text-paper">Enquiry accepted. They’ll message you on WhatsApp. Their number stays private.</p>
       )}
       {side === "creator" && brief.status === "accepted" && !whatsappUrl && (
-        <p className="text-base text-muted-foreground">WhatsApp is unavailable for this brief.</p>
+        <p className="text-base text-muted-foreground">WhatsApp is unavailable for this enquiry.</p>
       )}
       {thread.review === "verify" && (
         <details className="border-t border-line py-3">
@@ -224,7 +224,7 @@ export function BriefThread({ id, side, sample }: { id: string; side: BriefSide;
           <textarea id={inputId} value={body} maxLength={MESSAGE_MAX_LENGTH} required rows={3}
             aria-describedby={`${inputId}-hint`} onChange={(event) => setBody(event.target.value)}
             className="block w-full rounded-sm border border-line bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary" />
-          <p id={`${inputId}-hint`} className="text-base text-muted-foreground">{side === "creator" ? "Accept the brief to message the client on WhatsApp." : CONTACT_HINT + "."}</p>
+          <p id={`${inputId}-hint`} className="text-base text-muted-foreground">{side === "creator" ? "Accept the enquiry to message the client on WhatsApp." : CONTACT_HINT + "."}</p>
           {sendError && <p role="alert" className="text-base text-destructive">{sendError}</p>}
           <Button type="submit" className="min-h-11" disabled={busy || !body.trim()}>
             {busy ? "Sending…" : "Send message"}

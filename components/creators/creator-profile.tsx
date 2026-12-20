@@ -204,7 +204,7 @@ export function CreatorProfile({ creator, initialTab, from }: CreatorProfileProp
           <aside className="h-fit min-w-0 space-y-4 lg:sticky lg:top-24">
             <div className="rounded-xl border border-line bg-card p-5">
               <h2 className="text-xl">Packages</h2>
-              <p className="mt-2 text-sm text-muted-foreground">Get a final quote after you send a brief.</p>
+              <p className="mt-2 text-sm text-muted-foreground">Send an enquiry for a final quote.</p>
 
               {tabPackages.filter((p) => p.name.trim()).length > 0 ? (
                 <ul className="mt-4 space-y-3 border-t border-border pt-3">
@@ -275,7 +275,7 @@ export function CreatorProfile({ creator, initialTab, from }: CreatorProfileProp
 
               <div className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
                 <Lock className="mt-0.5 size-4 shrink-0 text-primary" />
-                <p>If they accept your brief, they’ll message you on WhatsApp.</p>
+                <p>If they accept your enquiry, they’ll message you on WhatsApp. Their number stays private.</p>
               </div>
             </div>
 

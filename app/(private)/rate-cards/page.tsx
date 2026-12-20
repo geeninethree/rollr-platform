@@ -35,7 +35,7 @@ export default function RateCardsPage() {
       { name: "Wedding package", description: "Full day coverage", price: 25000, unit: "Starting" },
       { name: "Edit / post", description: "Colour + selects", price: 8000, unit: "From" },
     ],
-    notes: "Prices indicative. Final quote after brief. Travel outside Mumbai billed separately.",
+    notes: "Prices are estimates. Ask for a final quote. Travel outside Mumbai costs extra.",
   });
 
   const load = useCallback(async () => {
@@ -108,7 +108,7 @@ export default function RateCardsPage() {
         <div className="flex flex-wrap items-end justify-between gap-5 border-b border-line pb-6">
           <div className="space-y-2">
             <p className="editorial-meta font-medium uppercase tracking-[0.14em] text-primary">
-              Creator tools
+              Free tools
             </p>
             <h1 className="editorial-title">
               Rate cards

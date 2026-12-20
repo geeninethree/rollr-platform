@@ -18,6 +18,6 @@ export const loadDirectory = cache(async () => {
   return {
     creators: result.creators,
     demo: false,
-    error: result.error ? "Could not load creators. Please try again." : null,
+    error: result.error ? "Couldn’t load profiles. Try again." : null,
   };
 });

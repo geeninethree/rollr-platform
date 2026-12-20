@@ -90,7 +90,7 @@ export function SignupPhone({ name, onVerified }: { name: string; onVerified: (n
     try {
       const response = await fetch("/api/auth-phone/start", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone, name: name.trim() || "Creator", turnstile: token }),
+        body: JSON.stringify({ phone, name: name.trim() || "Freelancer", turnstile: token }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Couldn’t start verification.");

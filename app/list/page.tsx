@@ -11,8 +11,8 @@ import { cn } from "@/lib/utils";
 
 const offer = [
   ["A portfolio clients can browse", "Show your work, service areas and starting package price. List photography, film, editing or a combination on the same profile."],
-  ["Briefs with a date, budget and scope", "Clients can send you unlimited briefs. Decide which jobs to take. Your number stays private and WhatsApp opens to the client only after you accept."],
-  ["Keep the full payment", "Invoice the client directly and keep 100% of every job. The monthly listing fee also includes the business kit."],
+  ["Enquiries with a date, budget and event details", "Get unlimited enquiries and choose which jobs to take. Your WhatsApp number stays private. You can message the client on WhatsApp only after you accept."],
+  ["Keep the full payment", "Send invoices directly to clients and keep what they pay. Free tools are included in your monthly listing fee."],
 ];
 
 export default function ListProfilePage() {
@@ -63,9 +63,9 @@ export default function ListProfilePage() {
     <div className="editorial-shell">
       <section className="editorial-spread grid gap-8 border-b border-line lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-8">
-          <p className="editorial-meta text-primary">For creators · {CITIES.map((city) => city.name).join(" & ")}</p>
+          <p className="editorial-meta text-primary">For freelancers · {CITIES.map((city) => city.name).join(" & ")}</p>
           <h1 className="profile-title mt-4">List your work.<br />Keep 100% of the job.</h1>
-          <p className="mt-5 max-w-[50ch] text-muted-foreground">For photographers, videographers and editors who want clients to find their work and send a brief directly.</p>
+          <p className="mt-5 max-w-[50ch] text-muted-foreground">Show your work and get enquiries directly from clients.</p>
         </div>
         <div className="border-t border-line pt-5 lg:col-span-4">
           <p className="font-mono text-xl text-primary">Listing free for <span className="font-mono">{TRIAL_DAYS}</span> days. No card needed.</p>
@@ -88,7 +88,7 @@ export default function ListProfilePage() {
 
       <section id="business-kit" className="editorial-spread grid gap-6 border-b border-line lg:grid-cols-[4fr_8fr]">
         <div>
-          <h2 className="editorial-title">Business kit</h2>
+          <h2 className="editorial-title">Free tools</h2>
           <p className="mt-4 max-w-[40ch] text-muted-foreground">Quote, confirm, invoice and deliver the job in one place. You collect payment directly.</p>
           <div className="mt-4 flex flex-wrap gap-x-4">
             <Link href="/tools" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Preview the kit</Link>
@@ -108,10 +108,10 @@ export default function ListProfilePage() {
       <section className="editorial-spread grid gap-8 border-b border-line lg:grid-cols-[4fr_8fr]">
         <h2 className="editorial-title">Before you publish</h2>
         <div className="max-w-[60ch]">
-          <p className="text-muted-foreground">Add work samples for the kind of work you do, your service area, a starting package price and an Instagram profile or website. Verify your WhatsApp number to receive briefs.</p>
+          <p className="text-muted-foreground">Add work samples for the kind of work you do, your service area, a starting package price and an Instagram profile or website. Verify your WhatsApp number to receive enquiries.</p>
           <p className="mt-4 text-muted-foreground">ROLLR reviews listings and checks that the portfolio shows your own work.</p>
           <div className="mt-3 flex flex-wrap gap-x-5">
-            <Link href="/guides/creators" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Creator guide</Link>
+            <Link href="/guides/creators" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Guide to listing your work</Link>
             <Link href="/studio" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-primary">Open portfolio builder</Link>
           </div>
         </div>
@@ -121,7 +121,7 @@ export default function ListProfilePage() {
         <section id="recruiter" className="editorial-spread grid gap-6 border-b border-line lg:grid-cols-[4fr_8fr]">
           <h2 className="editorial-title">Hiring for an agency?</h2>
           <div>
-            <p className="max-w-[55ch] text-muted-foreground">The recruiter plan covers multiple open jobs at ₹399/mo. Creator listings are {TRIAL_DAYS} days free, then {PLAN_COPY.price}.</p>
+            <p className="max-w-[55ch] text-muted-foreground">The recruiter plan covers multiple open jobs at ₹399/mo. Listings for freelancers are {TRIAL_DAYS} days free, then {PLAN_COPY.price}.</p>
             <div className="mt-3 flex flex-wrap gap-x-5">
               <Link href="/job-board#recruiter" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Join recruiter waitlist</Link>
               <Link href="/signup?role=recruiter&next=/job-board" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-primary">Sign up as recruiter</Link>
@@ -133,7 +133,7 @@ export default function ListProfilePage() {
       <section id="join" className="editorial-spread grid gap-8 lg:grid-cols-[4fr_8fr]">
         <div>
           <h2 className="editorial-title">Register interest</h2>
-          <p className="mt-4 max-w-[40ch] text-muted-foreground">Join the creator waitlist and the ROLLR team can get in touch. There’s no charge today.</p>
+          <p className="mt-4 max-w-[40ch] text-muted-foreground">Join the waitlist to list your work. The ROLLR team can get in touch. There’s no charge today.</p>
         </div>
         <div className="max-w-[560px] rounded-xl border border-line bg-card p-5 sm:p-8">
           {submitted ? (

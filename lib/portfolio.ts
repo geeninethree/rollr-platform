@@ -183,7 +183,7 @@ export function qualityChecks(
     },
     {
       id: "external",
-      label: "Portfolio, Instagram, or showreel link",
+      label: "Link to your work, Instagram or video samples",
       ok: hasExternalLinks(creator.links),
       required: false,
     },

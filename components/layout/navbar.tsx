@@ -39,11 +39,11 @@ const creatorLinks = [
   { href: "/studio", label: "Portfolio", desc: "Build your listing" },
   {
     href: "/tools",
-    label: "Business kit",
+    label: "Free tools",
     desc: "Quotes · invoices · rate cards · more (preview free)",
   },
-  { href: "/list#business-kit", label: "What’s in the kit", desc: "See tools before signup" },
-  { href: "/guides/creators", label: "Creator guide", desc: "List · briefs · after the job" },
+  { href: "/list#business-kit", label: "Free tools", desc: "Preview the tools before signing up" },
+  { href: "/guides/creators", label: "Guide to listing your work", desc: "List your work · get enquiries" },
   {
     href: "/install",
     label: "Use on phone",
@@ -54,14 +54,14 @@ const creatorLinks = [
 const creatorLinksSignedIn = [
   { href: "/job-board", label: "Job board", desc: "Browse open jobs" },
   { href: "/studio", label: "Portfolio", desc: "Build your listing" },
-  { href: "/tools", label: "Business kit", desc: "Quotes · invoices · more" },
+  { href: "/tools", label: "Free tools", desc: "Quotes · invoices · more" },
   { href: "/invoices", label: "Invoices", desc: "Bill clients" },
   { href: "/clients", label: "Clients", desc: "Per-client history" },
   { href: "/earnings", label: "Earnings / GST", desc: "Year summary + CSV" },
 ];
 
 const clientLinks = [
-  { href: "/my-briefs", label: "My briefs", desc: "What you sent" },
+  { href: "/my-briefs", label: "My enquiries", desc: "What you sent" },
   { href: "/guides/clients", label: "Client guide", desc: "How hiring works" },
   {
     href: "/install",
@@ -231,7 +231,7 @@ export function Navbar() {
             })}
             {!showInbox && (
               <Link href="/my-briefs" aria-current={pathname.startsWith("/my-briefs") ? "page" : undefined} className={cn(DESKTOP_ITEM, "text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground")}>
-                My briefs
+                My enquiries
                 {pathname.startsWith("/my-briefs") && <span className="absolute bottom-0 left-3 h-0.5 w-7 bg-primary" />}
               </Link>
             )}
@@ -267,7 +267,7 @@ export function Navbar() {
                   aria-expanded={creatorsOpen}
                   aria-controls="creator-nav"
                 >
-                  For creators
+                  For freelancers
                   {creatorsActive && <span className="absolute bottom-0 left-3 h-0.5 w-7 bg-primary" />}
                   <ChevronDown
                     className={cn("h-3.5 w-3.5 opacity-70 transition-transform duration-200", creatorsOpen && "rotate-180")}
@@ -355,7 +355,7 @@ export function Navbar() {
               {!showInbox && (
                 <li>
                   <Link href="/my-briefs" aria-current={pathname.startsWith("/my-briefs") ? "page" : undefined} className={cn(MENU_ITEM, "relative")}>
-                    My briefs
+                    My enquiries
                     {pathname.startsWith("/my-briefs") && <span className="absolute bottom-0 left-3 h-0.5 w-7 bg-primary" />}
                   </Link>
                 </li>
@@ -372,7 +372,7 @@ export function Navbar() {
               )}
               {user && (
                 <li className="mt-2 border-t border-border pt-2">
-                  <p className="px-3 pb-1 font-mono text-sm uppercase tracking-[0.16em] text-paper-dim">For creators</p>
+                  <p className="px-3 pb-1 font-mono text-sm uppercase tracking-[0.16em] text-paper-dim">For freelancers</p>
                   {menuLinks.map((item) => (
                     <Link key={item.href} href={item.href} className={MENU_ITEM}>
                       {item.label}

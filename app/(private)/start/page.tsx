@@ -9,7 +9,7 @@ import { DEMO_DATA } from "@/lib/demo";
 type PageProps = { searchParams: Promise<PageQuery> };
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
-  return { title: (await searchParams).brief === "1" ? "Start your brief" : "List your work" };
+  return { title: (await searchParams).brief === "1" ? "Share your event details" : "List your work" };
 }
 
 /** First-run creator onboarding. One question per screen. Studio stays for later edits. */

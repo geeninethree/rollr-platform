@@ -26,14 +26,14 @@ export type ConciergeReply = {
   action?: { label: string; href: string };
 };
 
-const privacy = "Creator numbers stay private on ROLLR. After accepting a brief, the creator can open WhatsApp to message the client. Clients see the accepted confirmation and wait for the creator’s message.";
-const commission = "ROLLR takes 0% commission. Clients pay creators directly. Creators pay a flat listing fee of " + PLAN_COPY.monthly + " after their free period. " + PLAN_COPY.short;
+const privacy = "Freelancers’ phone numbers stay private. Only after accepting an enquiry can they open WhatsApp to message the client. If your enquiry is accepted, wait for their message.";
+const commission = "ROLLR takes 0% commission. Clients pay freelancers directly. After the free trial, a listing costs " + PLAN_COPY.monthly + ". " + PLAN_COPY.short;
 
 export function conciergeFaq(prompt: string): ConciergeReply | undefined {
   if (/\b(business kit|tools?|invoic\w*|rate cards?|quotes?|gst)\b/i.test(prompt)) {
     return {
-      text: "The Business Kit includes " + new Intl.ListFormat("en-IN").format(BUSINESS_KIT_TOOLS.map(({ title }) => title)) + ". Sign in as a creator to use it.",
-      action: { label: "Explore the Business Kit", href: "/tools" },
+      text: "Free tools include " + new Intl.ListFormat("en-IN").format(BUSINESS_KIT_TOOLS.map(({ title }) => title)) + ". Sign in as a freelancer to use them.",
+      action: { label: "Explore free tools", href: "/tools" },
     };
   }
   if (/\b(commission|trial|listing fee|subscription|monthly|no card)\b/i.test(prompt)) return {
@@ -41,12 +41,12 @@ export function conciergeFaq(prompt: string): ConciergeReply | undefined {
   };
   if (/\b(whatsapp|privacy|phone numbers?|contact details)\b/i.test(prompt)) return { text: privacy };
   if (/\b(list (?:my|your)(?: own)? (?:work|business|portfolio)|(?:my|your) listing|join rollr|publish|how (?:do|can) i list)\b/i.test(prompt)) return {
-    text: "Start your listing, add your portfolio and starting package price, and verify your WhatsApp. ROLLR reviews portfolios before they go live. " + PLAN_COPY.short,
+    text: "Add work samples and a starting package price, then verify your WhatsApp number. ROLLR checks your work before your profile goes live. " + PLAN_COPY.short,
     action: { label: "List your work", href: "/start" },
   };
   if (/\b(how (?:does|do) (?:rollr|it|briefs?) work|what is rollr|how (?:do|can) i (?:book|hire)|(?:which|what) cities)\b/i.test(prompt)) return {
-    text: "Browse photographers, videographers and editors in " + CITIES.map(({ name }) => name).join(" and ") + ". Pick a portfolio, send a brief with scope, budget and date, and wait for a WhatsApp message if the creator accepts. You pay the creator directly. ROLLR takes 0% commission.",
-    action: { label: "Explore portfolios", href: "/#browse-by-craft" },
+    text: "Browse photographers, videographers and editors in " + CITIES.map(({ name }) => name).join(" and ") + ". Choose someone whose work you like and send your event details, date and budget. If they accept, they’ll message you on WhatsApp. You pay them directly. ROLLR takes 0% commission.",
+    action: { label: "Browse work", href: "/#browse-by-craft" },
   };
 }
 
@@ -199,14 +199,14 @@ export function conciergeSearch(prompt: string, pathname: string, creators: Crea
   const closest = nearby.length ? nearby : candidates.filter(({ free }) => free);
   const rows = (matches.length ? matches : closest).slice(0, 3);
   const recognized = Boolean(craft || city || hint || budget || date || /\b(available|availability|free)\b/i.test(prompt));
-  let text = !rows.length ? "I couldn’t find a listed creator for this request. You can still prepare a brief and adjust the details." :
-    matches.length && recognized ? "Here are listed creators who match your search." :
-    matches.length ? "Here are a few listed creators to start with. Add a craft, city, budget or date to narrow it down." :
-    "I couldn’t find an exact match. These are the closest listed creators. Check their location, work and starting price.";
+  let text = !rows.length ? "I couldn’t find any matches. You can still start an enquiry and adjust the details." :
+    matches.length && recognized ? "These profiles match your search." :
+    matches.length ? "Here are a few profiles to start with. Add a category, city, budget or date to narrow it down." :
+    "These are the closest matches. Check their location, work and starting price.";
   if (date && rows.length) {
     text += rows.some(({ creator }) => isAvailabilityStale(creator.availability_confirmed_at))
-      ? " Some calendars need an update. The creator confirms availability when they accept."
-      : " These dates aren’t marked booked. The creator confirms availability when they accept.";
+      ? " Some calendars may be out of date. You’ll know they’re free if they accept your enquiry."
+      : " These dates look free. You’ll know for sure when they accept your enquiry.";
   }
   if (budget && rows.length) text += " Prices are package starting prices.";
 
@@ -222,6 +222,6 @@ export function conciergeSearch(prompt: string, pathname: string, creators: Crea
         briefHref: briefStartHref({ ...draft, craft: role.slug, city: city || shownCity, date: availableDate, style: kind(role), creator: creator.id }),
       };
     }),
-    action: { label: "Pre-fill brief", href: briefStartHref(rows.length && !craft ? { ...draft, craft: rows[0].role.slug, style: kind(rows[0].role) } : draft) },
+    action: { label: "Start an enquiry", href: briefStartHref(rows.length && !craft ? { ...draft, craft: rows[0].role.slug, style: kind(rows[0].role) } : draft) },
   };
 }

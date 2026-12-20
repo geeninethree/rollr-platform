@@ -5,19 +5,16 @@ import { Button } from "@/components/ui/button";
 import { BUSINESS_KIT_BULLETS } from "@/lib/business-kit";
 
 export const metadata = {
-  title: "Creator guide",
+  title: "Guide to listing your work",
   description:
-    "How to list as a photographer or editor on ROLLR, get briefs, and use invoices, quotes, and the business kit.",
+    "List your work as a photographer, videographer or editor on ROLLR. Get enquiries and use free tools for quotes and invoices.",
 };
 
 export default function CreatorGuidePage() {
   return (
-    <LegalShell section="Guides" title="Creator guide" updated="13 August 2026">
+    <LegalShell section="Guides" title="Guide to listing your work" updated="13 August 2026">
       <p>
-        You&apos;re a photographer, videographer, or editor. This is how you
-        get a live profile on ROLLR, receive client briefs, run the job with
-        built-in tools, and keep 100% of what you charge. Your listing is free
-        for {TRIAL_DAYS} days from first publication, then costs <strong>{PLAN_COPY.monthly}</strong>.
+        If you’re a photographer, videographer or editor, you can list your work, get enquiries and keep 100% of what clients pay you. Your listing is free for {TRIAL_DAYS} days from first publication, then costs <strong>{PLAN_COPY.monthly}</strong>.
         {" "}{PLAN_COPY.early} Online payments are coming later.
       </p>
 
@@ -30,12 +27,12 @@ export default function CreatorGuidePage() {
         . We review signups in admin.
       </p>
       <p>
-        <strong>Or go straight to alpha signup:</strong>
+        <strong>Or sign up now</strong>
       </p>
       <ol className="list-decimal space-y-2 pl-5">
         <li>
           <Link href="/start" className="text-primary">
-            Sign up as creator
+            List your work
           </Link>
         </li>
         <li>Confirm your email if we send you a link</li>
@@ -69,15 +66,15 @@ export default function CreatorGuidePage() {
         </li>
       </ol>
 
-      <h2>3. Briefs (clients find you)</h2>
+      <h2>3. Get enquiries from clients</h2>
       <ul>
-        <li>Clients open your profile and send a brief with their WhatsApp</li>
+        <li>Clients send an enquiry from your profile and share their WhatsApp number</li>
         <li>
           You get an email when Resend is configured — always check{" "}
           <Link href="/inbox" className="text-primary">
             Inbox
           </Link>{" "}
-          while signed in (top of the nav for creators)
+          when you’re signed in
         </li>
         <li>Accept → WhatsApp opens to the client</li>
         <li>
@@ -92,22 +89,21 @@ export default function CreatorGuidePage() {
       <h2>4. Job board (optional)</h2>
       <ul>
         <li>
-          Open calls live on the{" "}
+          Find open jobs on the{" "}
           <Link href="/job-board" className="text-primary">
             Job board
           </Link>
         </li>
         <li>
-          Sign in as a creator → pitch jobs → when the poster accepts, you
-          WhatsApp them
+          Sign in as a freelancer and apply for a job. If the client accepts, you can message them on WhatsApp
         </li>
       </ul>
 
-      <h2>5. After the job — business kit</h2>
+      <h2>5. Free tools for your work</h2>
       <p>
-        Directory + WhatsApp is only half the work. Signed-in creators get a{" "}
+        Once you sign in, you can use the{" "}
         <Link href="/tools" className="text-primary">
-          Business kit
+          Free tools
         </Link>{" "}
         (previewable before signup) so quote → book → invoice → deliver stays
         organised. <strong>You are always the seller</strong> — ROLLR does not
@@ -119,10 +115,10 @@ export default function CreatorGuidePage() {
         ))}
       </ul>
       <p>
-        From an accepted brief in Inbox you can jump to{" "}
+        Open an accepted enquiry in Inbox to go to{" "}
         <strong>Quote</strong>, <strong>Booking</strong>,{" "}
         <strong>Invoice</strong>, or <strong>Delivery</strong> with client
-        details prefilled. Payment reminders open WhatsApp to the client with
+        details already filled in. Payment reminders open WhatsApp to the client with
         the invoice link.
       </p>
       <p>
@@ -130,9 +126,9 @@ export default function CreatorGuidePage() {
         <Link href="/tools" className="text-primary">
           /tools
         </Link>
-        . Full plan copy:{" "}
+        . See the listing plan:{" "}
         <Link href="/list#business-kit" className="text-primary">
-          /list#business-kit
+          Free tools and pricing
         </Link>
         .
       </p>
@@ -145,7 +141,7 @@ export default function CreatorGuidePage() {
 
       <h2>On your phone</h2>
       <p>
-        Check Inbox and briefs on the go.{" "}
+        Check your inbox and enquiries on your phone.{" "}
         <Link href="/install" className="text-primary">
           Add ROLLR to your home screen
         </Link>{" "}
@@ -156,11 +152,11 @@ export default function CreatorGuidePage() {
       <div className="not-prose mt-6 flex flex-wrap gap-2">
         <Button asChild className="font-semibold">
           <Link href="/start">
-            Sign up as creator
+            List your work
           </Link>
         </Button>
         <Button asChild variant="outline">
-          <Link href="/tools">Preview business kit</Link>
+          <Link href="/tools">Preview free tools</Link>
         </Button>
         <Button asChild variant="outline">
           <Link href="/list">Pricing &amp; waitlist</Link>

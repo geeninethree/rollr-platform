@@ -419,12 +419,12 @@ export default function StudioPage() {
     if (saved.draft) setDraft(saved.draft);
     const result = await createRateCard(supabase, userId, {
       title: "Rate card",
-      creator_name: draft.full_name || "Creator",
+      creator_name: draft.full_name || "Freelancer",
       creator_tagline: draft.tagline || undefined,
       packages: packagesToRateCardPackages(named),
       notes:
         draft.pricing_notes?.trim() ||
-        "Prices indicative. Final quote after brief. Pay creator directly.",
+        "Prices are estimates. Ask for a final quote and pay the freelancer directly.",
       status: "active",
     });
     setPublishingRateCard(false);
@@ -591,7 +591,7 @@ export default function StudioPage() {
         ? result.draft?.listing_status === "published"
           ? "Listing updated."
           : result.draft?.listing_status === "pending_review"
-            ? "Submitted for review. You’ll go live after ROLLR approves your portfolio."
+            ? "Sent for review. Your profile will go live once ROLLR approves your work."
             : "Saved as draft — finish remaining steps, then submit again."
         : "Listing saved."
     );
@@ -1043,7 +1043,7 @@ export default function StudioPage() {
                                   description: e.target.value,
                                 })
                               }
-                              placeholder="Hours, deliverables, team size…"
+                              placeholder="Hours, photos or videos included, team size…"
                               className="w-full rounded-md border border-input bg-background/50 px-3 py-2 text-base"
                             />
                           </div>
@@ -1104,7 +1104,7 @@ export default function StudioPage() {
                               </select>
                             </div>
                             <label className="grid gap-1 text-base text-paper-dim">
-                              Package scope
+                              What’s included
                               <select value={pkg.scope ?? "service"} onChange={(event) => updatePackage(pkg.id, {
                                 scope: event.target.value === "add_on" ? "add_on" : "service",
                               })} className="min-h-11 rounded-sm border border-line bg-ink px-2 text-paper">
@@ -1219,7 +1219,7 @@ export default function StudioPage() {
                         onChange={(e) =>
                           updateLocal({ pricing_notes: e.target.value })
                         }
-                        placeholder="e.g. 30% deposit · Travel outside Mumbai extra · Final quote after brief"
+                        placeholder="e.g. 30% deposit · Travel outside Mumbai costs extra · Ask for a final quote"
                         className="w-full rounded-md border border-input bg-background/50 px-3 py-2 text-base"
                       />
                       <p className="text-base text-muted-foreground">
@@ -1467,7 +1467,7 @@ export default function StudioPage() {
                       </div>
                       <div className="space-y-1.5">
                         <label className="text-base text-muted-foreground">
-                          Showreel URL{" "}
+                          Video sample link{" "}
                           <span className="text-muted-foreground/70">
                             (optional)
                           </span>

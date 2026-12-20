@@ -4,7 +4,7 @@ import { BriefThread } from "@/components/inquiry/brief-thread";
 import type { BriefThread as Thread } from "@/lib/brief-thread";
 import { DEMO_DATA } from "@/lib/demo";
 
-export const metadata = { title: "Sample brief" };
+export const metadata = { title: "Sample enquiry" };
 
 const sample: Thread = {
   brief: {
@@ -35,9 +35,9 @@ export default async function SampleBriefPage({ params }: { params: Promise<{ si
     <div className="editorial-shell workspace max-w-4xl space-y-4 py-10 lg:py-16">
       <Link href={side === "client" ? "/demo/brief/creator" : "/demo/brief/client"}
         className="inline-flex min-h-11 items-center text-sm text-primary hover:underline">
-        {side === "client" ? "See creator view" : "See client view"}
+        {side === "client" ? "See freelancer view" : "See client view"}
       </Link>
-      <h1 className="editorial-title border-b border-line pb-5">Sample brief</h1>
+      <h1 className="editorial-title border-b border-line pb-5">Sample enquiry</h1>
       <BriefThread key={side} id={sample.brief.id} side={side} sample={sample} />
     </div>
   );

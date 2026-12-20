@@ -12,7 +12,7 @@ const TABS = [
   { href: "/photographers", label: "Photo", icon: Camera, match: (p: string) => p.startsWith("/photographers") },
   { href: "/videographers", label: "Video", icon: Clapperboard, match: (p: string) => p.startsWith("/videographers") },
   { href: "/editors", label: "Editors", icon: Scissors, match: (p: string) => p.startsWith("/editors") },
-  { href: "/my-briefs", label: "Briefs", icon: User, match: (p: string) => p.startsWith("/my-briefs") || p.startsWith("/inbox") },
+  { href: "/my-briefs", label: "Enquiries", icon: User, match: (p: string) => p.startsWith("/my-briefs") || p.startsWith("/inbox") },
 ];
 
 /** iOS-style bottom tab bar, mobile only. Hidden on profile, auth and studio pages. */

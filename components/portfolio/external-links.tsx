@@ -46,7 +46,7 @@ export function ExternalLinksSection({ links }: ExternalLinksProps) {
   if (links.showreel_url) {
     rows.push({
       key: "reel",
-      label: "Showreel",
+      label: "Video samples",
       url: links.showreel_url,
       icon: PlayCircle,
     });

@@ -29,12 +29,12 @@ export function StartClientBrief({ creators, initial }: { creators: CreatorCardM
   return (
     <section className="editorial-shell max-w-3xl pb-28 pt-8 sm:pt-14">
       <Link href="/" className="inline-flex min-h-11 items-center text-sm text-primary underline-offset-4 hover:underline">Back to ROLLR</Link>
-      <h1 className="editorial-title mb-6 mt-2">Start your brief</h1>
+      <h1 className="editorial-title mb-6 mt-2">Share your event details</h1>
       <div className="space-y-5 rounded-xl border border-line bg-card p-4 sm:p-6">
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid min-w-0 gap-1">
-            <span className="editorial-meta">Craft</span>
-            <select aria-label="Craft" className={field} value={draft.craft} onChange={(event) => {
+            <span className="editorial-meta">Category</span>
+            <select aria-label="Category" className={field} value={draft.craft} onChange={(event) => {
               setDestination("");
               setDraft({ ...draft, craft: event.target.value as CategorySlug, style: "" });
             }}>
@@ -81,12 +81,12 @@ export function StartClientBrief({ creators, initial }: { creators: CreatorCardM
               </Link>
               <p className="editorial-meta text-primary">{priceLabelFrom(displayPriceForMode(selected, category.mode, draft.style ? [draft.style] : undefined, category.medium))}</p>
             </div>
-            <SendBriefButton key={selected.id} creator={selected} surface={category.mode} label="Continue to send brief"
+            <SendBriefButton key={selected.id} creator={selected} surface={category.mode} label="Continue to enquiry"
               size="default" variant="default" className="min-h-11" prefill={draft} />
           </div>
         ) : (
           <div className="border-t border-line pt-4">
-            <p className="text-paper-dim">No listed creators match these selections. Try another city, craft or date.</p>
+            <p className="text-paper-dim">No matching profiles. Try another city, category or date.</p>
             <Link href={filteredDirectoryHref(category, filters)} className="inline-flex min-h-11 items-center gap-2 text-sm text-primary hover:underline">
               Browse {category.label.toLowerCase()} <ArrowUpRight size={15} aria-hidden />
             </Link>

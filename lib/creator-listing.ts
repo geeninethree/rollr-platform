@@ -111,7 +111,7 @@ export async function ensureCreatorRole(
     } = await supabase.auth.getUser();
     await supabase.from("profiles").upsert({
       id: userId,
-      full_name: fullName || user?.email?.split("@")[0] || "Creator",
+      full_name: fullName || user?.email?.split("@")[0] || "Freelancer",
       email: user?.email || `${userId}@unknown.local`,
       role: "creator",
     });

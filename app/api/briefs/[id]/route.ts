@@ -11,7 +11,7 @@ type Context = { params: Promise<{ id: string }> };
 
 async function openBrief(req: Request, context: Context, side: BriefSide) {
   const { id } = await context.params;
-  const missing = () => briefJson({ error: "Brief not found." }, 404);
+  const missing = () => briefJson({ error: "Enquiry not found." }, 404);
   if (!BRIEF_ID.test(id)) return { error: missing() } as const;
   const actor = await briefActor(req, side);
   if (actor.error) return { error: actor.error } as const;
@@ -23,7 +23,7 @@ async function openBrief(req: Request, context: Context, side: BriefSide) {
   }
   if (side === "creator" && !actor.listingIds.length) return { error: missing() } as const;
   const { data, error } = await ownedBriefs({ ...actor, svc }, side).eq("id", id).maybeSingle();
-  if (error) return { error: briefJson({ error: "Couldn’t open this brief. Try again." }, 503) } as const;
+  if (error) return { error: briefJson({ error: "Couldn’t open this enquiry. Try again." }, 503) } as const;
   if (!data) return { error: missing() } as const;
   return { actor, brief: data as Inquiry, demo: null } as const;
 }
@@ -126,21 +126,21 @@ export async function PATCH(req: Request, context: Context) {
   const status = input?.status;
   if (status !== "accepted" && status !== "declined") return briefJson({ error: "Choose Accept or Decline." }, 400);
   if (brief.status === "expired" || (brief.status === "pending" && briefHasExpired(brief.created_at, brief.event_date))) {
-    return briefJson({ error: "This brief has expired." }, 409);
+    return briefJson({ error: "This enquiry has expired." }, 409);
   }
   if (brief.status !== "pending") {
-    return brief.status === status ? briefJson({ ok: true }) : briefJson({ error: "This brief already has a reply." }, 409);
+    return brief.status === status ? briefJson({ ok: true }) : briefJson({ error: "This enquiry already has a reply." }, 409);
   }
   const updated_at = new Date().toISOString();
   if (demo) {
     demo.brief = { ...brief, status, updated_at };
     return briefJson({ ok: true });
   }
-  if (!svc || !userId) return briefJson({ error: "Sign in to update this brief." }, 401);
+  if (!svc || !userId) return briefJson({ error: "Sign in to update this enquiry." }, 401);
   try {
     if (status === "accepted" && !await creatorPhone(svc, userId)) {
       const phone = typeof input?.phone === "string" ? whatsappNumber(input.phone) : null;
-      if (!phone) return briefJson({ error: "Add your WhatsApp number to accept this brief." }, 400);
+      if (!phone) return briefJson({ error: "Add your WhatsApp number to accept this enquiry." }, 400);
       const { data: retired, error: lookupError } = await svc.from("creator_onboarding").select("profile_id")
         .eq("profile_id", userId).eq("phone", phone).not("retired_at", "is", null).maybeSingle();
       if (lookupError) throw lookupError;
@@ -151,11 +151,11 @@ export async function PATCH(req: Request, context: Context) {
     }
     const { data, error } = await svc.from("inquiries").update({ status, updated_at })
       .eq("id", brief.id).in("creator_id", listingIds).eq("status", "pending").select("id").maybeSingle();
-    if (error?.message.includes("BRIEF_EXPIRED")) return briefJson({ error: "This brief has expired." }, 409);
+    if (error?.message.includes("BRIEF_EXPIRED")) return briefJson({ error: "This enquiry has expired." }, 409);
     if (error) throw error;
-    return data ? briefJson({ ok: true }) : briefJson({ error: "This brief already has a reply." }, 409);
+    return data ? briefJson({ ok: true }) : briefJson({ error: "This enquiry already has a reply." }, 409);
   } catch {
-    return briefJson({ error: "Couldn’t update this brief. Try again." }, 503);
+    return briefJson({ error: "Couldn’t update this enquiry. Try again." }, 503);
   }
 }
 
@@ -163,7 +163,7 @@ export async function PUT(req: Request, context: Context) {
   const result = await openBrief(req, context, "client");
   if (result.error) return result.error;
   const { actor, brief, demo } = result;
-  if (!actor.phone) return briefJson({ error: "Verify the WhatsApp number you used for this brief." }, 401);
+  if (!actor.phone) return briefJson({ error: "Verify the WhatsApp number you used for this enquiry." }, 401);
   const input = await req.json().catch(() => null);
   const action = input?.action;
   if (action !== "confirm_booking" && action !== "review") return briefJson({ error: "Choose a booking or review action." }, 400);

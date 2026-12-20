@@ -64,7 +64,7 @@ export default async function SignupPage({ searchParams: query }: PageProps) {
           <div>
             <h1 className="editorial-title">
               {asCreator
-                ? "Sign up as creator"
+                ? "List your work"
                 : asRecruiter
                   ? "Sign up as recruiter"
                   : "Create your account"}
@@ -74,7 +74,7 @@ export default async function SignupPage({ searchParams: query }: PageProps) {
                 ? PLAN_COPY.long
                 : asRecruiter
                   ? "Post multiple open jobs · multi-job when live."
-                  : "Client · creator · or recruiter — pick your path."}
+                  : "Choose how you’ll use ROLLR."}
             </p>
           </div>
         </div>

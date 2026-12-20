@@ -68,7 +68,7 @@ export function QualityChecklist({ creator, score }: QualityChecklistProps) {
         ))}
       </ul>
       <p className="text-base leading-relaxed text-paper-dim">
-        Required items must pass before submit. ROLLR reviews before you go live.
+        Complete the required items before you send your profile for review. ROLLR checks it before it goes live.
       </p>
     </div>
   );

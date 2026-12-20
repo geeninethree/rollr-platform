@@ -60,13 +60,13 @@ export default function ClientsPage() {
       <div className="editorial-shell max-w-5xl space-y-10 py-10 lg:py-16">
         <div className="space-y-2">
           <p className="editorial-meta font-medium uppercase tracking-[0.14em] text-primary">
-            Creator tools
+            Free tools
           </p>
           <h1 className="editorial-title">
             Client folder
           </h1>
           <p className="max-w-lg text-base text-paper-dim">
-            Briefs, quotes, bookings, invoices, and delivery — grouped by client.
+            Enquiries, quotes, bookings, invoices, and delivery — grouped by client.
           </p>
         </div>
 
@@ -78,7 +78,7 @@ export default function ClientsPage() {
 
         {folders.length === 0 ? (
           <p className="border-y border-line px-4 py-12 text-center text-base text-paper-dim">
-            No clients yet. Accept a brief or create an invoice to start a folder.
+            No clients yet. Accept an enquiry or create an invoice to start a folder.
           </p>
         ) : (
           <ul className="space-y-3">
@@ -106,7 +106,7 @@ export default function ClientsPage() {
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="secondary">
-                        {f.briefs.length} brief
+                        Enquiries {f.briefs.length}
                         {f.briefs.length === 1 ? "" : "s"}
                       </Badge>
                       <span className="text-base font-semibold font-mono tabular-nums text-primary">
@@ -121,7 +121,7 @@ export default function ClientsPage() {
                   {open && (
                     <div className="space-y-4 border-t border-line px-4 py-4 sm:px-5">
                       <Section
-                        title="Briefs"
+                        title="Enquiries"
                         empty="None"
                         items={f.briefs.map((b) => ({
                           id: b.id,

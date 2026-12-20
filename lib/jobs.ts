@@ -221,7 +221,7 @@ export async function createPitch(
 
   if (error) {
     if (error.message.includes("duplicate") || error.code === "23505") {
-      return { error: "You already pitched this job." };
+      return { error: "You’ve already applied for this job." };
     }
     return { error: error.message };
   }
@@ -296,7 +296,7 @@ export function creatorToPosterWhatsAppUrl(input: {
     `Hi ${input.posterName},`,
     `This is ${input.creatorName} on ROLLR.`,
     `You accepted my pitch on “${input.jobTitle}”.`,
-    `Happy to discuss scope, timing, and deliverables here.`,
+    `Happy to talk about what you need, timings and what’s included.`,
   ].join(" ");
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }

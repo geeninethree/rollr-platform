@@ -366,7 +366,7 @@ export function AuthForm({
               {(
                 [
                   ["client", "Client"],
-                  ["creator", "Creator"],
+                  ["creator", "Freelancer"],
                   ["recruiter", "Recruiter"],
                 ] as const
               ).filter(([v]) => FEATURE_FLAGS.recruiterPlan || v !== "recruiter").map(([value, label]) => (
@@ -386,8 +386,7 @@ export function AuthForm({
               ))}
             </div>
             <p className="text-sm text-muted-foreground">
-              Client: send briefs and post 1 free open job. Creator: list your
-              work and get briefs.
+              Clients can send enquiries and post one free job. Freelancers can list their work and get enquiries.
             </p>
           </div>
         </>

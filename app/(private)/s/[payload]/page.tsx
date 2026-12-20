@@ -12,8 +12,8 @@ type Props = { params: Promise<{ payload: string }> };
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Our shortlist",
-  description: "A shortlist of photographers, videographers and editors on ROLLR.",
+  title: "Our saved profiles",
+  description: "Saved profiles of photographers, videographers and editors on ROLLR.",
 };
 
 export default async function ShortlistPage({ params }: Props) {
@@ -22,15 +22,15 @@ export default async function ShortlistPage({ params }: Props) {
   const loaded = await Promise.all(handles.map(loadShowcaseCreator));
   const creators = loaded.flatMap(({ creator, acceptingBriefs }) => creator && acceptingBriefs ? [creator] : []);
   const url = `${siteOrigin()}/s/${encodeURIComponent(payload)}`;
-  const text = `Our shortlist on ROLLR${date ? ` for ${shortDay(date)}` : ""} — which one do you like?\n${url}`;
+  const text = `Our saved profiles on ROLLR${date ? ` for ${shortDay(date)}` : ""} — which one do you like?\n${url}`;
 
   return (
     <div className="page-shell pb-28 pt-10">
       <Link href="/" className="inline-flex min-h-11 items-center font-mono text-sm uppercase tracking-[0.2em] text-paper-dim">ROLLR</Link>
-      <p className="frame-no mt-8">SHORTLIST · {creators.length}</p>
+      <p className="frame-no mt-8">SAVED · {creators.length}</p>
       <h1 className="display-xl mt-2 text-5xl sm:text-8xl">Which one do we book?</h1>
       {date && <p className="mt-3 font-mono text-sm text-primary">For {shortDay(date)}</p>}
-      {!creators.length && <p className="mt-6 text-paper-dim">There are no available creators on this shortlist. <Link href="/photographers" className="text-primary underline">Browse photographers</Link></p>}
+      {!creators.length && <p className="mt-6 text-paper-dim">No available profiles on this list. <Link href="/photographers" className="text-primary underline">Browse photographers</Link></p>}
 
       <ul className="mt-10 grid gap-x-4 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         {creators.map((c, i) => {

@@ -111,7 +111,7 @@ export default function DeliveryPage() {
         <div className="flex flex-wrap items-end justify-between gap-5 border-b border-line pb-6">
           <div className="space-y-2">
             <p className="editorial-meta font-medium uppercase tracking-[0.14em] text-primary">
-              Creator tools
+              Free tools
             </p>
             <h1 className="editorial-title">
               Delivery notes
@@ -135,7 +135,7 @@ export default function DeliveryPage() {
         {accepted.length > 0 && (
           <Card>
             <CardHeader>
-              <CardTitle className="font-condensed text-2xl font-extrabold uppercase text-paper">From accepted briefs</CardTitle>
+              <CardTitle className="font-condensed text-2xl font-extrabold uppercase text-paper">From accepted enquiries</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               {accepted.slice(0, 6).map((inq) => (
@@ -152,7 +152,7 @@ export default function DeliveryPage() {
                   className="flex w-full items-center justify-between gap-3 border-y border-line px-3 py-2.5 text-left text-base transition-colors hover:bg-card hover:text-primary"
                 >
                   <span className="font-medium text-paper">{inq.client_name}</span>
-                  <span className="text-base text-primary">Prefill →</span>
+                  <span className="text-base text-primary">Use details →</span>
                 </button>
               ))}
             </CardContent>
@@ -205,7 +205,7 @@ export default function DeliveryPage() {
                   <div key={i} className="grid gap-2 sm:grid-cols-[1fr_80px]">
                     <Input
                       required
-                      placeholder="Deliverable"
+                      placeholder="Item"
                       value={it.description}
                       onChange={(e) => updateItem(i, { description: e.target.value })}
                       className="bg-background/50"

@@ -104,7 +104,7 @@ export function UserMenu({ email, fullName, role }: UserMenuProps) {
               onClick={() => setOpen(false)}
             >
               <User className="h-3.5 w-3.5" />
-              List as creator
+              List your work
             </Link>
           )}
           {FEATURE_FLAGS.recruiterPlan && (role === "client" || role === "creator") && (

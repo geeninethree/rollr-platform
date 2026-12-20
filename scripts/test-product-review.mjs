@@ -12,7 +12,7 @@ test("shortlists omit expired creators and show the empty state when nobody can 
   assert.match(html, /Priya Shah/);
   assert.doesNotMatch(html, /Aarav Mehta/);
   const expired = await get("/s/aaravmehta");
-  assert.match(await expired.text(), /There are no available creators on this shortlist/);
+  assert.match(await expired.text(), /No available profiles on this list\./);
 });
 
 test("an expired showcase keeps its direct link but stays out of the sitemap", async () => {

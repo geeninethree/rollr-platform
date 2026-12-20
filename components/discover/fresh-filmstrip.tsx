@@ -73,7 +73,7 @@ export function FreshFilmstrip({ frames }: { frames: (PreviewFrame & { href: str
   return (
     <section className="editorial-shell border-t border-line pb-8 pt-7 lg:pb-10 lg:pt-9" aria-labelledby={id}>
       <EditorialReveal className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <h2 className="editorial-title" id={id}>Fresh on the sheet</h2>
+        <h2 className="editorial-title" id={id}>New on ROLLR</h2>
         {frames.length > 1 && (
           <div className="flex gap-2">
             <button type="button" aria-label="Previous photos" className={button} onClick={() => move(-1)}><ArrowLeft size={18} /></button>

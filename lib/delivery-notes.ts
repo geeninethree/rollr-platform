@@ -161,7 +161,7 @@ export async function createDeliveryNote(
     .filter((it) => it.description);
 
   if (!input.creator_name.trim() || !input.client_name.trim()) {
-    return { error: "Creator and client names are required." };
+    return { error: "Enter both the freelancer’s name and the client’s name." };
   }
   if (!input.project_title.trim()) {
     return { error: "Project title is required." };

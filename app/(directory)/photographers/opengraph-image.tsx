@@ -6,5 +6,5 @@ export const alt = "ROLLR photographers";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export default async function Image() {
-  return contactSheetOgImage("Photographers", cityNames, "Browse portfolios. Send a brief. 0% commission.");
+  return contactSheetOgImage("Photographers", cityNames, "Browse portfolios. Send an enquiry. 0% commission.");
 }

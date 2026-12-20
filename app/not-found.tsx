@@ -12,12 +12,12 @@ export default function NotFound() {
           Page not found
         </h1>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
-          That route doesn&apos;t exist on ROLLR. Head back to Discover or try
-          the editors directory.
+          Head back to the home page or browse
+          editors.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-2">
           <Button asChild className="font-semibold">
-            <Link href="/">Find photographers</Link>
+            <Link href="/">Home</Link>
           </Button>
           <Button asChild variant="outline">
             <Link href="/editors">Editors</Link>

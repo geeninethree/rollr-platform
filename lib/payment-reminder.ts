@@ -15,7 +15,7 @@ export function invoicePaymentReminderWhatsAppUrl(input: {
   const due = input.invoice.due_date
     ? ` Due date: ${input.invoice.due_date}.`
     : "";
-  const who = input.creatorName || input.invoice.seller_name || "your creator";
+  const who = input.creatorName || input.invoice.seller_name || "your freelancer";
   const text = [
     `Hi ${input.invoice.client_name},`,
     `Friendly reminder from ${who} (via ROLLR).`,
@@ -23,7 +23,7 @@ export function invoicePaymentReminderWhatsAppUrl(input: {
     `View / pay details: ${input.shareUrl}`,
     input.invoice.payment_note
       ? `Payment: ${input.invoice.payment_note}`
-      : "Please pay the creator directly (UPI / bank) — ROLLR does not collect payment.",
+      : "Please pay the freelancer directly by UPI or bank transfer. ROLLR does not collect payment.",
   ].join(" ");
 
   if (phone && phone.length >= 10) {

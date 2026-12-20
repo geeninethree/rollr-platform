@@ -34,7 +34,7 @@ export default async function LoginPage({ searchParams: query }: PageProps) {
               Welcome back
             </h1>
             <p className="mt-3 text-base text-paper-dim">
-              Sign in to send briefs or manage your listing.
+              Sign in to send enquiries or manage your listing.
             </p>
           </div>
         </div>

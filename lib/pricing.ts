@@ -222,7 +222,7 @@ export const SHOOT_PRICE_GUIDES: Record<string, PriceGuide> = {
   },
   Fashion: {
     unit: "Starting package (lookbook / half day)",
-    hint: "Often ₹12k–₹40k depending on deliverables",
+    hint: "Often ₹12k–₹40k depending on what’s included",
     suggested: 15000,
   },
   "Real Estate": {
@@ -247,12 +247,12 @@ export const SHOOT_PRICE_GUIDES: Record<string, PriceGuide> = {
   },
   Podcasts: {
     unit: "Starting package (episode / setup)",
-    hint: "Multi-cam podcast or creator studio — often ₹5k–₹20k per session",
+    hint: "Podcast or studio video with more than one camera, often ₹5k–₹20k per session",
     suggested: 8000,
   },
   Custom: {
-    unit: "Starting package (custom brief)",
-    hint: "Set your floor for bespoke jobs; quote fully after the brief",
+    unit: "Starting package (custom work)",
+    hint: "Set a starting price and confirm the final quote once you know what’s needed",
     suggested: 10000,
   },
 };
@@ -304,7 +304,7 @@ export function getPriceGuide(
   return (
     map[category] ?? {
       unit: "Starting package",
-      hint: "Set your package floor for this category (not hourly)",
+      hint: "Set a starting package price for this type of work",
       suggested: 10000,
     }
   );

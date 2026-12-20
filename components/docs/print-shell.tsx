@@ -34,7 +34,7 @@ export function PrintDocShell({
               R<span className="text-primary print:text-ink">◎</span>LLR
             </p>
             <p className="mt-1 font-mono text-xs uppercase tracking-wider text-paper-dim print:text-ink">
-              Creator document
+              Booking and payment details
             </p>
           </div>
           <div className="text-right text-sm">
@@ -56,9 +56,7 @@ export function PrintDocShell({
         </div>
         {children}
         <p className="mt-10 text-sm leading-relaxed text-paper-dim print:text-ink">
-          This document is issued by the creator. ROLLR is a directory platform
-          and is not a party to the engagement, does not collect payment, and is
-          not responsible for tax compliance.
+          The freelancer issued this document. ROLLR does not take part in the booking, collect payment or handle taxes.
         </p>
       </div>
     </div>

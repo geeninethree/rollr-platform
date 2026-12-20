@@ -14,8 +14,7 @@ export default function ClientGuidePage() {
     <LegalShell section="Guides" title="Client guide" updated="11 August 2026">
       <p>
         You&apos;re hiring. ROLLR lists photographers, videographers, and editors
-        in {cityNames}. Browse profiles, send a short brief, and
-        talk to them on WhatsApp when they&apos;re free for your job.{" "}
+        in {cityNames}. Browse profiles and send an enquiry. If they accept, they&apos;ll message you on WhatsApp.{" "}
         <strong>0% commission</strong> on the booking.
       </p>
 
@@ -33,21 +32,21 @@ export default function ClientGuidePage() {
         </li>
         <li>Filter by neighbourhood, category, or search</li>
         <li>
-          Open a profile — portfolio, areas, and package floors (from prices)
+          Open a profile to see their work, where they take jobs and their starting prices
         </li>
       </ul>
 
-      <h2>2. Send a brief</h2>
+      <h2>2. Send an enquiry</h2>
       <ul>
         <li>
-          On their profile, tap <strong>Send brief</strong>
+          On their profile, tap <strong>Send enquiry</strong>
         </li>
         <li>
           Tell them what you need: your name, WhatsApp, date, area, budget, and
           a short note
         </li>
         <li>
-          You can save your details on this device for the next brief
+          You can save your details on this device for your next enquiry
         </li>
         <li>
           You&apos;re not hunting public phone numbers — you leave a clear
@@ -58,25 +57,22 @@ export default function ClientGuidePage() {
       <h2>3. Wait for their reply on WhatsApp</h2>
       <ul>
         <li>
-          If they take the job, <strong>they message you</strong> on WhatsApp
-          (using the number you put in the brief)
+          If they take the job, <strong>they message you</strong> on WhatsApp at the number you shared
         </li>
         <li>
-          They see the brief in their ROLLR Inbox (and get an email when we have
-          notifications enabled)
+          They see your enquiry in their ROLLR inbox and may also get an email
         </li>
         <li>
           Signed in? Track what you sent under{" "}
           <Link href="/my-briefs" className="text-primary">
-            My briefs
+            My enquiries
           </Link>
         </li>
-        <li>Agree scope, timing, and payment with them directly</li>
+        <li>Agree on the work, timing and payment directly with them</li>
         <li>
-          Creators may send a quote, booking confirmation, or invoice via ROLLR
-          (share links) — you still pay them directly, not ROLLR
+          They may share a quote, booking confirmation or invoice through ROLLR. You pay them directly
         </li>
-        <li>ROLLR does not take a cut of what you pay the creator</li>
+        <li>ROLLR takes 0% commission</li>
       </ul>
 
       <h2>4. Or post an open job</h2>
@@ -88,8 +84,7 @@ export default function ClientGuidePage() {
           </Link>
         </li>
         <li>
-          Sign up (free), post one open job at a time — creators pitch, you
-          accept, then they WhatsApp you
+          Sign up for free and post one job at a time. Freelancers can apply and message you on WhatsApp if you accept
         </li>
         <li>
           Agencies posting lots of open roles can join the recruiter waitlist
@@ -100,10 +95,9 @@ export default function ClientGuidePage() {
       <h2>Tips</h2>
       <ul>
         <li>Be specific on date, location, and budget — better replies</li>
-        <li>Check portfolio work and package floors before briefing</li>
+        <li>Check their work and starting prices before you send an enquiry</li>
         <li>
-          Payment is between you and the creator (UPI, bank, cash — whatever you
-          agree)
+          Agree with your freelancer on how to pay, such as UPI, bank transfer or cash
         </li>
         <li>
           On your phone?{" "}

@@ -10,11 +10,10 @@ export default function RefundsPage() {
   return (
     <LegalShell title="Refund & billing policy" updated="9 August 2026">
       <p>
-        This policy covers <strong>platform listing fees</strong> ({PLAN_COPY.monthly} after the free trial). It does <strong>not</strong> cover money paid by
-        clients to creators for shoots or edits — those are private contracts.
+        This policy covers <strong>platform listing fees</strong> ({PLAN_COPY.monthly} after the free trial). It does <strong>not</strong> cover money clients pay freelancers for photography, video or editing. Those contracts are between the client and freelancer.
       </p>
 
-      <h2>1. Alpha / pre-billing</h2>
+      <h2>1. Before billing starts</h2>
       <ul>
         <li>
           While payment systems are not live, <strong>no charges</strong> are
@@ -26,7 +25,7 @@ export default function RefundsPage() {
       <h2>2. When billing is live</h2>
       <ul>
         <li>
-          Creator membership is a <strong>recurring monthly subscription</strong>{" "}
+          A listing subscription is a <strong>recurring monthly subscription</strong>{" "}
           (price shown at checkout).
         </li>
         <li>
@@ -42,8 +41,7 @@ export default function RefundsPage() {
           change of mind after a successful charge.
         </li>
         <li>
-          No refund solely because you received fewer briefs than expected —
-          lead volume is not guaranteed.
+          Getting fewer enquiries than expected is outside this refund policy. ROLLR does not guarantee a minimum number of enquiries.
         </li>
         <li>
           Exception: if we double-charge or charge after a confirmed
@@ -59,8 +57,7 @@ export default function RefundsPage() {
 
       <h2>5. Job payments</h2>
       <p>
-        ROLLR does not hold client→creator job funds. Refunds for creative work
-        must be arranged between client and creator.
+        ROLLR does not hold money for bookings. The client and freelancer arrange refunds for the work directly.
       </p>
     </LegalShell>
   );

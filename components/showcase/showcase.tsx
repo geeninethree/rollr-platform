@@ -411,7 +411,7 @@ export function Showcase({
           </ul>
           {packages.length === 0 && <p className="text-muted-foreground">Ask for a quote for your event.</p>}
           {creator.pricing_notes && <p className="mt-4 max-w-xl text-sm text-foreground/60">{creator.pricing_notes}</p>}
-          {acceptingBriefs && <p className="mt-4 text-sm text-foreground/70">You’ll get a final quote after your brief. You pay {creator.full_name.split(" ")[0]} directly.</p>}
+          {acceptingBriefs && <p className="mt-4 text-sm text-foreground/70">Send an enquiry for a final quote. You pay {creator.full_name.split(" ")[0]} directly.</p>}
         </section>
 
         {/* ── 7. Availability strip ─────────────────────── */}
@@ -431,7 +431,7 @@ export function Showcase({
                     "flex h-20 w-16 shrink-0 flex-col justify-between rounded-md border p-2 text-left sm:w-auto",
                     busy ? "cursor-not-allowed border-border text-muted-foreground" : "border-foreground/25 hover:border-primary hover:bg-primary hover:text-primary-foreground"
                   )}
-                  aria-label={`${shortDay(d)} — ${busy ? "booked" : stale ? "ask about this date" : "free, send a brief for this date"}`}
+                  aria-label={`${shortDay(d)} — ${busy ? "booked" : stale ? "ask about this date" : "free, send an enquiry for this date"}`}
                 >
                   <span className="font-mono text-[10px] uppercase">{wd}</span>
                   <span className={cn("text-lg font-bold [font-stretch:75%]", busy && "line-through decoration-grease decoration-2")}>{rest}</span>
@@ -440,7 +440,7 @@ export function Showcase({
             })}
           </div>
           <p className="mt-3 font-mono text-sm uppercase tracking-wider text-paper-dim">
-            {stale ? "Tap a date to ask about it." : "Tap a free day to send a brief for it."} Struck-through days are booked.
+            {stale ? "Tap a date to ask about it." : "Tap a free day to send an enquiry."} Struck-through days are booked.
           </p>
         </section>}
 

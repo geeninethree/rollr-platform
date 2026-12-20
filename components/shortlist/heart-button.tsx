@@ -21,13 +21,13 @@ export function HeartButton({ handle, name, className }: { handle: string; name:
     <motion.button
       type="button"
       aria-pressed={on}
-      aria-label={on ? `Remove ${name} from shortlist` : `Add ${name} to shortlist`}
+      aria-label={on ? `Remove ${name} from saved profiles` : `Add ${name} to saved profiles`}
       title={notice || undefined}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
         const result = toggleShortlist(handle);
-        setNotice(result === "full" ? `Shortlist is full (${SHORTLIST_MAX})` : result === "unavailable" ? "Could not save your shortlist" : "");
+        setNotice(result === "full" ? `Saved profiles are full (${SHORTLIST_MAX})` : result === "unavailable" ? "Couldn’t save your changes" : "");
       }}
       whileTap={reduce ? undefined : { scale: pressScale }}
       className={cn("inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/45 text-paper", className)}

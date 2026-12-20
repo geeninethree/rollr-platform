@@ -194,7 +194,7 @@ export function SendBriefDialog({
     if (inFlight.current) return;
     setError("");
     if (!message.trim()) {
-      setError("Write a short brief.");
+      setError("Tell us what you need.");
       return;
     }
     if (!consent) {
@@ -206,11 +206,11 @@ export function SendBriefDialog({
       return;
     }
     if (budgetMismatch) {
-      setError("This budget is below their starting price, so they won’t be sent this brief.");
+      setError("Your budget is below their starting price. Increase it to send an enquiry.");
       return;
     }
     if (message.trim().length > 4000) {
-      setError("Brief is too long (max 4000 characters).");
+      setError("Keep your event details under 4,000 characters.");
       return;
     }
 
@@ -241,7 +241,7 @@ export function SendBriefDialog({
         return;
       }
       if (!res.ok || !result.ok || !result.id) {
-        setError(result.error || "Could not send brief. Please try again.");
+        setError(result.error || "Couldn’t send your enquiry. Try again.");
         return;
       }
       if (saveForNext) {
@@ -257,7 +257,7 @@ export function SendBriefDialog({
       }
       setSubmittedId(result.id);
     } catch {
-      setError("Could not send brief. Check your connection and try again.");
+      setError("Couldn’t send your enquiry. Check your connection and try again.");
     } finally {
       inFlight.current = false;
       setSubmitting(false);
@@ -296,8 +296,8 @@ export function SendBriefDialog({
                   className="mt-1 text-2xl"
                 >
                   {submittedId
-                    ? "Brief sent"
-                    : `Send brief to ${creator.full_name}`}
+                    ? "Enquiry sent"
+                    : `Send enquiry to ${creator.full_name}`}
                 </h2>
               </div>
               <button
@@ -316,11 +316,11 @@ export function SendBriefDialog({
         {submittedId ? (
           <div className="space-y-4 py-2">
             <p className="text-sm text-muted-foreground">
-              Follow your brief and reply to {firstName} in My briefs.
+              Track your enquiry and reply to {firstName} in My enquiries.
             </p>
             <div className="flex flex-wrap gap-2">
               <Button asChild className="min-h-11">
-                <a href={`/my-briefs/${submittedId}`}>View brief</a>
+                <a href={`/my-briefs/${submittedId}`}>View enquiry</a>
               </Button>
               <Button variant="outline" className="min-h-11" onClick={() => onOpenChange(false)}>
                 Done
@@ -332,7 +332,7 @@ export function SendBriefDialog({
         ) : !verified ? (
           <ClientOnboarding onVerified={finishVerification} />
         ) : (
-          <form ref={briefForm} tabIndex={-1} aria-label="Brief details"
+          <form ref={briefForm} tabIndex={-1} aria-label="Event details"
             onSubmit={(e) => void onSubmit(e)} className="space-y-4">
             {usingSaved && (
               <div className="flex items-start justify-between gap-3 rounded-sm border border-border bg-background/50 px-3 py-2.5 text-sm">
@@ -340,7 +340,7 @@ export function SendBriefDialog({
                   <BookmarkCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
                   <p>
                     <span className="font-medium text-foreground">
-                      Using your saved brief
+                      Using your saved details
                     </span>
                     . Edit any field below — changes can be saved again on submit.
                   </p>
@@ -357,7 +357,7 @@ export function SendBriefDialog({
 
             <div className="space-y-2">
               <p className="text-overline text-muted-foreground">
-                Brief type
+                Event or job type
               </p>
               <div className="flex flex-wrap gap-2">
                 {allowed.map((t) => (
@@ -489,7 +489,7 @@ export function SendBriefDialog({
                   className="text-sm font-medium text-muted-foreground"
                   htmlFor="message"
                 >
-                  Brief
+                  What do you need?
                 </label>
                 <textarea
                   id="message"
@@ -498,7 +498,7 @@ export function SendBriefDialog({
                   maxLength={4000}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Hours, deliverables, venue, links to refs…"
+                  placeholder="Venue, hours, photos or videos needed, links to examples…"
                   className="flex w-full rounded-sm border border-input bg-background/50 px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 />
               </div>
@@ -513,11 +513,10 @@ export function SendBriefDialog({
               />
               <span>
                 <span className="font-medium text-foreground">
-                  Save this brief for next time
+                  Save these details for next time
                 </span>
                 <span className="mt-0.5 block text-sm text-muted-foreground">
-                  Stores name, WhatsApp, email, location, budget, and brief text
-                  on this device only — autofills the next Send brief.
+                  Saves your name, WhatsApp number, email, location, budget and event details on this device for your next enquiry.
                 </span>
               </span>
             </label>
@@ -539,7 +538,7 @@ export function SendBriefDialog({
                 className="mt-0.5 h-4 w-4 accent-[hsl(var(--primary))]"
               />
               <span>
-                Share my name and brief with {firstName}, and my WhatsApp number after they accept.
+                Share my name and event details with {firstName}, and my WhatsApp number after they accept.
               </span>
             </label>
             <a href="/privacy" className="inline-flex min-h-11 items-center text-sm underline underline-offset-2">Privacy</a>
@@ -550,7 +549,7 @@ export function SendBriefDialog({
                 className="h-11 w-full font-semibold sm:w-auto"
                 disabled={submitting || dateBusy || budgetMismatch}
               >
-                {submitting ? "Sending…" : "Send brief"}
+                {submitting ? "Sending…" : "Send enquiry"}
               </Button>
               <Button
                 type="button"

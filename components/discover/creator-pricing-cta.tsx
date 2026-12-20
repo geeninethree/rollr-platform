@@ -35,12 +35,11 @@ export function CreatorPricingCta({
           </p>
           <div>
             <p className="text-sm font-semibold leading-snug tracking-tight text-foreground">
-              Unlimited briefs. Zero commission on every booking.{" "}
+              Unlimited enquiries. Zero commission on every booking.{" "}
               <span className="font-mono text-amber">Listing free for {TRIAL_DAYS} days, then {PLAN_COPY.price}</span>
             </p>
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-              Leads + business kit (quotes, invoices, rate cards). Keep every
-              rupee.
+              Free tools for quotes, invoices and rate cards. Keep everything clients pay you.
             </p>
           </div>
           <ul className="space-y-1.5 text-sm text-muted-foreground">
@@ -50,7 +49,7 @@ export function CreatorPricingCta({
             </li>
             <li className="inline-flex w-full items-center gap-1.5">
               <MessageSquare className="h-3 w-3 shrink-0 text-primary" />
-              Unlimited client briefs
+              Unlimited client enquiries
             </li>
             <li className="inline-flex w-full items-center gap-1.5">
               <Briefcase className="h-3 w-3 shrink-0 text-primary" />
@@ -76,7 +75,7 @@ export function CreatorPricingCta({
               href="/tools"
               className="text-center text-sm font-medium text-primary hover:underline"
             >
-              Preview business kit →
+              Preview free tools →
             </Link>
           </div>
         </div>
@@ -98,7 +97,7 @@ export function CreatorPricingCta({
             For photographers &amp; editors
           </p>
           <p className="mt-1 text-lg font-semibold">
-            Unlimited briefs. Zero commission on every booking.{" "}
+            Unlimited enquiries. Zero commission on every booking.{" "}
             <span className="font-mono text-amber">Listing free for {TRIAL_DAYS} days, then {PLAN_COPY.price}</span>
           </p>
         </div>

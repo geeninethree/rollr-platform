@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     creator.tagline,
     creator.sub_regions.slice(0, 2).join(", ") || cities,
     price > 0 ? `Starts from ${formatPriceInr(price)}` : null,
-    acceptingBriefs ? "Send a brief on ROLLR." : NOT_TAKING_BOOKINGS,
+    acceptingBriefs ? "Send an enquiry on ROLLR." : NOT_TAKING_BOOKINGS,
   ]
     .filter(Boolean)
     .join(" · ");

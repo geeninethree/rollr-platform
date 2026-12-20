@@ -20,9 +20,9 @@ const publicPages = new Set(["/", "/tools", "/list", "/start", "/job-board", "/i
 function starterPrompts(pathname: string) {
   const [first, second] = CITIES.map(({ name }) => name);
   const faq = ["How does WhatsApp privacy work?", "List my work"];
-  if (creatorPages.includes(pathname)) return ["What tools are in the Business Kit?", "What’s the commission?", ...faq];
+  if (creatorPages.includes(pathname)) return ["What free tools can I use?", "What’s the commission?", ...faq];
   if (pathname === "/videographers") return [`${second} videographer for reels`, `${first} concert videographer under ₹50k`, ...faq];
-  if (pathname === "/editors") return [`${first} editor for reels under ₹25k`, `${second} editor for colour grading`, ...faq];
+  if (pathname === "/editors") return [`${first} editor for reels under ₹25k`, `${second} editor for wedding videos`, ...faq];
   return [`${first} wedding photographer under ₹50k`, pathname === "/photographers" ? `${second} corporate event shoot` : `${second} videographer for reels`, ...faq];
 }
 
@@ -93,7 +93,7 @@ function ConciergeChat({ pathname, profile }: { pathname: string; profile: boole
         className="bg-card" header={
           <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3 sm:px-6">
             <h2 id={id} className="text-2xl font-bold">Ask ROLLR</h2>
-            <button type="button" aria-label="Close concierge" onClick={() => setOpen(false)}
+            <button type="button" aria-label="Close Ask ROLLR" onClick={() => setOpen(false)}
               className="grid size-11 shrink-0 place-items-center rounded-md border border-line hover:border-amber hover:text-amber">
               <X size={20} aria-hidden />
             </button>
@@ -102,7 +102,7 @@ function ConciergeChat({ pathname, profile }: { pathname: string; profile: boole
         <div id={id + "-panel"} ref={thread} onClick={(event) => {
           if ((event.target as HTMLElement).closest("a")) setOpen(false);
         }} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6">
-          <p className="text-paper-dim">Find creators, prepare a brief or ask how ROLLR works.</p>
+          <p className="text-paper-dim">Find a photographer, videographer or editor, or ask how ROLLR works.</p>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Suggested questions">
             {starterPrompts(pathname).map((starter) => (
               <button key={starter} type="button" aria-disabled={pending || undefined} onClick={() => void ask(starter)}
@@ -111,7 +111,7 @@ function ConciergeChat({ pathname, profile }: { pathname: string; profile: boole
               </button>
             ))}
           </div>
-          <div className="space-y-4 [overflow-wrap:anywhere]" role="log" aria-label="Concierge conversation" aria-live="polite">
+          <div className="space-y-4 [overflow-wrap:anywhere]" role="log" aria-label="Ask ROLLR conversation" aria-live="polite">
             {exchanges.map(({ prompt: question, reply, failed }, index) => (
               <div key={index} className="space-y-3 border-t border-line pt-3">
                 <p className="ml-auto w-fit max-w-full rounded-xl bg-ink px-3 py-2 text-paper">
@@ -119,7 +119,7 @@ function ConciergeChat({ pathname, profile }: { pathname: string; profile: boole
                 </p>
                 {reply && <Reply reply={reply} />}
                 {failed && (
-                  <p>Search is temporarily unavailable. <Link href={fallback} className="text-primary underline underline-offset-4">Pre-fill a brief</Link>.</p>
+                  <p>Search is temporarily unavailable. <Link href={fallback} className="text-primary underline underline-offset-4">Start an enquiry</Link>.</p>
                 )}
               </div>
             ))}
@@ -129,7 +129,7 @@ function ConciergeChat({ pathname, profile }: { pathname: string; profile: boole
         <form className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] gap-2 border-t border-line px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-6"
           onSubmit={(event) => { event.preventDefault(); void ask(prompt); }}>
           <input type="text" value={prompt} onChange={(event) => setPrompt(event.target.value)} maxLength={600}
-            aria-label="Ask a question" placeholder="Ask about a creator or a brief"
+            aria-label="Ask a question" placeholder="Ask about a booking or how ROLLR works"
             className="min-h-11 min-w-0 rounded-md border border-line bg-ink px-3 text-base text-paper placeholder:text-paper-dim" />
           <button type="submit" aria-label="Send question" aria-disabled={pending || !prompt.trim()}
             className="grid min-h-11 min-w-11 place-items-center rounded-md bg-amber text-ink aria-disabled:opacity-60">
@@ -146,7 +146,7 @@ function Reply({ reply }: { reply: ConciergeReply }) {
     <div className="space-y-3">
       <p className="text-paper">{reply.text}</p>
       {Boolean(reply.cards?.length) && (
-        <ul className="divide-y divide-line border-y border-line" aria-label="Matching creators">
+        <ul className="divide-y divide-line border-y border-line" aria-label="Matching profiles">
           {reply.cards?.map(({ name, photo, craft, city, price, href, briefHref }) => (
             <li key={href} className="grid min-w-0 grid-cols-[68px_minmax(0,1fr)] items-start gap-3 py-3 sm:grid-cols-[80px_minmax(0,1fr)]">
               <Link href={href} aria-label={`View ${name}’s profile`}
@@ -160,7 +160,7 @@ function Reply({ reply }: { reply: ConciergeReply }) {
                 <p className="editorial-meta capitalize">{[craft, city].filter(Boolean).join(" · ")}</p>
                 <p className="editorial-meta mt-1 text-primary">{price}</p>
                 <Link href={briefHref} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">
-                  Start brief with {name}
+                  Send an enquiry to {name}
                 </Link>
               </div>
             </li>

@@ -74,14 +74,13 @@ export function ReferralPanel({ userId }: { userId: string }) {
       <CardHeader className="pb-2">
         <CardTitle className="flex flex-wrap items-center gap-2 text-base">
           <Gift className="h-4 w-4 shrink-0 text-muted-foreground" />
-          Refer creators
+          Invite freelancers
           <span className="rounded-full border border-line bg-card px-2 py-0.5 text-base font-semibold uppercase tracking-wide text-paper">
             Coming soon
           </span>
         </CardTitle>
         <p className="text-base leading-relaxed text-muted-foreground">
-          Invite link is ready to share. Cashback (₹{REFERRAL_CASHBACK_INR} when
-          a referred creator publishes) is not paid out during alpha.
+          Invite link is ready to share. Cashback (₹{REFERRAL_CASHBACK_INR} when someone you invite publishes their profile) is on hold during the early release.
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -109,11 +108,11 @@ export function ReferralPanel({ userId }: { userId: string }) {
                 url={inviteUrl}
                 label="Copy invite link"
                 shareTitle="Join ROLLR"
-                shareText={`List on ROLLR as a Mumbai creator — use my invite.`}
+                shareText={`Use my invite to list your work on ROLLR.`}
               />
             ) : (
               <p className="text-base text-muted-foreground">
-                Invite sharing disabled until referrals go live.
+                You can share invites once referrals open.
               </p>
             )}
           </div>
@@ -136,7 +135,7 @@ export function ReferralPanel({ userId }: { userId: string }) {
           </div>
         </div>
         <p className="text-base text-muted-foreground">
-          *Display only during alpha — not redeemable yet.
+          *You can see your rewards here. You can’t redeem them yet.
         </p>
 
         {rewards.length > 0 && (

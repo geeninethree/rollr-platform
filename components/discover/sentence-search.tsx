@@ -131,7 +131,7 @@ export function SentenceSearch({ category, styles, filters, onChange, onClear, r
               {loading ? "Loading…" : `${resultCount} ${resultCount === 1 ? category.singular : category.label.toLowerCase()}`}
             </span>
             <span>
-              <span className="whitespace-nowrap text-primary">0% commission</span> {"\u00B7"} pay creators directly
+              <span className="whitespace-nowrap text-primary">0% commission</span> {"\u00B7"} pay them directly
             </span>
           </div>
           {active && (

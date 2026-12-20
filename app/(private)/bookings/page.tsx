@@ -106,7 +106,7 @@ export default function BookingsPage() {
         <div className="flex flex-wrap items-end justify-between gap-5 border-b border-line pb-6">
           <div className="space-y-2">
             <p className="editorial-meta font-medium uppercase tracking-[0.14em] text-primary">
-              Creator tools
+              Free tools
             </p>
             <h1 className="editorial-title">
               Booking confirmations
@@ -130,7 +130,7 @@ export default function BookingsPage() {
         {accepted.length > 0 && (
           <Card>
             <CardHeader>
-              <CardTitle className="font-condensed text-2xl font-extrabold uppercase text-paper">From briefs</CardTitle>
+              <CardTitle className="font-condensed text-2xl font-extrabold uppercase text-paper">From enquiries</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               {accepted.slice(0, 6).map((inq) => (
@@ -156,7 +156,7 @@ export default function BookingsPage() {
                       {inq.category} · {inq.event_date || "date TBD"}
                     </span>
                   </span>
-                  <span className="text-base text-primary">Prefill →</span>
+                  <span className="text-base text-primary">Use details →</span>
                 </button>
               ))}
             </CardContent>

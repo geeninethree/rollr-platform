@@ -28,7 +28,7 @@ export function shareDocWhatsAppUrl(input: {
   const hi = input.clientName?.trim()
     ? `Hi ${input.clientName.trim()},`
     : "Hi,";
-  const who = input.creatorName?.trim() || "your creator";
+  const who = input.creatorName?.trim() || "your freelancer";
   const num = input.docNumber ? ` ${input.docNumber}` : "";
   const amount =
     typeof input.amount === "number" && input.amount > 0

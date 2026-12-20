@@ -29,7 +29,7 @@ export function ShortlistBar() {
         >
           <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider">
             <Heart className="h-4 w-4 fill-grease text-grease" />
-            Shortlist {s.handles.length}/{SHORTLIST_MAX}
+            Saved {s.handles.length}/{SHORTLIST_MAX}
           </span>
           <a href={href} className="flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-bold text-primary-foreground motion-safe:active:scale-[0.97]">
             Share with family

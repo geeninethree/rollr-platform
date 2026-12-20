@@ -9,19 +9,16 @@ export default function PrivacyPage() {
   return (
     <LegalShell title="Privacy Policy" updated="9 August 2026">
       <p>
-        This policy explains what data ROLLR collects and how we use it. We aim
-        to keep creator phone numbers private and only share client WhatsApp
-        after a creator accepts a brief.
+        This policy explains what data ROLLR collects and how we use it. Freelancers’ phone numbers stay private. We share the client’s WhatsApp number with the freelancer only after they accept the enquiry.
       </p>
 
       <h2>1. Data we collect</h2>
       <ul>
         <li>
-          <strong>Account data:</strong> name, email, role (client/creator/recruiter),
-          optional phone, avatar.
+          <strong>Account data:</strong> name, email, account type (client, freelancer or recruiter), optional phone number and profile photo.
         </li>
         <li>
-          <strong>Creator listing:</strong> bio, areas, categories, package
+          <strong>Freelancer listing:</strong> bio, areas, categories, package
           prices, portfolio images/links, cover, listing status.
         </li>
         <li>
@@ -29,7 +26,7 @@ export default function PrivacyPage() {
           you register interest.
         </li>
         <li>
-          <strong>Briefs / inquiries:</strong> client name, WhatsApp, email,
+          <strong>Enquiries:</strong> client name, WhatsApp, email,
           event details, message, status.
         </li>
         <li>
@@ -40,21 +37,19 @@ export default function PrivacyPage() {
 
       <h2>2. How we use data</h2>
       <ul>
-        <li>Operate the directory and creator portfolios</li>
-        <li>Deliver briefs to the right creator and enable WhatsApp after accept</li>
-        <li>Review waitlist signups and contact interested creators</li>
+        <li>Run the directory and show freelancers’ work</li>
+        <li>Send enquiries to the right freelancer and share the client’s WhatsApp number after acceptance</li>
+        <li>Review waitlist signups and contact interested freelancers</li>
         <li>Improve product reliability and prevent abuse</li>
       </ul>
 
       <h2>3. Sharing</h2>
       <ul>
         <li>
-          <strong>Public:</strong> published creator profiles (name, portfolio,
-          rates, areas) are visible to anyone on the site.
+          <strong>Public:</strong> published profiles (name, work, rates and service areas) are visible to anyone on the site.
         </li>
         <li>
-          <strong>Creators:</strong> receive client brief details and can open WhatsApp to the client after
-          accepting. ROLLR keeps the creator’s number private.
+          <strong>Freelancers:</strong> get the event details and can message the client on WhatsApp after accepting. ROLLR keeps the freelancer’s number private.
         </li>
         <li>
           <strong>Processors:</strong> Supabase (database/auth/storage), Vercel
@@ -91,8 +86,7 @@ export default function PrivacyPage() {
 
       <h2>8. Contact</h2>
       <p>
-        Privacy requests: contact the ROLLR team via the channel you already use
-        for alpha onboarding.
+        To make a privacy request, use the contact details you used to join ROLLR.
       </p>
     </LegalShell>
   );

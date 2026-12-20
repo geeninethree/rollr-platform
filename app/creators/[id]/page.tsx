@@ -28,7 +28,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: Pick<PageProps, "params">) {
   const { id } = await params;
   const creator = await loadCreator(id);
-  if (!creator) return { title: "Creator" };
+  if (!creator) return { title: "ROLLR profile" };
   return {
     title: creator.full_name,
     description: creator.bio ?? creator.tagline,

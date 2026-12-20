@@ -26,12 +26,12 @@ export async function notifyNewBrief(svc: Svc, inquiryId: string) {
     .single();
   if (!inq) return { ok: false, error: "not found" };
   const { data: to } = await svc.rpc("creator_notify_email", { p_creator_id: inq.creator_id });
-  if (!to) return { ok: false, skipped: true, error: "no creator email" };
+  if (!to) return { ok: false, skipped: true, error: "No email address for this listing" };
   const site = getEmailSiteUrl();
   const mail = briefNotifyEmail({
-    creatorName: inq.creator_name || "Creator",
+    creatorName: inq.creator_name || "Freelancer",
     clientName: inq.client_name,
-    category: inq.category || "Brief",
+    category: inq.category || "Enquiry",
     location: inq.location,
     eventDate: inq.event_date || undefined,
     message: String(inq.message || "").slice(0, 4000),
@@ -41,10 +41,10 @@ export async function notifyNewBrief(svc: Svc, inquiryId: string) {
   const admins = getNotifyAdminEmails().filter((a) => a.toLowerCase() !== String(to).toLowerCase());
   if (admins.length && !result.skipped) {
     const a = briefAdminCopyEmail({
-      creatorName: inq.creator_name || "Creator",
+      creatorName: inq.creator_name || "Freelancer",
       creatorEmail: to as string,
       clientName: inq.client_name,
-      category: inq.category || "Brief",
+      category: inq.category || "Enquiry",
       location: inq.location,
       message: String(inq.message || "").slice(0, 4000),
       inboxUrl: `${site}/inbox`,
@@ -66,7 +66,7 @@ export async function notifyThreadMessage(input: {
   const text = `${input.fromName}: ${input.preview}\n\nReply: ${input.url}\n\n— ROLLR`;
   const html = emailShell({
     preheader: input.preview.slice(0, 90),
-    eyebrow: "Brief thread",
+    eyebrow: "Enquiry messages",
     title: `${input.fromName} replied`,
     bodyHtml: `<p style="margin:0 0 12px">${input.preview
       .replace(/&/g, "&amp;")

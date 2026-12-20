@@ -211,7 +211,7 @@ export default function SupabaseSetupPage() {
               <code className="text-primary">
                 supabase/migrations/00007_waitlist_and_inquiries.sql
               </code>{" "}
-              — waitlist store + client briefs (inbox / WhatsApp)
+              — stores waitlist signups and client enquiries (Inbox and WhatsApp)
             </li>
             <li>
               <code className="text-primary">
@@ -253,8 +253,7 @@ export default function SupabaseSetupPage() {
               <code className="text-primary">
                 supabase/migrations/00014_security_hardening.sql
               </code>{" "}
-              — published-only listings, brief/waitlist rate
-              limits
+              — shows published listings and limits enquiry and waitlist requests
             </li>
             <li>
               <code className="text-primary">
@@ -276,9 +275,7 @@ export default function SupabaseSetupPage() {
             <li>
               Optional email:{" "}
               <code className="text-primary">RESEND_API_KEY</code> +{" "}
-              <code className="text-primary">EMAIL_FROM</code> — briefs →
-              creators, waitlist → admin inbox. Without keys, both are silent
-              no-ops.
+              <code className="text-primary">EMAIL_FROM</code> — sends enquiries to listing owners and waitlist signups to the admin inbox. Emails need a sender and API key.
             </li>
           </ul>
         </div>

@@ -6,10 +6,10 @@ import { EditorialReveal } from "@/components/ui/editorial-reveal";
 
 const groups = [
   { title: "Directory", links: [...DIRECTORY_CATEGORIES, { href: "/job-board", label: "Job board" }] },
-  { title: "Creators", links: [
+  { title: "List your work", links: [
     { href: "/list", label: "List your work" },
-    { href: "/guides/creators", label: "Creator guide" },
-    { href: "/tools", label: "Business kit" },
+    { href: "/guides/creators", label: "Guide to listing your work" },
+    { href: "/tools", label: "Free tools" },
   ] },
   { title: "Information", links: [
     { href: "/guides/clients", label: "Client guide" },

@@ -3,7 +3,7 @@ import { LegalShell } from "@/components/legal/legal-shell";
 
 export const metadata = {
   title: "Terms of Service",
-  description: "ROLLR terms of service for clients and creators.",
+  description: "ROLLR terms of service for clients, photographers, videographers and editors.",
 };
 
 export default function TermsPage() {
@@ -20,15 +20,13 @@ export default function TermsPage() {
       <ul>
         <li>
           ROLLR is a <strong>discovery and messaging facilitation</strong>{" "}
-          service. We list creator portfolios and help clients send briefs.
+          service. We list photographers, videographers and editors and help clients send enquiries.
         </li>
         <li>
-          We are <strong>not</strong> a party to any shoot, edit, or booking
-          contract between client and creator.
+          We are <strong>not</strong> a party to any contract for photography, video, editing or bookings between the client and freelancer.
         </li>
         <li>
-          Payment for creative work happens <strong>directly</strong> between
-          client and creator. ROLLR does not currently process job payments.
+          Payment for creative work happens <strong>directly</strong> between the client and freelancer. ROLLR does not currently process payments for jobs.
         </li>
         <li>
           Platform listing fees are separate from
@@ -44,37 +42,34 @@ export default function TermsPage() {
           login credentials secure.
         </li>
         <li>
-          Creators must only list services they can lawfully deliver and only
-          use portfolio work they have rights to display.
+          Freelancers can only list services they can legally provide and show work they have the right to share.
         </li>
       </ul>
 
-      <h2>3. Creator listings</h2>
+      <h2>3. Freelancer listings</h2>
       <ul>
         <li>
           Published listings appear in the directory during the trial or a paid
           period. After that, direct links still open the portfolio and new
-          briefs are paused. You can update or unpublish via Portfolio.
+          enquiries are paused. You can update or unpublish via Portfolio.
         </li>
         <li>
           We may remove listings that are spam, misleading, infringing,
           illegal, or harmful without notice.
         </li>
         <li>
-          During alpha, self-publish may be available; we may later require
-          manual review before publish.
+          While ROLLR is in early access, you may be able to publish your own listing.
+          We may ask to review listings before they go live in future.
         </li>
       </ul>
 
-      <h2>4. Briefs &amp; WhatsApp</h2>
+      <h2>4. Enquiries &amp; WhatsApp</h2>
       <ul>
         <li>
-          Clients submit briefs including a WhatsApp number. Creator numbers are
-          not shown publicly by design.
+          Clients include their WhatsApp number when they send an enquiry. Freelancers’ numbers stay private.
         </li>
         <li>
-          When a creator accepts a brief, they may open WhatsApp to the client.
-          Further negotiation is off-platform.
+          After accepting an enquiry, the freelancer can message the client on WhatsApp. They discuss the booking directly.
         </li>
         <li>
           Do not use ROLLR to spam, harass, or share others&apos; contact details
@@ -106,10 +101,7 @@ export default function TermsPage() {
 
       <h2>7. Disclaimers</h2>
       <p>
-        The platform is provided <strong>“as is”</strong> during alpha. We do
-        not guarantee uninterrupted uptime, lead volume, or quality of any
-        creator&apos;s work. Disputes over shoots/edits are between client and
-        creator.
+        The platform is provided <strong>“as is”</strong> during the early release. We do not guarantee that the site will always be available, how many enquiries you’ll get or the quality of a freelancer’s work. Clients and freelancers handle disputes about the work directly.
       </p>
 
       <h2>8. Limitation of liability</h2>
@@ -130,7 +122,7 @@ export default function TermsPage() {
       <h2>10. Contact</h2>
       <p>
         Questions: use the contact method listed on the live site or the email
-        you used to communicate with the ROLLR team during alpha.
+        you used to contact the ROLLR team during early access.
       </p>
     </LegalShell>
   );

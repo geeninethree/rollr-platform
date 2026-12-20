@@ -61,7 +61,7 @@ function CategoryResults({ category, live, error, initial, styles }: {
       <section
         id="directory-results"
         className="space-y-6"
-        aria-label={`${category.label} contact sheet`}
+        aria-label={`${category.label} on ROLLR`}
       >
         {error && (
           <p className="border border-destructive/50 px-4 py-3 text-sm text-foreground/85">
@@ -97,7 +97,7 @@ function CategoryResults({ category, live, error, initial, styles }: {
       <section aria-labelledby="directory-listing-title" className="border-y border-line bg-card px-5 py-6 sm:px-8 lg:p-10">
         <div className="grid gap-5 pb-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
           <div>
-            <p className="editorial-meta mb-2 uppercase text-primary">For creators</p>
+            <p className="editorial-meta mb-2 uppercase text-primary">For freelancers</p>
             <h2 id="directory-listing-title" className="editorial-title text-balance">Work in {listingCities}?</h2>
           </div>
           <Link href="/list" className="editorial-action bg-primary text-primary-foreground hover:bg-primary/90">
@@ -115,7 +115,7 @@ function CategoryResults({ category, live, error, initial, styles }: {
           </div>
           <div className="py-3 sm:pl-4">
             <dt className="font-bold">Your number stays private</dt>
-            <dd className="mt-1 text-muted-foreground">Clients brief you first.</dd>
+            <dd className="mt-1 text-muted-foreground">Clients share their event details first.</dd>
           </div>
         </dl>
       </section>

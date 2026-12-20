@@ -92,7 +92,7 @@ export async function POST(req: Request) {
     if (rpcError) {
       console.warn("[notify/listing] rpc", rpcError.code);
       return NextResponse.json(
-        { ok: false, error: "Could not resolve creator contact" },
+        { ok: false, error: "Could not find contact details for this listing." },
         { status: 500 }
       );
     }
@@ -100,7 +100,7 @@ export async function POST(req: Request) {
     if (typeof to !== "string" || !to || /@(?:phone\.rollr\.invalid|unknown\.local)$/i.test(to)) {
       return NextResponse.json({
         ok: false,
-        error: "Creator email not found",
+        error: "No email address found for this listing.",
         skipped: true,
       });
     }

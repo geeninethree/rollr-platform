@@ -60,7 +60,7 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     full_name: "Priya Shah",
     avatar_url: img("photo-1494790108377-be9c29b29330", 200),
     tagline: "Nightclub & event stills",
-    bio: "Low-light specialist for clubs and late nights across Bandra–Andheri. Fast selects for guestlist and brand recaps.",
+    bio: "Low-light specialist for clubs and late nights across Bandra–Andheri. Quick photo delivery for guests and brands.",
     starting_price: 12000,
     cities: ["Mumbai"],
     sub_regions: ["Bandra", "Andheri", "Powai"],
@@ -80,11 +80,11 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     shoot_media: ["photo"],
     edit_tagline: "Event recaps & vertical reels",
     edit_bio:
-      "Fast nightclub and concert recaps. Selects, light grade, and vertical cuts for Instagram the next morning.",
+      "Nightclub and concert highlights. Get edited photos and Instagram videos the next morning.",
     edit_starting_price: 6000,
     edit_specialties: ["Reels / vertical", "Same-day teaser"],
     edit_softwares: ["Lightroom", "Premiere Pro", "CapCut"],
-    turnaround_label: "Selects overnight · Reels 24–48h",
+    turnaround_label: "Selected photos overnight · Reels in 1–2 days",
     edit_portfolio: [
       img("photo-1514525253161-7a46d19cd819"),
       img("photo-1514525253161-7a46d19cd819"),
@@ -142,11 +142,11 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     shoot_media: ["photo"],
     edit_tagline: "Colour & fashion film polish",
     edit_bio:
-      "Lookbook selects, grade, and short brand films. Comfortable taking client footage or finishing her own shoots.",
+      "Fashion photos, colour editing and short videos for brands. She edits your footage or her own.",
     edit_starting_price: 9000,
     edit_specialties: ["Colour grade", "Product polish", "Reels / vertical"],
     edit_softwares: ["DaVinci Resolve", "Photoshop"],
-    turnaround_label: "Selects 3–5 days · Film 1–2 weeks",
+    turnaround_label: "Selected photos in 3–5 days · Video in 1–2 weeks",
     edit_portfolio: [
       img("photo-1515886657613-9f3515b0c78f"),
       img("photo-1509631179647-0177331693ae"),
@@ -204,11 +204,11 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     shoot_media: ["video"],
     edit_tagline: "Live cuts & multi-cam sync",
     edit_bio:
-      "Multi-cam concert edits, social cuts, and festival docs. Works remote for bands and venues across Mumbai.",
+      "I edit concert footage from multiple cameras, social media clips and festival videos for bands and venues across Mumbai.",
     edit_starting_price: 7000,
     edit_specialties: ["Multi-cam edit", "Reels / vertical"],
     edit_softwares: ["Premiere Pro", "After Effects"],
-    turnaround_label: "Social cuts 24h · Full set 1 week",
+    turnaround_label: "Social media clips in 1 day · Full set in 1 week",
     edit_portfolio: [
       img("photo-1501386761578-eac5c94b800a"),
       img("photo-1429962714451-bb934ecdc4ec"),
@@ -241,7 +241,7 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     shoot_media: ["photo", "video"],
     edit_tagline: "Film-inspired wedding galleries",
     edit_bio:
-      "Culling, film-inspired grade, and album-ready selects. Also finishes other photographers' wedding cards on request.",
+      "I pick and edit photos for wedding albums, including work from other photographers.",
     edit_starting_price: 10000,
     edit_specialties: ["Wedding film", "Colour grade"],
     edit_softwares: ["Lightroom", "Capture One"],
@@ -303,7 +303,7 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     service_modes: ["edit"],
     edit_tagline: "Full post for wedding & brand film",
     edit_bio:
-      "Edit-only. Multi-cam wedding films, corporate highlights, and colour finishing. Remote handover via Drive/Frame.io.",
+      "I edit wedding videos and company event highlights, and adjust video colours. Send me your footage online.",
     edit_starting_price: 15000,
     edit_specialties: [
       "Wedding film",
@@ -324,7 +324,7 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     profile_id: "p10",
     full_name: "Naina Joshi",
     avatar_url: img("photo-1487412720507-e7ab37603c6f", 200),
-    tagline: "Reels editor for creators & F&B",
+    tagline: "I edit reels for social media and food businesses",
     bio: "Vertical-first editor for Mumbai F&B and personal brands. Hooks, captions, and platform-ready exports.",
     starting_price: 0,
     cities: ["Mumbai"],
@@ -445,7 +445,7 @@ const MOCK_CV: Record<string, CreatorCV> = {
       { year: 2023, title: "Festival season", detail: "NH7 side stages, brand activations" },
     ],
     clients: ["Bacardi", "Antisocial", "Kitty Su"],
-    delivery_promise: "Same-night selects. Full set in 48 hours.",
+    delivery_promise: "Selected photos the same night. Full set in two days.",
   },
 };
 
@@ -569,7 +569,7 @@ export const MOCK_JOBS: JobBrief[] = [
     id: "j3",
     title: "Corporate summit multi-cam (full day)",
     description:
-      "Full-day conference near BKC. Keynotes, panels, and a highlight reel. Prefer creators with a corporate showreel.",
+      "Full-day conference near BKC. Please cover the talks and panels, and make a highlight reel. Please share a sample from a company event.",
     location: "Worli",
     event_date: "2026-08-28",
     category: "Corporate",

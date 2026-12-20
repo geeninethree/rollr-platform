@@ -16,7 +16,7 @@ export function InstallOnPhoneBand() {
           </p>
           <p className="text-base leading-relaxed text-paper-dim">
             Add to Home Screen on iPhone (Safari) or Android (Chrome) — no App
-            Store download. One tap to inbox, briefs, and tools.
+            Store download. One tap to inbox, enquiries, and tools.
           </p>
         </div>
       </div>

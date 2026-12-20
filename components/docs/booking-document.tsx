@@ -14,7 +14,7 @@ export function BookingDocument({ booking }: { booking: Booking }) {
       <div className="mt-8 grid gap-8 sm:grid-cols-2">
         <div>
           <p className="font-mono text-xs font-semibold uppercase tracking-wide text-paper-dim print:text-ink">
-            Creator
+            Freelancer
           </p>
           <p className="mt-2 text-sm font-semibold">{booking.creator_name}</p>
           {booking.creator_email && (

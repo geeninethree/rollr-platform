@@ -32,7 +32,7 @@ export function deliveryPromise(c: CreatorCardModel) {
   return (
     c.cv?.delivery_promise ||
     c.turnaround_label ||
-    "Delivery timeline agreed in the brief."
+    "Agree on a delivery date when you book."
   );
 }
 
@@ -47,19 +47,19 @@ export function faqFor(c: CreatorCardModel) {
   return [
     {
       q: `How do I book ${first}?`,
-      a: "Send a brief with your date and what you need. If they can take it, they’ll contact you on WhatsApp.",
+      a: "Send your date and what you need. If they accept your enquiry, they’ll message you on WhatsApp.",
     },
     {
       q: "Does ROLLR take a cut?",
-      a: "No. 0% commission. You agree the final price and pay the creator directly.",
+      a: "No. ROLLR takes 0% commission. Agree on a price and pay them directly.",
     },
     {
       q: "Do they travel for work?",
-      a: `${first} works in ${c.sub_regions.slice(0, 3).join(", ") || c.cities.join(", ")}. Add the location to your brief for a travel quote.`,
+      a: `${first} works in ${c.sub_regions.slice(0, 3).join(", ") || c.cities.join(", ")}. Include the location in your enquiry so they can quote for travel.`,
     },
     {
       q: "How are reviews verified?",
-      a: "Only the client who sent the brief can leave a review. They can do it in their brief after they confirm the booking happened.",
+      a: "Clients can leave a review from their enquiry once they confirm the booking.",
     },
   ];
 }

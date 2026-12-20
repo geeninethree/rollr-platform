@@ -42,7 +42,7 @@ export async function briefActor(req: Request, side: BriefSide) {
   const svc = getServiceSupabase();
   const verified = side === "client" || !svc ? await readVerifiedPhone(req) : null;
   if (!svc) {
-    if (!DEMO_DATA) return { error: briefJson({ error: "Briefs are unavailable." }, 503) } as const;
+    if (!DEMO_DATA) return { error: briefJson({ error: "Enquiries are unavailable." }, 503) } as const;
     if (!verified) return { error: briefJson({ error: "Verify your WhatsApp to continue." }, 401) } as const;
     return { svc: null, phone: verified.phone, listingIds: [] as string[], userId: null } as const;
   }

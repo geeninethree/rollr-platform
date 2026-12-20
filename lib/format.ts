@@ -91,8 +91,8 @@ export function creatorToClientWhatsAppUrl(input: {
   const text = [
     `Hi ${input.clientName},`,
     `This is ${input.creatorName} on ROLLR.`,
-    `I've accepted your ${briefTypeLabel(input.briefType).toLowerCase()} brief${when}${where}.`,
-    `Happy to discuss scope, timing, and deliverables here.`,
+    `I've accepted your ${briefTypeLabel(input.briefType).toLowerCase()} enquiry${when}${where}.`,
+    `Happy to talk about what you need, timings and what’s included.`,
   ].join(" ");
 
   return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
