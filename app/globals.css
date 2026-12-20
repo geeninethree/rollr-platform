@@ -357,7 +357,7 @@ body:has(.shortlist-bar) #main-content { padding-bottom: 78px; }
 }
 
 @media (min-width: 1024px) {
-  .home-cover-copy .cover-title { font-size: min(15cqi, 7rem); }
+  .home-cover-copy .cover-title { font-size: min(14cqi, 7rem); white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

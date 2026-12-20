@@ -72,7 +72,7 @@ export function FramePreview({
   return (
     <figure className={cn("min-w-0", showcase && "lg:contents")}>
       <div
-        className={cn("media-frame group rounded-xl bg-card", aspect, showcase && "lg:col-start-5 lg:col-span-8 lg:row-start-1")}
+        className={cn("media-frame group rounded-xl bg-card", aspect, showcase && "lg:col-start-6 lg:col-span-7 lg:row-start-1")}
         onPointerEnter={(event) => {
           if (showcase || !multiple || reduce || event.pointerType !== "mouse" ||
               !matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
@@ -151,14 +151,14 @@ export function FramePreview({
         )}
       </div>
       {showcase && frame && (
-        <figcaption className="mt-2 flex min-h-8 flex-wrap items-center gap-x-2 editorial-meta lg:col-start-5 lg:col-span-8 lg:row-start-2" aria-live="polite">
+        <figcaption className="mt-2 flex min-h-8 flex-wrap items-center gap-x-2 editorial-meta lg:col-start-6 lg:col-span-7 lg:row-start-2" aria-live="polite">
           <span className="text-primary">{String(current + 1).padStart(2, "0")} / {String(frames.length).padStart(2, "0")}</span>
           {frame.href ? <Link href={frame.href} className="underline-offset-4 hover:text-primary hover:underline">{frame.caption}</Link> : frame.caption}
         </figcaption>
       )}
       {multiple && (
         <div role="group" aria-label={showcase ? "Showcase frames" : "Portfolio frames"}
-          className={showcase ? "no-scrollbar flex snap-x gap-2 overflow-x-auto px-1 py-1 lg:col-start-5 lg:col-span-8 lg:row-start-3" : "flex flex-wrap border-b border-line"}>
+          className={showcase ? "no-scrollbar flex snap-x gap-2 overflow-x-auto px-1 py-1 lg:col-start-6 lg:col-span-7 lg:row-start-3" : "flex flex-wrap border-b border-line"}>
           {frames.map(({ src, caption }, index) => (
             <button key={src} type="button"
               aria-label={showcase ? `Frame ${index + 1}, ${caption}` : `Frame ${index + 1} of ${frames.length}`}

@@ -14,7 +14,7 @@ export function HomeHeroMedia({ frames }: { frames: PreviewFrame[] }) {
     <div className="min-w-0 lg:contents">
       <FramePreview frames={frames}
         aspect="aspect-[4/3] lg:aspect-[16/10] lg:max-h-[620px]"
-        sizes="(min-width: 1440px) 900px, (min-width: 1024px) 65vw, 92vw"
+        sizes="(min-width: 1440px) 768px, (min-width: 1024px) calc(58.333vw - 73px), 92vw"
         imageMotion={{ y, scale }} showcase priority />
     </div>
   );

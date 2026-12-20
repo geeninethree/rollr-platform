@@ -53,7 +53,7 @@ spacing: 4px base; major spreads 40px on phones and 56px on desktop
 
 ## Editorial grid and type
 
-The public canvas is at most 1440px wide. Use 20px phone margins, 24px tablet margins and 48px desktop margins. Desktop spreads use 12 columns and 24px gutters. The home cover uses an eight-column photo stage with a solid ink title backing over its left edge. On desktop, the first three directory results use a 6/3/3 spread before the standard three-column grid. Phones use a single-column directory.
+The public canvas is at most 1440px wide. Use 20px phone margins, 24px tablet margins and 48px desktop margins. Desktop spreads use 12 columns and 24px gutters. The desktop home cover uses five columns for copy and seven for the photo, caption and thumbnails, with a 40px gutter. On desktop, the first three directory results use a 6/3/3 spread before the standard three-column grid. Phones use a single-column directory.
 
 | Role | Desktop | 390px phone |
 |---|---|---|

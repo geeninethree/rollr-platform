@@ -70,28 +70,26 @@ export function HomeView({ creators }: { creators: CreatorCardModel[] }) {
 
   return (
     <>
-      <section className="editorial-shell grid items-center gap-4 pb-7 pt-8 lg:grid-cols-12 lg:gap-x-6 lg:gap-y-1 lg:py-10">
-        <div className="relative z-10 min-w-0 lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:self-center">
-          <div className="home-cover-copy min-w-0 [container-type:inline-size] lg:rounded-xl lg:bg-background lg:py-6 lg:pr-5">
-            <p className="cover-detail editorial-meta mb-3 flex flex-wrap gap-x-2 gap-y-1 font-semibold">
-              <span>{CITIES.map(({ name }) => name).join(" / ")}</span>
-              <span className="text-primary">0% commission</span>
-            </p>
-            <h1 className="cover-title">
-              <span><span>PHOTOGRAPHERS,</span></span>{" "}
-              <span><span>VIDEOGRAPHERS</span></span>{" "}
-              <span><span>&amp; EDITORS</span></span>
-            </h1>
-            <p className="cover-detail cover-subcopy mt-4 max-w-[36ch] text-paper-dim">
-              Find work you love, then send a brief. If the creator accepts, they’ll message you on WhatsApp.
-            </p>
-            <div className="cover-detail cover-actions mt-4">
-              <Magnetic>
-                <Link href="#browse-by-craft" className="editorial-action bg-primary text-primary-foreground hover:bg-primary/90">
-                  Explore portfolios <ArrowUpRight size={18} aria-hidden />
-                </Link>
-              </Magnetic>
-            </div>
+      <section className="editorial-shell grid items-center gap-4 pb-7 pt-8 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-1 lg:py-10">
+        <div className="home-cover-copy min-w-0 [container-type:inline-size] lg:col-span-5 lg:col-start-1 lg:row-start-1">
+          <p className="cover-detail editorial-meta mb-3 flex flex-wrap gap-x-2 gap-y-1 font-semibold">
+            <span>{CITIES.map(({ name }) => name).join(" / ")}</span>
+            <span className="text-primary">0% commission</span>
+          </p>
+          <h1 className="cover-title">
+            <span><span>PHOTOGRAPHERS,</span></span>{" "}
+            <span><span>VIDEOGRAPHERS</span></span>{" "}
+            <span><span>&amp; EDITORS</span></span>
+          </h1>
+          <p className="cover-detail cover-subcopy mt-4 max-w-[36ch] text-paper-dim">
+            Find work you love, then send a brief. If the creator accepts, they’ll message you on WhatsApp.
+          </p>
+          <div className="cover-detail cover-actions mt-4">
+            <Magnetic>
+              <Link href="#browse-by-craft" className="editorial-action bg-primary text-primary-foreground hover:bg-primary/90">
+                Explore portfolios <ArrowUpRight size={18} aria-hidden />
+              </Link>
+            </Magnetic>
           </div>
         </div>
         {hero.length > 0 && <HomeHeroMedia frames={hero} />}
