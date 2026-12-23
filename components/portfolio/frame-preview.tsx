@@ -5,12 +5,14 @@ import Link from "next/link";
 import { motion, useReducedMotion, type MotionValue } from "motion/react";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { editorial, spring } from "@/lib/motion";
+import { ReelPreview } from "@/components/portfolio/reel-preview";
+import { GradeComparison } from "@/components/portfolio/grade-comparison";
 import { cn } from "@/lib/utils";
 
 export type PreviewFrame = { src: string; caption: string; href?: string };
 
 export function FramePreview({
-  frames, aspect, sizes, priority = false, href, linkLabel, showcase = false, imageMotion,
+  frames, aspect, sizes, priority = false, href, linkLabel, showcase = false, imageMotion, reelClips, compare = false,
 }: {
   frames: PreviewFrame[];
   aspect: string;
@@ -19,6 +21,8 @@ export function FramePreview({
   href?: string;
   linkLabel?: string;
   showcase?: boolean;
+  reelClips?: string[];
+  compare?: boolean;
   imageMotion?: { y: MotionValue<string>; scale: MotionValue<number> };
 }) {
   const reduce = useReducedMotion();
@@ -48,7 +52,7 @@ export function FramePreview({
     if (index === current) {
       setPending(null);
     } else if (index === previous) {
-      setPrevious(reduce ? null : current);
+      setPrevious(reduce || compare ? null : current);
       setCurrent(index);
       setPending(null);
     } else {
@@ -74,7 +78,7 @@ export function FramePreview({
       <div
         className={cn("media-frame group rounded-xl bg-card", aspect, showcase && "lg:col-start-6 lg:col-span-7 lg:row-start-1")}
         onPointerEnter={(event) => {
-          if (showcase || !multiple || reduce || event.pointerType !== "mouse" ||
+          if (showcase || reelClips || compare || !multiple || reduce || event.pointerType !== "mouse" ||
               !matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
           const bounds = event.currentTarget.getBoundingClientRect();
           const intent = { timer: 0, bounds, index: segment(event, bounds) };
@@ -120,7 +124,7 @@ export function FramePreview({
                     try {
                       await event.currentTarget.decode();
                       if (request.current !== ticket || target.current !== index) return;
-                      setPrevious(reduce ? null : current);
+                      setPrevious(reduce || compare ? null : current);
                       setCurrent(index);
                       setPending(null);
                     } catch {
@@ -137,6 +141,8 @@ export function FramePreview({
           )}
         </motion.div>
         {href && <Link href={href} aria-label={linkLabel} className="absolute inset-0 z-[2] rounded-xl focus-visible:ring-inset" />}
+        {reelClips && <ReelPreview frames={frames.map(({ src }) => src)} clips={reelClips} sizes={sizes} />}
+        {compare && frame && !failed.includes(current) && <GradeComparison src={frame.src} sizes={sizes} />}
         {!showcase && multiple && (
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] border-t border-line bg-ink px-2.5 pb-1.5 pt-1">
             <div className="relative h-0.5 bg-line">

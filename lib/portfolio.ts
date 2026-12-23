@@ -51,14 +51,39 @@ export function coverForMode(
   return creator.cover_url;
 }
 
+const videoFile = /\.(?:mp4|m4v|webm|ogv|ogg|mov)$/i;
+
+function inlineVideoUrl(source?: string | null) {
+  if (!source) return null;
+  try {
+    const url = new URL(source, "https://rollr.invalid");
+    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || !videoFile.test(url.pathname)) return null;
+    return source.startsWith("/") && !source.startsWith("//") ? source : url.hostname !== "rollr.invalid" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+export function portfolioVideoUrls(creator: CreatorCardModel) {
+  const clips = worksForMode(creator.works, "shoot")
+    .flatMap((work) => work.media_type === "video" ? [work.video_url, work.url] : []);
+  return Array.from(new Set(
+    [...clips, creator.links.showreel_url].map(inlineVideoUrl).filter((url): url is string => Boolean(url)),
+  ));
+}
+
 export function portfolioFrameUrls(creator: CreatorCardModel, mode: ServiceMode): string[] {
-  const works = worksForMode(creator.works, mode).filter((work) => work.media_type !== "video");
+  const images = worksForMode(creator.works, mode).filter((work) => work.url && !inlineVideoUrl(work.url));
+  const featured = images.filter((work) => work.is_featured);
+  const legacy = mode === "edit" ? creator.edit_portfolio ?? [] : creator.portfolio;
   return Array.from(new Set([
-    coverForMode(creator, mode),
-    ...works.filter((work) => work.is_featured).map((work) => work.url),
-    ...works.map((work) => work.url),
-    ...(mode === "edit" ? creator.edit_portfolio ?? [] : creator.portfolio),
-  ].filter(Boolean)));
+    featured[0]?.url || images[0]?.url || (mode === "edit" ? legacy[0] : creator.cover_url),
+    ...featured.map((work) => work.url),
+    ...images.map((work) => work.url),
+    ...legacy,
+    creator.cover_url,
+    ...(mode === "shoot" ? creator.cv?.chapters?.flatMap((chapter) => chapter.images) ?? [] : []),
+  ].filter((url): url is string => Boolean(url) && !inlineVideoUrl(url))));
 }
 
 export function creatorProfileHref(creator: CreatorCardModel, mode: ServiceMode, medium?: ShootMedium) {

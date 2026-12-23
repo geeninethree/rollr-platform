@@ -8,6 +8,7 @@ const groups = [
   { title: "Directory", links: [...DIRECTORY_CATEGORIES, { href: "/job-board", label: "Job board" }] },
   { title: "List your work", links: [
     { href: "/list", label: "List your work" },
+    { href: "/invite", label: "Invite a friend" },
     { href: "/guides/creators", label: "Guide to listing your work" },
     { href: "/tools", label: "Free tools" },
   ] },

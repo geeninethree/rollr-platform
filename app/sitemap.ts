@@ -24,7 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ? getPublishedCreators().map((creator) => creator.handle || creator.id)
     : published;
   // Area filters stay on the category pages, so they have no separate sitemap entries.
-  const paths = ["/", ...DIRECTORY_CATEGORIES.map((category) => category.href), ...handles.map(showcasePath)];
+  const paths = ["/", "/list", "/invite", ...DIRECTORY_CATEGORIES.map((category) => category.href), ...handles.map(showcasePath)];
   const origin = siteOrigin();
   return paths.map((path) => ({ url: `${origin}${path}` }));
 }

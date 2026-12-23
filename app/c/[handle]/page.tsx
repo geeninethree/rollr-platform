@@ -9,7 +9,7 @@ import { NOT_TAKING_BOOKINGS } from "@/lib/plans";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ handle: string }> };
+type Props = { params: Promise<{ handle: string }>; searchParams: Promise<{ tab?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { handle } = await params;
@@ -40,11 +40,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ShowcasePage({ params }: Props) {
+export default async function ShowcasePage({ params, searchParams }: Props) {
   const { handle } = await params;
   const { creator, reviews, isDemo, acceptingBriefs } = await loadShowcase(handle);
   if (!creator) notFound();
   const url = `${siteOrigin()}${showcasePath(creator.handle ?? creator.id)}`;
+  const { tab } = await searchParams;
   const schema = showcaseSchema(creator, isDemo ? [] : reviews, url);
   return (
     <>
@@ -52,7 +53,7 @@ export default async function ShowcasePage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
       />
-      <Showcase creator={creator} reviews={reviews} url={url} acceptingBriefs={acceptingBriefs} isDemo={isDemo} />
+      <Showcase creator={creator} reviews={reviews} url={url} acceptingBriefs={acceptingBriefs} isDemo={isDemo} initialTab={tab === "edit" || tab === "shoot" ? tab : undefined} />
     </>
   );
 }

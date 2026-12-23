@@ -6,6 +6,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { RollrConcierge } from "@/components/layout/rollr-concierge";
 import { ChromeGate } from "@/components/layout/chrome-gate";
+import { shareImage, siteDescription, siteTitle, website } from "@/lib/public-metadata";
 import { siteOrigin } from "@/lib/site";
 import "./globals.css";
 
@@ -26,11 +27,11 @@ const jetbrains = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin()),
-  title: { default: "ROLLR | Photographers, videographers & editors", template: "%s | ROLLR" },
-  description: "Find photographers, videographers and editors. Browse portfolios and packages, and send an enquiry directly. 0% commission.",
+  description: siteDescription,
+  openGraph: { ...website, images: [shareImage] },
+  twitter: { card: "summary_large_image", images: [shareImage] },
+  title: { default: siteTitle, template: "%s | ROLLR" },
   applicationName: "ROLLR",
-  openGraph: { type: "website", siteName: "ROLLR", locale: "en_IN" },
-  twitter: { card: "summary_large_image" },
   icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }] },
   robots: { index: true, follow: true },
 };

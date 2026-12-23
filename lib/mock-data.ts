@@ -498,7 +498,6 @@ function withPortfolio(c: CreatorSeed): CreatorCardModel {
     links: {
       portfolio_url: `https://${slug}.example.studio`,
       instagram_url: `https://instagram.com/${slug}`,
-      showreel_url: "https://youtube.com/watch?v=dQw4w9WgXcQ",
     },
     listing_status: "published",
     quality_score: 0,

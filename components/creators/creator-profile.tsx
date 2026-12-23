@@ -1,6 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ReelPreview } from "@/components/portfolio/reel-preview";
+import { GradeComparison } from "@/components/portfolio/grade-comparison";
+import { shootMediaOf } from "@/lib/categories";
 import { CoverImage } from "@/components/ui/media-frame";
 import Link from "next/link";
 import {
@@ -27,7 +30,7 @@ import {
 } from "@/lib/format";
 import { packagesForMode } from "@/lib/pricing";
 import { CITIES, displayCity } from "@/lib/cities";
-import { coverForMode, workCount } from "@/lib/portfolio";
+import { portfolioFrameUrls, portfolioVideoUrls, workCount } from "@/lib/portfolio";
 import type { BriefType, CreatorCardModel, ServiceMode } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -83,7 +86,10 @@ export function CreatorProfile({ creator, initialTab, from }: CreatorProfileProp
     tab === "edit" ? "/editors" : from === "videographers" ? "/videographers" : "/photographers";
   const backLabel =
     tab === "edit" ? "Editors" : from === "videographers" ? "Videographers" : "Photographers";
-  const heroSrc = coverForMode(creator, tab);
+  const frames = portfolioFrameUrls(creator, tab).slice(0, 6);
+  const heroSrc = frames[0];
+  const sizes = "(min-width: 1024px) 55vw, 92vw";
+  const isVideo = tab === "shoot" && shootMediaOf(creator).includes("video");
 
   return (
     <div>
@@ -103,7 +109,9 @@ export function CreatorProfile({ creator, initialTab, from }: CreatorProfileProp
         <section className="mb-8 grid gap-6 lg:grid-cols-[7fr_5fr] lg:items-center">
           <figure className="min-w-0">
             <div className="media-frame aspect-[4/3] rounded-xl bg-card">
-              <CoverImage src={heroSrc} alt={`${creator.full_name} — featured work`} priority sizes="(min-width: 1024px) 55vw, 92vw" />
+              <CoverImage src={heroSrc ?? ""} alt={`${creator.full_name} — featured work`} priority sizes={sizes} />
+              {isVideo && <ReelPreview frames={frames} clips={portfolioVideoUrls(creator)} sizes={sizes} />}
+              {tab === "edit" && heroSrc && <GradeComparison src={heroSrc} sizes={sizes} />}
             </div>
             {heroSrc && <figcaption className="mt-3 editorial-meta">Featured work · {creator.full_name}</figcaption>}
           </figure>

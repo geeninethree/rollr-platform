@@ -34,6 +34,7 @@ export const editorial = {
   reveal: { duration: 0.42, ease: ease.outExpo },
   scrubIntent: 110,
   scrubSwap: 0.12,
+  reelLength: 12,
   coverReturn: 0.18,
   heroSwap: 0.22,
   curtain: { duration: 0.56, ease: ease.outExpo },

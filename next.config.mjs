@@ -18,6 +18,7 @@ const nextConfig = {
     "/api/upload/finish": ["./assets/og/JetBrainsMono-Medium.ttf", "./assets/og/JetBrainsMono-OFL.txt"],
     "/c/*/story": ["./assets/og/ArchivoBlack-Regular.ttf", "./assets/og/JetBrainsMono-Medium.ttf"],
     "/c/*/opengraph-image": ["./assets/og/ArchivoBlack-Regular.ttf", "./assets/og/JetBrainsMono-Medium.ttf"],
+    "/opengraph-image*": ["./assets/og/ArchivoBlack-Regular.ttf", "./assets/og/JetBrainsMono-Medium.ttf"],
     "/photographers/opengraph-image*": ["./assets/og/ArchivoBlack-Regular.ttf", "./assets/og/JetBrainsMono-Medium.ttf"],
     "/editors/opengraph-image*": ["./assets/og/ArchivoBlack-Regular.ttf", "./assets/og/JetBrainsMono-Medium.ttf"],
     "/videographers/opengraph-image*": ["./assets/og/ArchivoBlack-Regular.ttf", "./assets/og/JetBrainsMono-Medium.ttf"],

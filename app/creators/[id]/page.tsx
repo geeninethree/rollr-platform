@@ -42,13 +42,17 @@ export default async function CreatorProfilePage({
   const { id } = await params;
   const creator = await loadCreator(id);
   if (!creator) notFound();
+  const { tab: tabParam, from } = await query;
   // Published creators live at their showcase URL; old links redirect.
   if (creator.listing_status === "published") {
-    permanentRedirect(showcasePath(creator.handle || creator.id));
+    const destination = showcasePath(creator.handle || creator.id);
+    const search = new URLSearchParams();
+    if (tabParam === "edit" || tabParam === "shoot") search.set("tab", tabParam);
+    if (from === "videographers") search.set("from", from);
+    permanentRedirect(search.size ? `${destination}?${search}` : destination);
   }
 
   // Directory only lists published; direct URL allows admin preview of pending.
-  const { tab: tabParam, from } = await query;
   const initialTab: ServiceMode | undefined =
     tabParam === "edit" || tabParam === "shoot" ? tabParam : undefined;
 

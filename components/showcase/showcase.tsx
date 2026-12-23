@@ -11,6 +11,8 @@ import { displayCity } from "@/lib/cities";
 import { Lightbox, type LightboxState } from "@/components/showcase/lightbox";
 import { Magnetic } from "@/components/showcase/magnetic";
 import { ShareSheet } from "@/components/showcase/share-sheet";
+import { ReelPreview } from "@/components/portfolio/reel-preview";
+import { GradeComparison } from "@/components/portfolio/grade-comparison";
 import { EditorialReveal } from "@/components/ui/editorial-reveal";
 import { shootMediaOf } from "@/lib/categories";
 import { chaptersFor, deliveryPromise, faqFor, LIST_CTA, splitFor, yearsActive } from "@/lib/cv";
@@ -19,7 +21,7 @@ import { displayPriceForMode, formatPriceInr, hasService } from "@/lib/format";
 import { instagramUrl, parseInstagram, parseWebsite, parseWorkLink } from "@/lib/links";
 import { pressScale, spring } from "@/lib/motion";
 import { packagesForMode } from "@/lib/pricing";
-import { coverForMode } from "@/lib/portfolio";
+import { portfolioFrameUrls, portfolioVideoUrls } from "@/lib/portfolio";
 import type { CreatorCardModel } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -165,16 +167,20 @@ export function Showcase({
   url,
   acceptingBriefs,
   isDemo,
+  initialTab,
 }: {
   creator: CreatorCardModel;
   reviews: Review[];
   url: string;
   acceptingBriefs: boolean;
   isDemo: boolean;
+  initialTab?: "shoot" | "edit";
 }) {
-  const mode = hasService(creator, "shoot") ? "shoot" : "edit";
+  const mode = initialTab && hasService(creator, initialTab) ? initialTab : hasService(creator, "shoot") ? "shoot" : "edit";
   const price = displayPriceForMode(creator, mode);
-  const hero = coverForMode(creator, mode);
+  const frames = portfolioFrameUrls(creator, mode).slice(0, 6);
+  const hero = frames[0];
+  const sizes = "(min-width: 1024px) 55vw, 92vw";
   const chapters = useMemo(() => chaptersFor(creator), [creator]);
   const videos = creator.works.flatMap((work) => {
     const url = work.media_type === "video" ? parseWorkLink(work.video_url) : null;
@@ -247,7 +253,7 @@ export function Showcase({
           <div className="media-frame aspect-[4/3] rounded-xl bg-card">
             {showHero ? (
               <Image src={hero} alt={`${creator.full_name} — featured work`} fill priority
-                sizes="(min-width: 1024px) 55vw, 92vw"
+                sizes={sizes}
                 unoptimized={isDemo && hero.startsWith("https://images.unsplash.com/")}
                 className="select-none object-cover" onError={() => setFailedHero(hero)} {...noSave} />
             ) : (
@@ -255,6 +261,10 @@ export function Showcase({
                 <span className="profile-title text-muted-foreground">{initials}</span>
               </div>
             )}
+            {mode === "shoot" && media.includes("video") && (
+              <ReelPreview frames={frames} clips={portfolioVideoUrls(creator)} sizes={sizes} unoptimized={isDemo} />
+            )}
+            {mode === "edit" && showHero && <GradeComparison src={hero} sizes={sizes} unoptimized={isDemo} />}
           </div>
           </EditorialReveal>
           {showHero && <figcaption className="mt-3 editorial-meta">Featured work · {creator.full_name}</figcaption>}

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { FramePreview } from "@/components/portfolio/frame-preview";
-import { displayPriceForMode, isHybrid, priceLabelFrom } from "@/lib/format";
-import { portfolioFrameUrls, creatorProfileHref } from "@/lib/portfolio";
+import { displayPriceForMode, priceLabelFrom } from "@/lib/format";
+import { portfolioFrameUrls, portfolioVideoUrls, creatorProfileHref } from "@/lib/portfolio";
 import { shootMediaOf } from "@/lib/categories";
 import { displayCity } from "@/lib/cities";
 import type { CreatorCardModel, ServiceMode, ShootMedium } from "@/lib/types";
@@ -33,8 +33,9 @@ export function CreatorCard({
   const frames = (distinct.length ? distinct : urls).slice(0, 4).map((src) => ({ src, caption: creator.full_name }));
   const profileHref = creatorProfileHref(creator, surface, medium);
   const media = shootMediaOf(creator);
-  const role = isEdit ? "Editor" : media.length > 1 ? "Photo + video" : media[0] === "video" ? "Video" : "Photo";
-  const extra = isHybrid(creator) ? (isEdit ? " · also shoots" : " · also edits") : "";
+  const isVideo = !isEdit && (medium === "video" || (medium !== "photo" && media.includes("video")));
+  const role = isEdit ? "Editor" : isVideo ? "Videographer" : "Photographer";
+  const extra = !isEdit && creator.service_modes.includes("edit") ? " · Editor" : "";
   const area = creator.sub_regions.slice(0, 2).map(displayCity).join(" · ") || creator.cities.map(displayCity).join(", ");
   const desktopSize = lead ? "min(47vw, 660px)" : companion ? "min(22vw, 320px)" : "min(31vw, 432px)";
   const sizes = compact
@@ -46,7 +47,7 @@ export function CreatorCard({
     <article className="relative min-w-0">
       <FramePreview key={frames.map(({ src }) => src).join("\n")} frames={frames}
         aspect={compact ? "aspect-[4/3] sm:aspect-[3/2]" : lead ? "aspect-[4/5] lg:aspect-[16/10]" : "aspect-[4/5]"}
-        sizes={sizes} href={profileHref} linkLabel={`View ${creator.full_name}’s portfolio`} />
+        sizes={sizes} compare={isEdit} reelClips={isVideo ? portfolioVideoUrls(creator) : undefined} href={profileHref} linkLabel={`View ${creator.full_name}’s portfolio`} />
       <Title className="mt-3 text-[22px] font-bold normal-case leading-tight [overflow-wrap:anywhere] sm:text-2xl">
         <Link href={profileHref} className="hover:text-primary">{creator.full_name}</Link>
       </Title>
