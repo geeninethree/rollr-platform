@@ -421,8 +421,7 @@ export function listingStatusEmail(input: {
   plan: ReturnType<typeof planState>;
 }): EmailPayload {
   if (input.status === "published") {
-    const acceptingBriefs = input.plan.kind === "free" || input.plan.kind === "paid" || input.plan.kind === "grace";
-    const live = LAUNCH_FREE || acceptingBriefs;
+    const live = LAUNCH_FREE || input.plan.kind === "free" || input.plan.kind === "paid" || input.plan.kind === "grace";
     const subject = live ? "You're live on ROLLR" : "Your ROLLR portfolio was approved";
     const listingLine = live
       ? "Your portfolio was approved and is now live on ROLLR."
@@ -440,7 +439,7 @@ export function listingStatusEmail(input: {
       input.profileUrl ? `Profile: ${input.profileUrl}` : null,
       `Update anytime: ${input.studioUrl}`,
       ``,
-      acceptingBriefs ? "Check your inbox for new enquiries. Once you accept, you can message the client on WhatsApp." : null,
+      live ? "Check your inbox for new enquiries. Once you accept, you can message the client on WhatsApp." : null,
       ``,
       `— ROLLR`,
       siteUrl(),
@@ -452,7 +451,7 @@ export function listingStatusEmail(input: {
       mutedP(`Hi ${escapeHtml(input.creatorName)},`),
       mutedP(escapeHtml(listingLine)),
       nextLine ? mutedP(escapeHtml(nextLine)) : "",
-      acceptingBriefs ? mutedP("Check your inbox for new enquiries. Once you accept, you can message the client on WhatsApp.") : "",
+      live ? mutedP("Check your inbox for new enquiries. Once you accept, you can message the client on WhatsApp.") : "",
     ].join("");
 
     const html = emailShell({

@@ -89,7 +89,7 @@ export function JobCard({ job }: JobCardProps) {
         {pitched ? (
           <div className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
             <CheckCircle2 className="h-4 w-4" />
-            Pitch saved
+            Application saved
           </div>
         ) : (
           <Button
@@ -97,7 +97,7 @@ export function JobCard({ job }: JobCardProps) {
             className="font-semibold"
             onClick={() => setPitched(true)}
           >
-            Pitch / Apply
+            Apply
           </Button>
         )}
       </CardFooter>

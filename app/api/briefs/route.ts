@@ -8,7 +8,7 @@ import { briefHasExpired, CREATOR_BRIEFS_PER_HOUR } from "@/lib/brief-thread";
 import { BRIEF_ID, briefActor, briefJson, creatorPhone, demoBriefs, ownedBriefs, publicBrief } from "@/lib/briefs-server";
 import { displayPriceForMode } from "@/lib/format";
 import { getCreatorById } from "@/lib/mock-data";
-import { creatorIsDiscoverable, NOT_TAKING_BOOKINGS } from "@/lib/plans";
+import { creatorIsListed, NOT_TAKING_BOOKINGS } from "@/lib/plans";
 import { notifyNewBrief } from "@/lib/notify";
 import { hashRateKey, limit } from "@/lib/rate-limit";
 import { clientIp, getRouteSupabase, getServiceSupabase } from "@/lib/server-supabase";
@@ -127,7 +127,7 @@ export async function POST(req: Request) {
     if (!creator || creator.listing_status !== "published") {
       return briefJson({ ok: false, error: "This profile isn’t taking enquiries yet." }, 409);
     }
-    if (!creatorIsDiscoverable(creator)) {
+    if (!creatorIsListed(creator)) {
       return briefJson({ ok: false, error: NOT_TAKING_BOOKINGS }, 409);
     }
     if (date && isBusy(creator.busy_dates, date)) return briefJson({ ok: false, error: "They’re booked on that date. Pick another date." }, 409);

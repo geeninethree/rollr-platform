@@ -172,7 +172,7 @@ export async function createJob(
     }
     if (msg.includes("relation") || msg.includes("does not exist")) {
       return {
-        error: `${msg} — run supabase/migrations/00009_jobs_and_recruiter.sql`,
+        error: "The job board is unavailable right now. Try again later.",
       };
     }
     return { error: msg };
@@ -295,7 +295,7 @@ export function creatorToPosterWhatsAppUrl(input: {
   const text = [
     `Hi ${input.posterName},`,
     `This is ${input.creatorName} on ROLLR.`,
-    `You accepted my pitch on “${input.jobTitle}”.`,
+    `You accepted my application for “${input.jobTitle}”.`,
     `Happy to talk about what you need, timings and what’s included.`,
   ].join(" ");
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;

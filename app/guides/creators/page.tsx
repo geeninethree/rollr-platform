@@ -134,8 +134,8 @@ export default function CreatorGuidePage() {
 
       <h2>Share your profile</h2>
       <p>
-        After you&apos;re published, copy your profile URL from Portfolio (share
-        card): <code>/creators/&lt;id&gt;</code>
+        Once your listing is live, open your public profile and use Share to
+        copy the link.
       </p>
 
       <h2>On your phone</h2>

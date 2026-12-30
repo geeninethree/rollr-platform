@@ -47,8 +47,8 @@ export default function TermsPage() {
       <ul>
         <li>
           {LAUNCH_FREE
-            ? "Published listings appear in the directory. Some profiles may have new enquiries paused."
-            : "Published listings appear in the directory while listing access is active. After that, direct links still open the portfolio and new enquiries are paused."} You can update or unpublish via Portfolio.
+            ? "Published listings appear in the directory and can receive new enquiries."
+            : "Published listings appear in the directory during your trial, paid plan and two-day grace period. After that, direct links still open the portfolio and new enquiries are paused."} You can edit or hide your listing in Studio.
         </li>
         <li>
           We may remove listings that are spam, misleading, infringing,

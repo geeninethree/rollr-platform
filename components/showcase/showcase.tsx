@@ -11,6 +11,7 @@ import { displayCity } from "@/lib/cities";
 import { Lightbox, type LightboxState } from "@/components/showcase/lightbox";
 import { Magnetic } from "@/components/showcase/magnetic";
 import { ShareSheet } from "@/components/showcase/share-sheet";
+import { ProfileRateCard } from "@/components/creators/profile-rate-card";
 import { ReelPreview } from "@/components/portfolio/reel-preview";
 import { GradeComparison } from "@/components/portfolio/grade-comparison";
 import { EditorialReveal } from "@/components/ui/editorial-reveal";
@@ -423,6 +424,10 @@ export function Showcase({
           {creator.pricing_notes && <p className="mt-4 max-w-xl text-sm text-foreground/60">{creator.pricing_notes}</p>}
           {acceptingBriefs && <p className="mt-4 text-sm text-foreground/70">Send an enquiry for a final quote. You pay {creator.full_name.split(" ")[0]} directly.</p>}
         </section>
+
+        {acceptingBriefs && !isDemo && creator.profile_id && (
+          <ProfileRateCard creatorUserId={creator.profile_id} creatorName={creator.full_name} />
+        )}
 
         {/* ── 7. Availability strip ─────────────────────── */}
         {acceptingBriefs && <section>

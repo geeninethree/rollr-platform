@@ -731,7 +731,7 @@ export default function StudioPage() {
         {LAUNCH_FREE && draft.listing_status === "published" && (
           <div className="space-y-2 border border-line px-4 py-3 text-base text-paper">
             <p>{PLAN_COPY.listing}</p>
-            {listingId && trial?.kind === "due" && <p>New enquiries are currently paused for this profile.</p>}
+            <p>Clients can send you enquiries from your profile.</p>
           </div>
         )}
         {!LAUNCH_FREE && trial?.kind === "free" && (

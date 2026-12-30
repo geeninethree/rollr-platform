@@ -94,7 +94,7 @@ export function UserMenu({ email, fullName, role }: UserMenuProps) {
               onClick={() => setOpen(false)}
             >
               <Briefcase className="h-3.5 w-3.5" />
-              Job board (pitch)
+              Job board
             </Link>
           )}
           {(role === "client" || role === "recruiter") && (

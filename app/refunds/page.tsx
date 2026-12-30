@@ -3,7 +3,7 @@ import { LegalShell } from "@/components/legal/legal-shell";
 
 export const metadata = {
   title: "Refund & billing policy",
-  description: LAUNCH_FREE ? PLAN_COPY.listing : "ROLLR subscription refund and no-refund policy.",
+  description: LAUNCH_FREE ? PLAN_COPY.listing : "Refunds for paid listings on ROLLR.",
 };
 
 export default function RefundsPage() {
@@ -11,7 +11,7 @@ export default function RefundsPage() {
     <LegalShell title="Refund & billing policy" updated="9 August 2026">
       {LAUNCH_FREE ? <p>{PLAN_COPY.listing} {PLAN_COPY.promise}</p> : <>
       <p>
-        This policy covers <strong>platform listing fees</strong> ({PLAN_COPY.prices} after the free trial). It does <strong>not</strong> cover money clients pay freelancers for photography, video or editing. Those contracts are between the client and freelancer.
+        This policy covers <strong>listing fees</strong> ({PLAN_COPY.prices} after the free trial). It does <strong>not</strong> cover money clients pay freelancers for photography, video or editing. Those contracts are between the client and freelancer.
       </p>
 
       <h2>1. Before billing starts</h2>
@@ -38,7 +38,7 @@ export default function RefundsPage() {
       <h2>3. No refunds (default)</h2>
       <ul>
         <li>
-          <strong>No refunds</strong> for part of a paid period, unused leads, or
+          <strong>No refunds</strong> for part of a paid period, unused enquiries, or
           change of mind after a successful charge.
         </li>
         <li>

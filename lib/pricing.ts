@@ -211,7 +211,7 @@ export const SHOOT_PRICE_GUIDES: Record<string, PriceGuide> = {
     suggested: 25000,
   },
   Nightclub: {
-    unit: "Starting package (gig / night)",
+    unit: "Starting package (event or night)",
     hint: "Often ₹8k–₹25k for a few hours of coverage",
     suggested: 12000,
   },

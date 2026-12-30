@@ -1,5 +1,6 @@
 import type { ListingStatus, SubscriptionStatus } from "@/lib/types";
 
+// Coordinate with public.app_settings.launch_free. See docs/launch-free.md.
 export const LAUNCH_FREE = true;
 
 export const TRIAL_DAYS = 15;
@@ -55,12 +56,13 @@ export function planState(listing: ListingAccess, now = Date.now()) {
 
 /** Matches the database rule for accepting real enquiries. */
 export function creatorIsListed(listing: ListingAccess, now = Date.now()) {
+  if (LAUNCH_FREE) return listing.listing_status === "published";
   const { kind } = planState(listing, now);
   return kind === "free" || kind === "paid" || kind === "grace";
 }
 
 export function creatorIsDiscoverable(listing: ListingAccess, now = Date.now()) {
-  return LAUNCH_FREE ? listing.listing_status === "published" : creatorIsListed(listing, now);
+  return creatorIsListed(listing, now);
 }
 
 export const NOT_TAKING_BOOKINGS = "Not taking bookings right now.";
