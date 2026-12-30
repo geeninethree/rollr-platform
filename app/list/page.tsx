@@ -5,7 +5,7 @@ import { publicPageMetadata } from "@/lib/public-metadata";
 export const metadata = publicPageMetadata(
   "/list",
   "List your work",
-  `Show your work and get enquiries directly. Zero commission. ${PLAN_COPY.short}`,
+  `Show your work and get enquiries directly. ${PLAN_COPY.promise} ${PLAN_COPY.afterTrial}`,
 );
 
 export default function ListPage() {

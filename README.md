@@ -73,7 +73,7 @@ Follow prompts; then `vercel --prod` for production.
 | `/studio` | Local creator listing builder (quality checks, portfolio, links) |
 | `/inbox` | Creator brief inbox (demo) |
 | `/job-board` | Open briefs |
-| `/list` | 30 days free for the first 10 creators to go live and 15 days free for later listings, then ₹299 a month |
+| `/list` | 30 days free for the first 10 creators to go live and 15 days free for later listings, then ₹299 a month or ₹1,999 a year, with no card needed for the trial |
 | `/setup/supabase` | Supabase connection checklist + health test |
 | `/login` · `/signup` | Auth (email/password + magic link) |
 | `/auth/callback` | OAuth / magic-link session exchange |

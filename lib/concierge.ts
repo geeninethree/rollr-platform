@@ -27,7 +27,7 @@ export type ConciergeReply = {
 };
 
 const privacy = "Freelancers’ phone numbers stay private. Only after accepting an enquiry can they open WhatsApp to message the client. If your enquiry is accepted, wait for their message.";
-const commission = "ROLLR takes 0% commission. Clients pay freelancers directly. After the free trial, a listing costs " + PLAN_COPY.monthly + ". " + PLAN_COPY.short;
+const commission = `${PLAN_COPY.promise} Clients pay you directly. ${PLAN_COPY.afterTrial} ${PLAN_COPY.onlinePayment}`;
 
 export function conciergeFaq(prompt: string): ConciergeReply | undefined {
   if (/\b(business kit|tools?|invoic\w*|rate cards?|quotes?|gst)\b/i.test(prompt)) {
@@ -36,12 +36,12 @@ export function conciergeFaq(prompt: string): ConciergeReply | undefined {
       action: { label: "Explore free tools", href: "/tools" },
     };
   }
-  if (/\b(commission|trial|listing fee|subscription|monthly|no card)\b/i.test(prompt)) return {
-    text: commission, action: { label: "See the listing plan", href: "/list" },
+  if (/\b(commission|trial|listing fees?|membership|subscription|pricing|monthly|yearly|annual(?:ly)?|no card)\b/i.test(prompt)) return {
+    text: commission, action: { label: "See membership plans", href: "/list" },
   };
   if (/\b(whatsapp|privacy|phone numbers?|contact details)\b/i.test(prompt)) return { text: privacy };
   if (/\b(list (?:my|your)(?: own)? (?:work|business|portfolio)|(?:my|your) listing|join rollr|publish|how (?:do|can) i list)\b/i.test(prompt)) return {
-    text: "Add work samples and a starting package price, then verify your WhatsApp number. ROLLR checks your work before your profile goes live. " + PLAN_COPY.short,
+    text: "Add work samples and a starting package price, then verify your WhatsApp number. ROLLR checks your work before your profile goes live. " + PLAN_COPY.afterTrial,
     action: { label: "List your work", href: "/start" },
   };
   if (/\b(how (?:does|do) (?:rollr|it|briefs?) work|what is rollr|how (?:do|can) i (?:book|hire)|(?:which|what) cities)\b/i.test(prompt)) return {

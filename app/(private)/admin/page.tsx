@@ -19,6 +19,7 @@ import {
   setListingStatus,
   type AdminListingRow,
 } from "@/lib/admin-listings";
+import { PLAN_COPY } from "@/lib/plans";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   activateRecruiterByEmail,
@@ -358,6 +359,9 @@ where email = '${email}';`}
 
         {tab === "payments" && (
           <section className="space-y-3">
+            <p className="text-sm text-paper-dim">
+              Membership is <span className="font-mono">{PLAN_COPY.prices}</span>. Enter the last date the payment covers.
+            </p>
             {paymentMessage && <p role="status" className="text-sm">{paymentMessage}</p>}
             {published.length === 0 ? (
               <p className="text-sm text-muted-foreground">No published listings.</p>

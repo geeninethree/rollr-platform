@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ListingPlanOptions } from "@/components/discover/listing-plan-options";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { BUSINESS_KIT_TOOLS } from "@/lib/business-kit";
@@ -12,7 +13,7 @@ import { cn } from "@/lib/utils";
 const offer = [
   ["A portfolio clients can browse", "Show your work, service areas and starting package price. List photography, film, editing or a combination on the same profile."],
   ["Enquiries with a date, budget and event details", "Get unlimited enquiries and choose which jobs to take. Your WhatsApp number stays private. You can message the client on WhatsApp only after you accept."],
-  ["Keep the full payment", "Send invoices directly to clients and keep what they pay. Free tools are included in your monthly listing fee."],
+  ["Keep the full payment", "Send invoices directly to clients and keep what they pay. Free tools are included in your membership."],
 ];
 
 export default function ListProfilePage() {
@@ -68,8 +69,10 @@ export default function ListProfilePage() {
           <p className="mt-5 max-w-[50ch] text-muted-foreground">Get started in 2 minutes. Add your details and verify your WhatsApp number so you can take enquiries.</p>
         </div>
         <div className="border-t border-line pt-5 lg:col-span-4">
-          <p className="font-mono text-xl text-primary">Listing free for <span className="font-mono">{TRIAL_DAYS}</span> days. No card needed.</p>
-          <p className="mt-3 max-w-[45ch] text-muted-foreground">{PLAN_COPY.long}</p>
+          <p className="text-xl font-bold text-primary">{PLAN_COPY.promise}</p>
+          <p className="mt-3 max-w-[45ch] text-muted-foreground">{PLAN_COPY.short} Both plans start after your trial.</p>
+          <ListingPlanOptions className="mt-4" />
+          <p className="mt-3 text-sm text-paper-dim">{PLAN_COPY.onlinePayment}</p>
           <Link href="/start" className="editorial-action mt-5 bg-primary text-primary-foreground">Start listing</Link>
           <Link href="/invite" className="mt-3 flex min-h-11 w-fit items-center text-sm text-muted-foreground underline underline-offset-4 hover:text-primary">Invite a friend</Link>
         </div>
@@ -118,11 +121,29 @@ export default function ListProfilePage() {
         </div>
       </section>
 
+      <section className="editorial-spread grid gap-6 border-b border-line lg:grid-cols-[4fr_8fr]" aria-labelledby="listing-faq-title">
+        <h2 id="listing-faq-title" className="editorial-title">Membership FAQ</h2>
+        <div className="divide-y divide-line border-y border-line">
+          <details className="py-4">
+            <summary className="cursor-pointer font-bold">When does my free trial start?</summary>
+            <p className="mt-2 text-paper-dim">It starts when your listing first goes live. {PLAN_COPY.short} {PLAN_COPY.early}</p>
+          </details>
+          <details className="py-4">
+            <summary className="cursor-pointer font-bold">What does membership cost after the trial?</summary>
+            <p className="mt-2 text-paper-dim">Choose <span className="font-mono">{PLAN_COPY.prices}</span>. {PLAN_COPY.yearlySaving} with the yearly plan. {PLAN_COPY.onlinePayment}</p>
+          </details>
+          <details className="py-4">
+            <summary className="cursor-pointer font-bold">Does ROLLR take a cut of my jobs?</summary>
+            <p className="mt-2 text-paper-dim">Clients pay you directly and you keep the full amount. {PLAN_COPY.promise}</p>
+          </details>
+        </div>
+      </section>
+
       {FEATURE_FLAGS.recruiterPlan && (
         <section id="recruiter" className="editorial-spread grid gap-6 border-b border-line lg:grid-cols-[4fr_8fr]">
           <h2 className="editorial-title">Hiring for an agency?</h2>
           <div>
-            <p className="max-w-[55ch] text-muted-foreground">The recruiter plan covers multiple open jobs at ₹399/mo. Listings for freelancers are {TRIAL_DAYS} days free, then {PLAN_COPY.price}.</p>
+            <p className="max-w-[55ch] text-muted-foreground">The recruiter plan covers multiple open jobs at ₹399/mo. Listings for freelancers are {TRIAL_DAYS} days free, then {PLAN_COPY.prices}.</p>
             <div className="mt-3 flex flex-wrap gap-x-5">
               <Link href="/job-board#recruiter" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Join recruiter waitlist</Link>
               <Link href="/signup?role=recruiter&next=/job-board" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-primary">Sign up as recruiter</Link>

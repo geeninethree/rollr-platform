@@ -10,7 +10,7 @@ export default function RefundsPage() {
   return (
     <LegalShell title="Refund & billing policy" updated="9 August 2026">
       <p>
-        This policy covers <strong>platform listing fees</strong> ({PLAN_COPY.monthly} after the free trial). It does <strong>not</strong> cover money clients pay freelancers for photography, video or editing. Those contracts are between the client and freelancer.
+        This policy covers <strong>platform listing fees</strong> ({PLAN_COPY.prices} after the free trial). It does <strong>not</strong> cover money clients pay freelancers for photography, video or editing. Those contracts are between the client and freelancer.
       </p>
 
       <h2>1. Before billing starts</h2>
@@ -25,8 +25,8 @@ export default function RefundsPage() {
       <h2>2. When billing is live</h2>
       <ul>
         <li>
-          A listing subscription is a <strong>recurring monthly subscription</strong>{" "}
-          (price shown at checkout).
+          Listing memberships renew monthly or yearly, depending on the plan you choose.
+          Your price will be shown at checkout.
         </li>
         <li>
           You may cancel anytime to stop future renewals. Access continues until
@@ -37,7 +37,7 @@ export default function RefundsPage() {
       <h2>3. No refunds (default)</h2>
       <ul>
         <li>
-          <strong>No refunds</strong> for partial months, unused leads, or
+          <strong>No refunds</strong> for part of a paid period, unused leads, or
           change of mind after a successful charge.
         </li>
         <li>

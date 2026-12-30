@@ -5,6 +5,39 @@ import { test } from "node:test";
 const base = process.argv[2] ?? "http://127.0.0.1:3000";
 const get = (path, options) => fetch(new URL(path, base), options);
 
+test("both membership prices render in the homepage and listing HTML", async () => {
+  for (const path of ["/", "/list"]) {
+    const response = await get(path);
+    assert.equal(response.status, 200);
+    const html = (await response.text())
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+      .replace(/<!--[^]*?-->/g, "");
+    assert.match(html, /₹299\s*\/\s*month/);
+    assert.match(html, /₹1,999\s*\/\s*year/);
+    assert.match(html, /Free for 15 days\. No card needed\./);
+    assert.match(html, /One membership fee\. Zero commission\./);
+    assert.equal((html.match(/type="radio"/g) ?? []).length, 2);
+  }
+});
+
+test("the concierge explains yearly pricing and the social image renders", async () => {
+  const response = await get("/api/concierge", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ prompt: "What is the yearly plan?" }),
+  });
+  assert.equal(response.status, 200);
+  assert.match((await response.json()).text, /₹299 a month or ₹1,999 a year/);
+
+  const image = await get("/opengraph-image");
+  assert.equal(image.status, 200);
+  assert.match(image.headers.get("content-type") ?? "", /^image\/png/);
+  assert.deepEqual(
+    Buffer.from(await image.arrayBuffer()).subarray(0, 8),
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+  );
+});
+
 test("shortlists omit expired creators and show the empty state when nobody can take briefs", async () => {
   const mixed = await get("/s/aaravmehta.priyashah");
   assert.equal(mixed.status, 200);
@@ -75,12 +108,15 @@ test("the demo brief keeps chat text masked and shares the hand-off only after a
   const pending = await (await sessionRequest(path)).json();
   assert.equal(pending.brief.message, "Event photos. Find me on [handle hidden]");
   assert.equal(pending.messages[0].body, "Email [email hidden]");
-  assert.equal(pending.whatsappUrl, undefined);
+  const pendingCreator = await (await sessionRequest(`${path}?as=creator`)).json();
+  assert.equal(pendingCreator.creatorWhatsAppUrl, undefined);
   const accept = await sessionRequest(path, "PATCH", { status: "accepted" });
   assert.equal(accept.status, 200);
   const accepted = await (await sessionRequest(path)).json();
   assert.equal(accepted.messages[0].body, "Email [email hidden]");
-  assert.match(accepted.whatsappUrl, /^https:\/\/wa\.me\//);
+  assert.equal(accepted.creatorWhatsAppUrl, undefined);
+  const acceptedCreator = await (await sessionRequest(`${path}?as=creator`)).json();
+  assert.equal(acceptedCreator.creatorWhatsAppUrl, `https://wa.me/${phone}`);
   assert.equal(accepted.review, "confirm");
 
   assert.equal((await sessionRequest(path, "PUT", { action: "review", rating: 5 })).status, 409);

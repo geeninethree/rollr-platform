@@ -111,7 +111,7 @@ function CategoryResults({ category, live, error, initial, styles }: {
           </div>
           <div className="py-3 sm:px-4">
             <dt className="font-bold">Listing free for <span className="font-mono">{TRIAL_DAYS}</span> days</dt>
-            <dd className="mt-1 text-muted-foreground">No card needed.</dd>
+            <dd className="mt-1 text-muted-foreground">No card needed. Then <span className="font-mono">{PLAN_COPY.prices}</span>.</dd>
           </div>
           <div className="py-3 sm:pl-4">
             <dt className="font-bold">Your number stays private</dt>

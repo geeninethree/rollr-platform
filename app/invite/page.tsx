@@ -1,4 +1,4 @@
-import { TRIAL_DAYS } from "@/lib/plans";
+import { PLAN_COPY } from "@/lib/plans";
 import { publicPageMetadata } from "@/lib/public-metadata";
 import { siteOrigin } from "@/lib/site";
 import { InviteMessage } from "./invite-message";
@@ -6,11 +6,11 @@ import { InviteMessage } from "./invite-message";
 export const metadata = publicPageMetadata(
   "/invite",
   "Invite a friend",
-  "Invite a photographer, videographer or editor to list their work on ROLLR.",
+  `Invite a photographer, videographer or editor to list their work on ROLLR. ${PLAN_COPY.afterTrial}`,
 );
 
 export default function InvitePage() {
-  const message = `Zero commission on ROLLR. Keep 100% of what clients pay you. Your listing is free for ${TRIAL_DAYS} days. Get started in 2 minutes.
+  const message = `List your work on ROLLR. ${PLAN_COPY.promise} ${PLAN_COPY.afterTrial}
 
 ${siteOrigin()}/list`;
 

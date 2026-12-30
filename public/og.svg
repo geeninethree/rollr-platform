@@ -1,10 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
-  <rect width="1200" height="630" fill="#09090b"/>
-  <circle cx="980" cy="80" r="280" fill="#eab308" fill-opacity="0.12"/>
-  <rect x="72" y="72" width="64" height="64" rx="14" fill="#eab308"/>
-  <text x="104" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="36" font-weight="700" fill="#09090b">R</text>
-  <text x="152" y="118" font-family="system-ui,sans-serif" font-size="32" font-weight="600" letter-spacing="10" fill="#fafafa">ROLLR</text>
-  <text x="72" y="320" font-family="system-ui,sans-serif" font-size="56" font-weight="600" fill="#fafafa">Mumbai photographers &amp; editors.</text>
-  <text x="72" y="380" font-family="system-ui,sans-serif" font-size="28" fill="#a1a1aa">No middlemen, zero commission.</text>
-  <text x="72" y="540" font-family="system-ui,sans-serif" font-size="20" font-weight="600" fill="#eab308">Protected contact  ·  Portfolio listings</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect x="1" y="1" width="1198" height="628" fill="#0B0B0A" stroke="#2a2621" stroke-width="2"/>
+  <text x="56" y="84" font-family="JetBrains Mono,monospace" font-size="24" fill="#FFB000">ROLLR</text>
+  <text x="56" y="282" font-family="Archivo,sans-serif" font-weight="900" font-size="80" fill="#EFEBE3">ROLLR</text>
+  <text x="56" y="334" font-family="JetBrains Mono,monospace" font-size="25" fill="#EFEBE3">Mumbai &amp; Bengaluru photographers, videographers &amp; editors.</text>
+  <path d="M56 460h1088" stroke="#2a2621"/>
+  <text x="56" y="510" font-family="JetBrains Mono,monospace" font-size="23" fill="#FFB000">One membership fee. Zero commission. Free for 15 days. No card needed.</text>
+  <text x="56" y="549" font-family="JetBrains Mono,monospace" font-size="28" fill="#FFB000">Then ₹299 a month or ₹1,999 a year.</text>
 </svg>

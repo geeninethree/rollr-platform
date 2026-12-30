@@ -4,10 +4,10 @@ export const TRIAL_DAYS = 15;
 export const EARLY_TRIAL_DAYS = 30;
 export const EARLY_TRIAL_CREATORS = 10;
 export const GRACE_DAYS = 2;
-export const LISTING_PLAN = {
-  price: 299,
-  currency: "INR",
-} as const;
+export const LISTING_PLANS = [
+  { id: "monthly", label: "Monthly", price: 299, interval: "month" },
+  { id: "yearly", label: "Yearly", price: 1999, interval: "year" },
+] as const;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const TRIAL_SECONDS = TRIAL_DAYS * DAY_MS / 1000;
@@ -58,12 +58,28 @@ export function creatorIsListed(listing: ListingAccess, now = Date.now()) {
 
 export const NOT_TAKING_BOOKINGS = "Not taking bookings right now.";
 
-const amount = `₹${LISTING_PLAN.price.toLocaleString("en-IN")}`;
+function formatAmount(price: number) {
+  return `₹${price.toLocaleString("en-IN")}`;
+}
+
+export const LISTING_PLAN_OPTIONS = LISTING_PLANS.map((plan) => ({
+  ...plan,
+  amount: formatAmount(plan.price),
+}));
+
+const [monthly, yearly] = LISTING_PLAN_OPTIONS;
+const prices = `${monthly.amount} a month or ${yearly.amount} a year`;
+const short = `Free for ${TRIAL_DAYS} days. No card needed.`;
+const early = `The first ${EARLY_TRIAL_CREATORS} published profiles get ${EARLY_TRIAL_DAYS} days free.`;
+const promise = "One membership fee. Zero commission.";
+
 export const PLAN_COPY = {
-  short: `Free for ${TRIAL_DAYS} days. No card needed.`,
-  early: `The first ${EARLY_TRIAL_CREATORS} published profiles get ${EARLY_TRIAL_DAYS} days free.`,
-  long: `Your listing is free for ${TRIAL_DAYS} days, or ${EARLY_TRIAL_DAYS} days for the first ${EARLY_TRIAL_CREATORS} published profiles. After that, your listing costs ${amount} a month. ROLLR never takes a cut of your bookings.`,
-  price: `${amount}/month`,
-  monthly: `${amount} a month`,
-  amount,
+  short,
+  early,
+  long: `${short} The trial starts when your listing goes live. ${early} After the trial, choose ${prices}. ${promise}`,
+  prices,
+  promise,
+  afterTrial: `${short} Then ${prices}.`,
+  yearlySaving: `Save ${formatAmount(monthly.price * 12 - yearly.price)} over 12 monthly payments`,
+  onlinePayment: "Online payments aren’t available yet.",
 };

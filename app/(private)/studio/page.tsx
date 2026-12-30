@@ -47,6 +47,7 @@ import {
   type PricingPackage,
 } from "@/lib/pricing";
 import { createRateCard } from "@/lib/rate-cards";
+import { ListingPlanOptions } from "@/components/discover/listing-plan-options";
 import { PLAN_COPY, planState, type ListingAccess } from "@/lib/plans";
 import { uploadCreatorImage, UPLOAD_SIZE_HINT } from "@/lib/storage";
 import {
@@ -95,7 +96,6 @@ export default function StudioPage() {
   const [step, setStep] = useState<StudioStepId>("about");
   const [userId, setUserId] = useState<string | null>(null);
   const [access, setAccess] = useState<ListingAccess>();
-  const [paymentNotice, setPaymentNotice] = useState(false);
   const [listingId, setListingId] = useState<string | null>(null);
   const [signupPending, setSignupPending] = useState(false);
   const [demoStudio, setDemoStudio] = useState<string | null>(null);
@@ -732,23 +732,21 @@ export default function StudioPage() {
           <p className="border border-line px-4 py-3 text-base text-paper">
             <span className="font-mono">{trial.daysLeft}</span>{" "}
             {trial.daysLeft === 1 ? "day" : "days"} left of your free trial. Then{" "}
-            <span className="font-mono">{PLAN_COPY.amount}</span> a month.
+            <span className="font-mono">{PLAN_COPY.prices}</span>.
           </p>
         )}
         {trial?.kind === "grace" && (
           <p className="border border-line px-4 py-3 text-base text-paper">
-            {trial.after === "paid" ? "Your paid month has ended." : "Your free trial has ended."}{" "}
+            {trial.after === "paid" ? "Your paid membership has ended." : "Your free trial has ended."}{" "}
             You&apos;re still listed for <span className="font-mono">{trial.daysLeft}</span> more{" "}
             {trial.daysLeft === 1 ? "day" : "days"}.
           </p>
         )}
         {trial?.kind === "due" && (
           <div className="space-y-2 border border-line px-4 py-3 text-base text-paper">
-            <p>Your listing is hidden. Pay <span className="font-mono">{PLAN_COPY.amount}</span> to show it again.</p>
-            <Button type="button" size="sm" onClick={() => setPaymentNotice(true)}>
-              Pay <span className="font-mono">{PLAN_COPY.amount}</span>
-            </Button>
-            {paymentNotice && <p role="status">Online payments aren’t available yet.</p>}
+            <p>Your listing is hidden. Renew your membership to show it again.</p>
+            <ListingPlanOptions />
+            <p className="text-sm text-paper-dim">{PLAN_COPY.onlinePayment}</p>
           </div>
         )}
 

@@ -327,7 +327,7 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
                         onClick={() => patch({ price: String(amount) })}>₹{amount.toLocaleString("en-IN")}</Chip>;
                     })}
                   </div>
-                  <p className="text-sm text-paper-dim">{PLAN_COPY.short}</p>
+                  <p className="text-sm text-paper-dim">{PLAN_COPY.afterTrial}</p>
                   <p className="text-sm text-paper-dim">{PLAN_COPY.early}</p>
                 </>
               )}

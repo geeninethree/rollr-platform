@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { ListingPlanOptions } from "@/components/discover/listing-plan-options";
 import { CategoryChooser } from "@/components/discover/category-chooser";
 import { ContactSheetStory } from "@/components/discover/contact-sheet-story";
 import { FreshFilmstrip } from "@/components/discover/fresh-filmstrip";
@@ -105,7 +106,9 @@ export function HomeView({ creators }: { creators: CreatorCardModel[] }) {
             <h2 id="home-listing-title" className="editorial-title text-balance">
               Keep <span className="font-mono">100%</span> of the job.
             </h2>
-            <p className="mt-3 text-paper-dim">Flat monthly listing. {PLAN_COPY.short}</p>
+            <p className="mt-3 text-paper-dim">{PLAN_COPY.promise} A flat fee for your listing, never a cut of your jobs.</p>
+            <p className="mt-2 text-paper-dim">{PLAN_COPY.short} Both plans start after your trial.</p>
+            <ListingPlanOptions className="mt-4" />
           </div>
           <div className="justify-self-start">
             <Magnetic>

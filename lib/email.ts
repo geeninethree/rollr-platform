@@ -427,7 +427,7 @@ export function listingStatusEmail(input: {
       ? "Your portfolio was approved and is now live on ROLLR."
       : "Your portfolio was approved. Visit Studio to see how to show it in the directory again.";
     const nextLine = input.plan.kind === "free"
-      ? `${input.plan.daysLeft} ${input.plan.daysLeft === 1 ? "day" : "days"} left of your free trial. Then ${PLAN_COPY.monthly}.`
+      ? `${input.plan.daysLeft} ${input.plan.daysLeft === 1 ? "day" : "days"} left of your free trial. Then ${PLAN_COPY.prices}.`
       : live ? "Clients can send you enquiries from your profile." : null;
     const text = [
       `Hi ${input.creatorName},`,

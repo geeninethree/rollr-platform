@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PLAN_COPY, TRIAL_DAYS } from "@/lib/plans";
+import { PLAN_COPY } from "@/lib/plans";
 import { LegalShell } from "@/components/legal/legal-shell";
 import { Button } from "@/components/ui/button";
 import { BUSINESS_KIT_BULLETS } from "@/lib/business-kit";
@@ -14,8 +14,8 @@ export default function CreatorGuidePage() {
   return (
     <LegalShell section="Guides" title="Guide to listing your work" updated="13 August 2026">
       <p>
-        If you’re a photographer, videographer or editor, you can list your work, get enquiries and keep 100% of what clients pay you. Your listing is free for {TRIAL_DAYS} days from first publication, then costs <strong>{PLAN_COPY.monthly}</strong>.
-        {" "}{PLAN_COPY.early} Online payments are coming later.
+        If you’re a photographer, videographer or editor, you can list your work, get enquiries and keep 100% of what clients pay you. {PLAN_COPY.long}
+        {" "}{PLAN_COPY.onlinePayment}
       </p>
 
       <h2>1. Join (pick a path)</h2>

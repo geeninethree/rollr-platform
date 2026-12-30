@@ -40,7 +40,7 @@ const PAPER = "#efebe3";
 const AMBER = "#ffb000";
 
 /** Local fonts and typography only: previews never depend on remote images. */
-export async function contactSheetOgImage(title: string, subtitle: string, footer: string) {
+export async function contactSheetOgImage(title: string, subtitle: string, footer: string | string[]) {
   return new ImageResponse(
     <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: "100%", height: "100%", padding: 56, background: INK, color: PAPER, border: "2px solid #2a2621" }}>
       <div style={{ fontFamily: "Mono", fontSize: 24, color: AMBER }}>ROLLR</div>
@@ -48,7 +48,9 @@ export async function contactSheetOgImage(title: string, subtitle: string, foote
         <div style={{ fontFamily: "Archivo", fontSize: 80, lineHeight: 1, textTransform: "uppercase" }}>{title}</div>
         <div style={{ fontFamily: "Mono", fontSize: 26, marginTop: 24 }}>{subtitle}</div>
       </div>
-      <div style={{ fontFamily: "Mono", fontSize: 28, color: AMBER, borderTop: "1px solid #2a2621", paddingTop: 24 }}>{footer}</div>
+      <div style={{ fontFamily: "Mono", fontSize: 28, color: AMBER, borderTop: "1px solid #2a2621", paddingTop: 24, display: "flex", flexDirection: "column", gap: 8 }}>
+        {(typeof footer === "string" ? [footer] : footer).map((line) => <div key={line}>{line}</div>)}
+      </div>
     </div>,
     { width: 1200, height: 630, fonts: await loadFonts() }
   );

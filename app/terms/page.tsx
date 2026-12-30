@@ -80,8 +80,8 @@ export default function TermsPage() {
       <h2>5. Fees</h2>
       <ul>
         <li>
-          Your first {TRIAL_DAYS} days are free from the day your listing goes live. {PLAN_COPY.early}
-          Membership then costs <strong>{PLAN_COPY.monthly}</strong>.
+          Your first {TRIAL_DAYS} days are free from the day your listing goes live. No card needed. {PLAN_COPY.early}
+          Membership then costs <strong>{PLAN_COPY.prices}</strong>.
           ROLLR takes <strong>0% commission</strong> on jobs.
         </li>
         <li>

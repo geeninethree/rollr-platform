@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { PLAN_COPY, TRIAL_DAYS } from "@/lib/plans";
+import { PLAN_COPY } from "@/lib/plans";
 import { usePathname } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
@@ -35,7 +35,7 @@ const publicLinks = [
 
 const creatorLinks = [
   { href: "/job-board", label: "Job board", desc: "Browse open jobs" },
-  { href: "/list", label: "List your work", desc: `${TRIAL_DAYS} days free, then ${PLAN_COPY.price}` },
+  { href: "/list", label: "List your work", desc: PLAN_COPY.afterTrial },
   { href: "/studio", label: "Portfolio", desc: "Build your listing" },
   {
     href: "/tools",

@@ -20,7 +20,7 @@ const publicPages = new Set(["/", "/tools", "/list", "/start", "/job-board", "/i
 function starterPrompts(pathname: string) {
   const [first, second] = CITIES.map(({ name }) => name);
   const faq = ["How does WhatsApp privacy work?", "List my work"];
-  if (creatorPages.includes(pathname)) return ["What free tools can I use?", "What’s the commission?", ...faq];
+  if (creatorPages.includes(pathname)) return ["What free tools can I use?", "What does membership cost?", ...faq];
   if (pathname === "/videographers") return [`${second} videographer for reels`, `${first} concert videographer under ₹50k`, ...faq];
   if (pathname === "/editors") return [`${first} editor for reels under ₹25k`, `${second} editor for wedding videos`, ...faq];
   return [`${first} wedding photographer under ₹50k`, pathname === "/photographers" ? `${second} corporate event shoot` : `${second} videographer for reels`, ...faq];

@@ -1,4 +1,5 @@
 import { contactSheetOgImage } from "@/lib/og";
+import { PLAN_COPY } from "@/lib/plans";
 import { siteCoverage, siteDescription } from "@/lib/public-metadata";
 
 export const runtime = "nodejs";
@@ -7,5 +8,5 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default function Image() {
-  return contactSheetOgImage("ROLLR", `${siteCoverage}.`, "No middlemen, zero commission.");
+  return contactSheetOgImage("ROLLR", `${siteCoverage}.`, [PLAN_COPY.promise, PLAN_COPY.short, `Then ${PLAN_COPY.prices.replaceAll("₹", "Rs ")}.`]);
 }
