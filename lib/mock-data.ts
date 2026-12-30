@@ -1,4 +1,4 @@
-import { creatorIsListed, TRIAL_SECONDS } from "@/lib/plans";
+import { creatorIsDiscoverable, TRIAL_SECONDS } from "@/lib/plans";
 import type { CreatorCardModel, CreatorCV, JobBrief } from "@/lib/types";
 import { ensurePackages } from "@/lib/pricing";
 import {
@@ -532,7 +532,7 @@ export const MOCK_CREATORS: CreatorCardModel[] =
 
 export function getPublishedCreators() {
   const now = Date.now();
-  return MOCK_CREATORS.filter((creator) => creatorIsListed(creator, now));
+  return MOCK_CREATORS.filter((creator) => creatorIsDiscoverable(creator, now));
 }
 
 export const MOCK_JOBS: JobBrief[] = [

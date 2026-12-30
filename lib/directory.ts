@@ -1,3 +1,4 @@
+import { LAUNCH_FREE } from "@/lib/plans";
 import { CITIES, displayCity } from "@/lib/cities";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -256,13 +257,14 @@ profiles!inner (
 )
 `;
 
-/** Public directory listings with a current trial or paid period. */
+/** Published portfolios remain discoverable during launch. */
 export async function fetchPublishedCreators(
   supabase: SupabaseClient
 ): Promise<{ creators: CreatorCardModel[]; error?: string }> {
   const { data, error } = await supabase
-    .from("listed_creators")
+    .from(LAUNCH_FREE ? "creator_profiles" : "listed_creators")
     .select(CREATOR_FIELDS)
+    .eq("listing_status", "published")
     .order("review_count", { ascending: false });
 
   if (error) return { creators: [], error: error.message };
@@ -275,8 +277,9 @@ export async function fetchPublishedShowcaseHandles(supabase: SupabaseClient) {
   let lastId: string | undefined;
   for (;;) {
     let query = supabase
-      .from("listed_creators")
+      .from(LAUNCH_FREE ? "creator_profiles" : "listed_creators")
       .select("id, handle, profiles!inner(full_name)")
+      .eq("listing_status", "published")
       .order("id")
       .limit(500);
     if (lastId) query = query.gt("id", lastId);

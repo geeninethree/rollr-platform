@@ -6,6 +6,7 @@ import { loadShowcaseCreator, showcasePath, siteOrigin } from "@/lib/showcase";
 import { isAvailabilityStale, isBusy, shortDay, STALE_AVAILABILITY_LABEL } from "@/lib/busy-dates";
 import { displayPriceForMode, formatPriceInr, hasService } from "@/lib/format";
 import { coverForMode } from "@/lib/portfolio";
+import { creatorIsDiscoverable, NOT_TAKING_BOOKINGS } from "@/lib/plans";
 
 type Props = { params: Promise<{ payload: string }> };
 
@@ -20,7 +21,9 @@ export default async function ShortlistPage({ params }: Props) {
   const { payload } = await params;
   const { handles, date } = decodeShortlist(payload);
   const loaded = await Promise.all(handles.map(loadShowcaseCreator));
-  const creators = loaded.flatMap(({ creator, acceptingBriefs }) => creator && acceptingBriefs ? [creator] : []);
+  const creators = loaded.flatMap(({ creator, acceptingBriefs }) =>
+    creator && creatorIsDiscoverable(creator) ? [{ creator, acceptingBriefs }] : []
+  );
   const url = `${siteOrigin()}/s/${encodeURIComponent(payload)}`;
   const text = `Our saved profiles on ROLLR${date ? ` for ${shortDay(date)}` : ""} — which one do you like?\n${url}`;
 
@@ -33,7 +36,7 @@ export default async function ShortlistPage({ params }: Props) {
       {!creators.length && <p className="mt-6 text-paper-dim">No available profiles on this list. <Link href="/photographers" className="text-primary underline">Browse photographers</Link></p>}
 
       <ul className="mt-10 grid gap-x-4 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-        {creators.map((c, i) => {
+        {creators.map(({ creator: c, acceptingBriefs }, i) => {
           const mode = hasService(c, "shoot") ? "shoot" : "edit";
           const price = displayPriceForMode(c, mode);
           const busy = date ? isBusy(c.busy_dates, date) : false;
@@ -51,7 +54,8 @@ export default async function ShortlistPage({ params }: Props) {
                 </div>
                 <h2 className="mt-1 text-2xl group-hover:text-primary">{c.full_name}</h2>
                 <p className="text-sm text-paper-dim">{c.tagline}</p>
-                {date && (
+                {!acceptingBriefs && <p className="mt-1 text-sm text-paper-dim">{NOT_TAKING_BOOKINGS}</p>}
+                {date && acceptingBriefs && (
                   <p className={`mt-1 font-mono text-sm uppercase tracking-wider ${busy ? "text-grease" : stale ? "text-muted-foreground" : "text-primary"}`}>
                     {busy ? `Booked on ${shortDay(date)}` : stale ? STALE_AVAILABILITY_LABEL : `● Free on ${shortDay(date)}`}
                   </p>

@@ -5,7 +5,7 @@ import { DIRECTORY_CATEGORIES, matchesCategory } from "@/lib/categories";
 import { displayPriceForMode, formatPriceInr, hasService } from "@/lib/format";
 import { loadShowcase, loadShowcaseCreator, showcasePath, siteOrigin } from "@/lib/showcase";
 import { showcaseSchema } from "@/lib/showcase-schema";
-import { NOT_TAKING_BOOKINGS } from "@/lib/plans";
+import { creatorIsDiscoverable, NOT_TAKING_BOOKINGS } from "@/lib/plans";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical: url },
-    ...(acceptingBriefs ? {} : { robots: { index: false } }),
+    ...(creatorIsDiscoverable(creator) ? {} : { robots: { index: false } }),
     openGraph: { title, description, url, type: "profile", siteName: "ROLLR" },
     twitter: { card: "summary_large_image", title, description },
   };

@@ -48,7 +48,7 @@ import {
 } from "@/lib/pricing";
 import { createRateCard } from "@/lib/rate-cards";
 import { ListingPlanOptions } from "@/components/discover/listing-plan-options";
-import { PLAN_COPY, planState, type ListingAccess } from "@/lib/plans";
+import { LAUNCH_FREE, PLAN_COPY, planState, type ListingAccess } from "@/lib/plans";
 import { uploadCreatorImage, UPLOAD_SIZE_HINT } from "@/lib/storage";
 import {
   STUDIO_STEPS,
@@ -728,21 +728,27 @@ export default function StudioPage() {
           </>
         )}
 
-        {trial?.kind === "free" && (
+        {LAUNCH_FREE && draft.listing_status === "published" && (
+          <div className="space-y-2 border border-line px-4 py-3 text-base text-paper">
+            <p>{PLAN_COPY.listing}</p>
+            {listingId && trial?.kind === "due" && <p>New enquiries are currently paused for this profile.</p>}
+          </div>
+        )}
+        {!LAUNCH_FREE && trial?.kind === "free" && (
           <p className="border border-line px-4 py-3 text-base text-paper">
             <span className="font-mono">{trial.daysLeft}</span>{" "}
             {trial.daysLeft === 1 ? "day" : "days"} left of your free trial. Then{" "}
             <span className="font-mono">{PLAN_COPY.prices}</span>.
           </p>
         )}
-        {trial?.kind === "grace" && (
+        {!LAUNCH_FREE && trial?.kind === "grace" && (
           <p className="border border-line px-4 py-3 text-base text-paper">
             {trial.after === "paid" ? "Your paid membership has ended." : "Your free trial has ended."}{" "}
             You&apos;re still listed for <span className="font-mono">{trial.daysLeft}</span> more{" "}
             {trial.daysLeft === 1 ? "day" : "days"}.
           </p>
         )}
-        {trial?.kind === "due" && (
+        {!LAUNCH_FREE && trial?.kind === "due" && (
           <div className="space-y-2 border border-line px-4 py-3 text-base text-paper">
             <p>Your listing is hidden. Renew your membership to show it again.</p>
             <ListingPlanOptions />

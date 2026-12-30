@@ -1,4 +1,4 @@
-import { PLAN_COPY, TRIAL_DAYS } from "@/lib/plans";
+import { LAUNCH_FREE, PLAN_COPY, TRIAL_DAYS } from "@/lib/plans";
 import { LegalShell } from "@/components/legal/legal-shell";
 
 export const metadata = {
@@ -28,10 +28,7 @@ export default function TermsPage() {
         <li>
           Payment for creative work happens <strong>directly</strong> between the client and freelancer. ROLLR does not currently process payments for jobs.
         </li>
-        <li>
-          Platform listing fees are separate from
-          job invoices.
-        </li>
+
       </ul>
 
       <h2>2. Accounts</h2>
@@ -49,9 +46,9 @@ export default function TermsPage() {
       <h2>3. Freelancer listings</h2>
       <ul>
         <li>
-          Published listings appear in the directory during the trial or a paid
-          period. After that, direct links still open the portfolio and new
-          enquiries are paused. You can update or unpublish via Portfolio.
+          {LAUNCH_FREE
+            ? "Published listings appear in the directory. Some profiles may have new enquiries paused."
+            : "Published listings appear in the directory while listing access is active. After that, direct links still open the portfolio and new enquiries are paused."} You can update or unpublish via Portfolio.
         </li>
         <li>
           We may remove listings that are spam, misleading, infringing,
@@ -78,7 +75,7 @@ export default function TermsPage() {
       </ul>
 
       <h2>5. Fees</h2>
-      <ul>
+      {LAUNCH_FREE ? <p>{PLAN_COPY.listing} {PLAN_COPY.promise}</p> : <ul>
         <li>
           Your first {TRIAL_DAYS} days are free from the day your listing goes live. No card needed. {PLAN_COPY.early}
           Membership then costs <strong>{PLAN_COPY.prices}</strong>.
@@ -89,7 +86,7 @@ export default function TermsPage() {
           card.
         </li>
         <li>See our Refund Policy for subscription rules once payments ship.</li>
-      </ul>
+      </ul>}
 
       <h2>6. Acceptable use</h2>
       <p>You agree not to:</p>

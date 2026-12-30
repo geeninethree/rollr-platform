@@ -5,29 +5,33 @@ import { test } from "node:test";
 const base = process.argv[2] ?? "http://127.0.0.1:3000";
 const get = (path, options) => fetch(new URL(path, base), options);
 
-test("both membership prices render in the homepage and listing HTML", async () => {
-  for (const path of ["/", "/list"]) {
+test("public pages serve free launch copy without paid plans", async () => {
+  for (const path of ["/", "/list", "/invite", "/guides/creators", "/terms", "/refunds", "/photographers"]) {
     const response = await get(path);
-    assert.equal(response.status, 200);
-    const html = (await response.text())
-      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
-      .replace(/<!--[^]*?-->/g, "");
-    assert.match(html, /₹299\s*\/\s*month/);
-    assert.match(html, /₹1,999\s*\/\s*year/);
-    assert.match(html, /Free for 15 days\. No card needed\./);
-    assert.match(html, /One membership fee\. Zero commission\./);
-    assert.equal((html.match(/type="radio"/g) ?? []).length, 2);
+    assert.equal(response.status, 200, path);
+    const html = await response.text();
+    const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+    assert.match(visible, /free during launch/i, path);
+    assert.doesNotMatch(html, /(?:₹|Rs )\s*(?:299|1,999)\b|free for 15 days|first 10 published profiles|after your trial/i, path);
+    assert.doesNotMatch(visible, /Compare plans for after your trial/, path);
+    if (path === "/" || path === "/list") {
+      assert.match(visible, /No middlemen, zero commission/i);
+      assert.match(visible, /No card or payment needed/i);
+      assert.doesNotMatch(visible, /type="radio"/);
+    }
   }
 });
 
-test("the concierge explains yearly pricing and the social image renders", async () => {
+test("the concierge explains free listing and the social image renders", async () => {
   const response = await get("/api/concierge", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ prompt: "What is the yearly plan?" }),
   });
   assert.equal(response.status, 200);
-  assert.match((await response.json()).text, /₹299 a month or ₹1,999 a year/);
+  const { text } = await response.json();
+  assert.match(text, /free during launch.*No card or payment needed/);
+  assert.doesNotMatch(text, /₹299|₹1,999/);
 
   const image = await get("/opengraph-image");
   assert.equal(image.status, 200);
@@ -38,25 +42,25 @@ test("the concierge explains yearly pricing and the social image renders", async
   );
 });
 
-test("shortlists omit expired creators and show the empty state when nobody can take briefs", async () => {
+test("shortlists include published creators whose former trial ended", async () => {
   const mixed = await get("/s/aaravmehta.priyashah");
   assert.equal(mixed.status, 200);
   const html = await mixed.text();
   assert.match(html, /Priya Shah/);
-  assert.doesNotMatch(html, /Aarav Mehta/);
-  const expired = await get("/s/aaravmehta");
+  assert.match(html, /Aarav Mehta/);
+  const expired = await get("/s/missing_profile_task_09");
   assert.match(await expired.text(), /No available profiles on this list\./);
 });
 
-test("an expired showcase keeps its direct link but stays out of the sitemap", async () => {
+test("a published demo showcase stays in the sitemap and takes enquiries after expiry", async () => {
   const [showcase, sitemap] = await Promise.all([get("/c/aaravmehta"), get("/sitemap.xml")]);
   assert.equal(showcase.status, 200);
   const html = await showcase.text();
-  assert.match(html, /Not taking bookings right now/);
-  assert.match(html, /name="robots" content="noindex/);
+  assert.doesNotMatch(html, /Not taking bookings right now/);
+  assert.doesNotMatch(html, /name="robots" content="noindex/);
   const xml = await sitemap.text();
   assert.match(xml, /@priyashah/);
-  assert.doesNotMatch(xml, /@aaravmehta/);
+  assert.match(xml, /@aaravmehta/);
 });
 
 for (const image of ["opengraph-image", "story"]) {
@@ -96,9 +100,7 @@ test("the demo brief keeps chat text masked and shares the hand-off only after a
   assert.deepEqual(await status.json(), { verified: true });
 
   const brief = { brief_type: "shoot", message: "Event photos. Find me on insta: example.photo", consent: true };
-  const expired = await sessionRequest("/api/briefs", "POST", { ...brief, creator_id: "c1" });
-  assert.equal(expired.status, 409);
-  const created = await sessionRequest("/api/briefs", "POST", { ...brief, creator_id: "c2" });
+  const created = await sessionRequest("/api/briefs", "POST", { ...brief, creator_id: "c1" });
   assert.equal(created.status, 200);
   const { id } = await created.json();
   const path = `/api/briefs/${id}`;

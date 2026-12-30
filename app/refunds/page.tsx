@@ -1,14 +1,15 @@
-import { PLAN_COPY } from "@/lib/plans";
+import { LAUNCH_FREE, PLAN_COPY } from "@/lib/plans";
 import { LegalShell } from "@/components/legal/legal-shell";
 
 export const metadata = {
   title: "Refund & billing policy",
-  description: "ROLLR subscription refund and no-refund policy.",
+  description: LAUNCH_FREE ? PLAN_COPY.listing : "ROLLR subscription refund and no-refund policy.",
 };
 
 export default function RefundsPage() {
   return (
     <LegalShell title="Refund & billing policy" updated="9 August 2026">
+      {LAUNCH_FREE ? <p>{PLAN_COPY.listing} {PLAN_COPY.promise}</p> : <>
       <p>
         This policy covers <strong>platform listing fees</strong> ({PLAN_COPY.prices} after the free trial). It does <strong>not</strong> cover money clients pay freelancers for photography, video or editing. Those contracts are between the client and freelancer.
       </p>
@@ -55,7 +56,9 @@ export default function RefundsPage() {
         Fraudulent chargebacks may result in account suspension.
       </p>
 
-      <h2>5. Job payments</h2>
+      </>}
+
+      <h2>Job payments</h2>
       <p>
         ROLLR does not hold money for bookings. The client and freelancer arrange refunds for the work directly.
       </p>

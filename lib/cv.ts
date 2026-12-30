@@ -1,7 +1,7 @@
 import type { CreatorCardModel, CreatorCV, WorkChapter } from "@/lib/types";
 import { worksForMode } from "@/lib/portfolio";
 import { DEFAULT_SPLIT } from "@/lib/payment-split";
-import { TRIAL_DAYS } from "@/lib/plans";
+import { LAUNCH_FREE, TRIAL_DAYS } from "@/lib/plans";
 
 /** Chapters: explicit CV chapters, else group works by event/category. */
 export function chaptersFor(c: CreatorCardModel): WorkChapter[] {
@@ -64,4 +64,4 @@ export function faqFor(c: CreatorCardModel) {
   ];
 }
 
-export const LIST_CTA = `Made on ROLLR — list your work free for ${TRIAL_DAYS} days`;
+export const LIST_CTA = LAUNCH_FREE ? "Made on ROLLR: list your work free during launch" : `Made on ROLLR — list your work free for ${TRIAL_DAYS} days`;

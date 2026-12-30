@@ -4,7 +4,7 @@ import { CITIES } from "@/lib/cities";
 
 export const siteTitle = "ROLLR | Photographers, videographers & editors";
 export const siteCoverage = `${CITIES.map(({ name }) => name).join(" & ")} photographers, videographers & editors`;
-export const siteDescription = `${siteCoverage}. ${PLAN_COPY.promise} ${PLAN_COPY.afterTrial}`;
+export const siteDescription = `${siteCoverage}. ${PLAN_COPY.promise} ${PLAN_COPY.listing}`;
 
 export const website = { type: "website", siteName: "ROLLR", locale: "en_IN" } as const;
 export const shareImage = { url: "/opengraph-image", width: 1200, height: 630, alt: `ROLLR — ${siteDescription}` };

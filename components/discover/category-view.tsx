@@ -10,7 +10,7 @@ import { categoryBySlug, type CategorySlug } from "@/lib/categories";
 import { CITIES } from "@/lib/cities";
 import { directoryFilters, directoryStyles, type PageQuery } from "@/lib/directory-query";
 import { EMPTY_FILTERS, filterCreators } from "@/lib/filters";
-import { PLAN_COPY, TRIAL_DAYS } from "@/lib/plans";
+import { LAUNCH_FREE, PLAN_COPY, TRIAL_DAYS } from "@/lib/plans";
 import type { CreatorCardModel, SearchFilters } from "@/lib/types";
 
 const listingCities = new Intl.ListFormat("en-IN", { type: "disjunction" }).format(CITIES.map(({ name }) => name));
@@ -110,8 +110,8 @@ function CategoryResults({ category, live, error, initial, styles }: {
             <dd className="mt-1 text-muted-foreground">Clients pay you directly.</dd>
           </div>
           <div className="py-3 sm:px-4">
-            <dt className="font-bold">Listing free for <span className="font-mono">{TRIAL_DAYS}</span> days</dt>
-            <dd className="mt-1 text-muted-foreground">No card needed. Then <span className="font-mono">{PLAN_COPY.prices}</span>.</dd>
+            <dt className="font-bold">{LAUNCH_FREE ? "Free during launch" : <>Listing free for <span className="font-mono">{TRIAL_DAYS}</span> days</>}</dt>
+            <dd className="mt-1 text-muted-foreground">{LAUNCH_FREE ? "No card or payment needed." : PLAN_COPY.listing}</dd>
           </div>
           <div className="py-3 sm:pl-4">
             <dt className="font-bold">Your number stays private</dt>

@@ -80,7 +80,7 @@ export async function setListingStatus(
       p_duplicate_reason: duplicateReason ?? null,
     });
     if (error) return { ok: false, error: error.message };
-    if (!profileId) return { ok: false, error: "Possible duplicate. Review the match before approving a free trial." };
+    if (!profileId) return { ok: false, error: "Possible duplicate. Review the match before publishing." };
     await markReferralEarnedOnPublish(supabase, profileId as string);
     return { ok: true };
   }

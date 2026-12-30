@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { creatorIsListed, planState } from "../lib/plans.ts";
+import { creatorIsDiscoverable, creatorIsListed, planState } from "../lib/plans.ts";
 
 const day = 86_400_000;
 const end = Date.parse("2026-12-16T12:00:00Z");
@@ -25,3 +25,6 @@ assert.equal(creatorIsListed({ ...trial, trial_ends_at: null }, end), false);
 assert.equal(creatorIsListed({ ...paid, sub_status: "inactive" }, end - day), false);
 
 console.log("Trial and paid grace periods end exactly 48 hours after the later end date.");
+
+assert.equal(creatorIsDiscoverable(trial, end + 2 * day), true);
+assert.equal(creatorIsDiscoverable({ ...trial, listing_status: "pending_review" }, end + 2 * day), false);

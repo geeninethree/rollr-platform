@@ -1,5 +1,7 @@
 import type { ListingStatus, SubscriptionStatus } from "@/lib/types";
 
+export const LAUNCH_FREE = true;
+
 export const TRIAL_DAYS = 15;
 export const EARLY_TRIAL_DAYS = 30;
 export const EARLY_TRIAL_CREATORS = 10;
@@ -51,9 +53,14 @@ export function planState(listing: ListingAccess, now = Date.now()) {
   return { kind: "due" } as const;
 }
 
+/** Matches the database rule for accepting real enquiries. */
 export function creatorIsListed(listing: ListingAccess, now = Date.now()) {
   const { kind } = planState(listing, now);
   return kind === "free" || kind === "paid" || kind === "grace";
+}
+
+export function creatorIsDiscoverable(listing: ListingAccess, now = Date.now()) {
+  return LAUNCH_FREE ? listing.listing_status === "published" : creatorIsListed(listing, now);
 }
 
 export const NOT_TAKING_BOOKINGS = "Not taking bookings right now.";
@@ -71,15 +78,17 @@ const [monthly, yearly] = LISTING_PLAN_OPTIONS;
 const prices = `${monthly.amount} a month or ${yearly.amount} a year`;
 const short = `Free for ${TRIAL_DAYS} days. No card needed.`;
 const early = `The first ${EARLY_TRIAL_CREATORS} published profiles get ${EARLY_TRIAL_DAYS} days free.`;
-const promise = "One membership fee. Zero commission.";
+const promise = "No middlemen, zero commission.";
+
+const launch = "Listing is free during launch. No card or payment needed.";
 
 export const PLAN_COPY = {
-  short,
+  short: LAUNCH_FREE ? launch : short,
   early,
-  long: `${short} The trial starts when your listing goes live. ${early} After the trial, choose ${prices}. ${promise}`,
+  long: LAUNCH_FREE ? `${launch} ${promise}` : `${short} The trial starts when your listing goes live. ${early} After the trial, choose ${prices}. ${promise}`,
   prices,
   promise,
-  afterTrial: `${short} Then ${prices}.`,
+  listing: LAUNCH_FREE ? launch : `${short} Then ${prices}.`,
   yearlySaving: `Save ${formatAmount(monthly.price * 12 - yearly.price)} over 12 monthly payments`,
   onlinePayment: "Online payments aren’t available yet.",
 };

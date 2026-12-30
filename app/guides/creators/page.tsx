@@ -15,7 +15,6 @@ export default function CreatorGuidePage() {
     <LegalShell section="Guides" title="Guide to listing your work" updated="13 August 2026">
       <p>
         If you’re a photographer, videographer or editor, you can list your work, get enquiries and keep 100% of what clients pay you. {PLAN_COPY.long}
-        {" "}{PLAN_COPY.onlinePayment}
       </p>
 
       <h2>1. Join (pick a path)</h2>

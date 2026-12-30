@@ -35,7 +35,7 @@ const publicLinks = [
 
 const creatorLinks = [
   { href: "/job-board", label: "Job board", desc: "Browse open jobs" },
-  { href: "/list", label: "List your work", desc: PLAN_COPY.afterTrial },
+  { href: "/list", label: "List your work", desc: PLAN_COPY.listing },
   { href: "/studio", label: "Portfolio", desc: "Build your listing" },
   {
     href: "/tools",

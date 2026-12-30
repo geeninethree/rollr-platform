@@ -7,7 +7,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PLAN_COPY } from "@/lib/plans";
+import { LAUNCH_FREE, PLAN_COPY } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 
 type CreatorPricingCtaProps = {
@@ -36,7 +36,7 @@ export function CreatorPricingCta({
           <div>
             <p className="text-sm font-semibold leading-snug tracking-tight text-foreground">
               {PLAN_COPY.promise}{" "}
-              <span className="font-mono text-amber">{PLAN_COPY.afterTrial}</span>
+              <span className="font-mono text-amber">{PLAN_COPY.listing}</span>
             </p>
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
               Free tools for quotes, invoices and rate cards. Keep everything clients pay you.
@@ -67,7 +67,7 @@ export function CreatorPricingCta({
               className="w-full font-semibold"
             >
               <Link href="/list">
-                See membership plans
+                {LAUNCH_FREE ? "See how listing works" : "See membership plans"}
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </Button>
@@ -98,12 +98,12 @@ export function CreatorPricingCta({
           </p>
           <p className="mt-1 text-lg font-semibold">
             {PLAN_COPY.promise}{" "}
-            <span className="font-mono text-amber">{PLAN_COPY.afterTrial}</span>
+            <span className="font-mono text-amber">{PLAN_COPY.listing}</span>
           </p>
         </div>
         <Button asChild className="font-semibold">
           <Link href="/list">
-            See membership plans
+            {LAUNCH_FREE ? "See how listing works" : "See membership plans"}
             <ArrowRight className="h-4 w-4" />
           </Link>
         </Button>

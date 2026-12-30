@@ -106,8 +106,8 @@ export function HomeView({ creators }: { creators: CreatorCardModel[] }) {
             <h2 id="home-listing-title" className="editorial-title text-balance">
               Keep <span className="font-mono">100%</span> of the job.
             </h2>
-            <p className="mt-3 text-paper-dim">{PLAN_COPY.promise} A flat fee for your listing, never a cut of your jobs.</p>
-            <p className="mt-2 text-paper-dim">{PLAN_COPY.short} Both plans start after your trial.</p>
+            <p className="mt-3 text-paper-dim">{PLAN_COPY.promise}</p>
+            <p className="mt-2 text-paper-dim">{PLAN_COPY.listing}</p>
             <ListingPlanOptions className="mt-4" />
           </div>
           <div className="justify-self-start">

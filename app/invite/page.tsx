@@ -6,11 +6,11 @@ import { InviteMessage } from "./invite-message";
 export const metadata = publicPageMetadata(
   "/invite",
   "Invite a friend",
-  `Invite a photographer, videographer or editor to list their work on ROLLR. ${PLAN_COPY.afterTrial}`,
+  `Invite a photographer, videographer or editor to list their work on ROLLR. ${PLAN_COPY.listing}`,
 );
 
 export default function InvitePage() {
-  const message = `List your work on ROLLR. ${PLAN_COPY.promise} ${PLAN_COPY.afterTrial}
+  const message = `List your work on ROLLR. ${PLAN_COPY.promise} ${PLAN_COPY.listing}
 
 ${siteOrigin()}/list`;
 

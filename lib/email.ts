@@ -1,4 +1,4 @@
-import { PLAN_COPY, type planState } from "@/lib/plans";
+import { LAUNCH_FREE, PLAN_COPY, type planState } from "@/lib/plans";
 /**
  * Transactional email via Resend (optional).
  * Set RESEND_API_KEY + EMAIL_FROM in env. Without keys, notify is no-op (logged).
@@ -421,12 +421,15 @@ export function listingStatusEmail(input: {
   plan: ReturnType<typeof planState>;
 }): EmailPayload {
   if (input.status === "published") {
-    const live = input.plan.kind === "free" || input.plan.kind === "paid" || input.plan.kind === "grace";
+    const acceptingBriefs = input.plan.kind === "free" || input.plan.kind === "paid" || input.plan.kind === "grace";
+    const live = LAUNCH_FREE || acceptingBriefs;
     const subject = live ? "You're live on ROLLR" : "Your ROLLR portfolio was approved";
     const listingLine = live
       ? "Your portfolio was approved and is now live on ROLLR."
       : "Your portfolio was approved. Visit Studio to see how to show it in the directory again.";
-    const nextLine = input.plan.kind === "free"
+    const nextLine = LAUNCH_FREE
+      ? PLAN_COPY.listing
+      : input.plan.kind === "free"
       ? `${input.plan.daysLeft} ${input.plan.daysLeft === 1 ? "day" : "days"} left of your free trial. Then ${PLAN_COPY.prices}.`
       : live ? "Clients can send you enquiries from your profile." : null;
     const text = [
@@ -437,7 +440,7 @@ export function listingStatusEmail(input: {
       input.profileUrl ? `Profile: ${input.profileUrl}` : null,
       `Update anytime: ${input.studioUrl}`,
       ``,
-      live ? "Check your inbox for new enquiries. Once you accept, you can message the client on WhatsApp." : null,
+      acceptingBriefs ? "Check your inbox for new enquiries. Once you accept, you can message the client on WhatsApp." : null,
       ``,
       `— ROLLR`,
       siteUrl(),
@@ -449,7 +452,7 @@ export function listingStatusEmail(input: {
       mutedP(`Hi ${escapeHtml(input.creatorName)},`),
       mutedP(escapeHtml(listingLine)),
       nextLine ? mutedP(escapeHtml(nextLine)) : "",
-      live ? mutedP("Check your inbox for new enquiries. Once you accept, you can message the client on WhatsApp.") : "",
+      acceptingBriefs ? mutedP("Check your inbox for new enquiries. Once you accept, you can message the client on WhatsApp.") : "",
     ].join("");
 
     const html = emailShell({

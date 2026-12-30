@@ -17,7 +17,7 @@ import {
   normalizeHandle, normalizedPresence, onboardingGuide, onboardingHandle, onboardingPrice,
   onboardingRule, AVAILABILITY_STEP, ONBOARDING_ROLES, SIGNUP_DONE_STEP, workLinks, type OnboardingRole,
 } from "@/lib/onboarding";
-import { PLAN_COPY } from "@/lib/plans";
+import { LAUNCH_FREE, PLAN_COPY } from "@/lib/plans";
 import { rulesForRole } from "@/lib/portfolio-rules";
 import { startsFrom } from "@/lib/pricing";
 import { siteOrigin } from "@/lib/site";
@@ -327,8 +327,8 @@ export function OnboardingFlow({ resume, demo }: { resume: boolean; demo: boolea
                         onClick={() => patch({ price: String(amount) })}>₹{amount.toLocaleString("en-IN")}</Chip>;
                     })}
                   </div>
-                  <p className="text-sm text-paper-dim">{PLAN_COPY.afterTrial}</p>
-                  <p className="text-sm text-paper-dim">{PLAN_COPY.early}</p>
+                  <p className="text-sm text-paper-dim">{PLAN_COPY.listing}</p>
+                  {!LAUNCH_FREE && <p className="text-sm text-paper-dim">{PLAN_COPY.early}</p>}
                 </>
               )}
               {step === AVAILABILITY_STEP && (

@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { DEMO_DATA } from "@/lib/demo";
 import { fetchCreatorByHandle } from "@/lib/directory";
-import { creatorIsListed } from "@/lib/plans";
+import { creatorIsDiscoverable, creatorIsListed } from "@/lib/plans";
 import { MOCK_CREATORS } from "@/lib/mock-data";
 import { demoOnboardingCreator } from "@/lib/onboarding-demo";
 import { fetchPublishedReviews, type Review } from "@/lib/reviews";
@@ -47,7 +47,7 @@ export const loadShowcaseCreator = cache(async (handle: string): Promise<{ creat
   }
   if (DEMO_DATA) {
     const sample = demoOnboardingCreator(h) ?? MOCK_CREATORS.find((c) => c.handle === h || c.id === h);
-    if (sample) return { creator: sample, isDemo: true, acceptingBriefs: creatorIsListed(sample) };
+    if (sample) return { creator: sample, isDemo: true, acceptingBriefs: creatorIsDiscoverable(sample) };
   }
   return { creator: null, isDemo: false, acceptingBriefs: false };
 });

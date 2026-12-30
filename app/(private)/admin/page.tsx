@@ -19,7 +19,7 @@ import {
   setListingStatus,
   type AdminListingRow,
 } from "@/lib/admin-listings";
-import { PLAN_COPY } from "@/lib/plans";
+import { LAUNCH_FREE, PLAN_COPY } from "@/lib/plans";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   activateRecruiterByEmail,
@@ -329,7 +329,7 @@ where email = '${email}';`}
             [
               ["listings", `Listings (${listings.length})`],
               ["waitlist", `Waitlist (${rows.length})`],
-              ["payments", "Listing payments"],
+              ...(!LAUNCH_FREE ? [["payments", "Listing payments"] as const] : []),
             ] as const
           ).map(([key, label]) => (
             <button
@@ -357,7 +357,7 @@ where email = '${email}';`}
           </p>
         )}
 
-        {tab === "payments" && (
+        {!LAUNCH_FREE && tab === "payments" && (
           <section className="space-y-3">
             <p className="text-sm text-paper-dim">
               Membership is <span className="font-mono">{PLAN_COPY.prices}</span>. Enter the last date the payment covers.
@@ -454,10 +454,10 @@ where email = '${email}';`}
                             ))}
                           </div>
                           <label className="grid gap-1 text-sm text-paper-dim">
-                            Why should this listing get a trial?
+                            {LAUNCH_FREE ? "Why should this listing be approved?" : "Why should this listing get a trial?"}
                             <input name="reason" required maxLength={500} className="h-9 rounded-sm border border-line bg-ink px-2 text-paper" />
                           </label>
-                          <Button size="sm" disabled={busyId !== null}>Allow trial and publish</Button>
+                          <Button size="sm" disabled={busyId !== null}>{LAUNCH_FREE ? "Approve and publish" : "Allow trial and publish"}</Button>
                         </form>
                       )}
                       <div className="flex flex-wrap gap-2">

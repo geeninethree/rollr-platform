@@ -1,11 +1,13 @@
 "use client";
 
 import { useId, useState } from "react";
-import { LISTING_PLAN_OPTIONS, PLAN_COPY } from "@/lib/plans";
+import { LAUNCH_FREE, LISTING_PLAN_OPTIONS, PLAN_COPY } from "@/lib/plans";
 
 export function ListingPlanOptions({ className }: { className?: string }) {
   const id = useId();
   const [selected, setSelected] = useState<"monthly" | "yearly">("monthly");
+
+  if (LAUNCH_FREE) return null;
 
   return (
     <fieldset className={className} aria-describedby={`${id}-saving`}>
