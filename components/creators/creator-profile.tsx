@@ -1,5 +1,7 @@
 "use client";
 
+import { SAMPLE_PROFILE_NOTE } from "@/lib/sample-profile";
+import { SampleProfileLabel } from "@/components/creators/sample-profile-label";
 import { useMemo, useState } from "react";
 import { ReelPreview } from "@/components/portfolio/reel-preview";
 import { GradeComparison } from "@/components/portfolio/grade-comparison";
@@ -118,6 +120,12 @@ export function CreatorProfile({ creator, initialTab, from }: CreatorProfileProp
           <div className="min-w-0">
             <p className="editorial-meta text-primary">{displayCity(creator.sub_regions[0] || creator.cities[0] || CITIES[0].name)}</p>
             <h1 className="profile-title mt-3">{creator.full_name}</h1>
+            {creator.is_sample && (
+              <div className="mt-3 space-y-2">
+                <SampleProfileLabel />
+                <p className="text-paper-dim">{SAMPLE_PROFILE_NOTE}</p>
+              </div>
+            )}
             <p className="mt-4 max-w-[45ch] text-muted-foreground">{tagline}</p>
             <div className="mt-3 space-y-2 editorial-meta">
               <p>{creator.review_count > 0 ? `★ ${creator.rating.toFixed(1)} (${creator.review_count})` : "New on ROLLR"}</p>
@@ -193,14 +201,14 @@ export function CreatorProfile({ creator, initialTab, from }: CreatorProfileProp
               creatorName={creator.full_name}
             />
 
-            {creator.profile_id && (
+            {!creator.is_sample && creator.profile_id && (
               <ProfileRateCard
                 creatorUserId={creator.profile_id}
                 creatorName={creator.full_name}
               />
             )}
 
-            <ExternalLinksSection links={creator.links} />
+            {!creator.is_sample && <ExternalLinksSection links={creator.links} />}
 
             <ReviewsSection
               creatorId={creator.id}
@@ -212,7 +220,7 @@ export function CreatorProfile({ creator, initialTab, from }: CreatorProfileProp
           <aside className="h-fit min-w-0 space-y-4 lg:sticky lg:top-24">
             <div className="rounded-xl border border-line bg-card p-5">
               <h2 className="text-xl">Packages</h2>
-              <p className="mt-2 text-sm text-muted-foreground">Send an enquiry for a final quote.</p>
+              {!creator.is_sample && <p className="mt-2 text-sm text-muted-foreground">Send an enquiry for a final quote.</p>}
 
               {tabPackages.filter((p) => p.name.trim()).length > 0 ? (
                 <ul className="mt-4 space-y-3 border-t border-border pt-3">

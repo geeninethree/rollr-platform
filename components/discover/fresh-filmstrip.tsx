@@ -1,5 +1,6 @@
 "use client";
 
+import { SampleProfileLabel } from "@/components/creators/sample-profile-label";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
@@ -101,7 +102,7 @@ export function FreshFilmstrip({ frames }: { frames: (PreviewFrame & { href: str
           if (suppressClick.current && event.detail > 0) event.preventDefault();
           suppressClick.current = false;
         }}>
-        {frames.map(({ src, caption, href, label }) => (
+        {frames.map(({ src, caption, href, label, isSample }) => (
           <li key={src} className="min-w-0 flex-[0_0_86%] select-none sm:flex-[0_0_48%] lg:flex-[0_0_31%]">
             <Link href={href} className="group block rounded-xl">
               <div className="media-frame aspect-[3/2] rounded-xl bg-card">
@@ -111,6 +112,7 @@ export function FreshFilmstrip({ frames }: { frames: (PreviewFrame & { href: str
               </div>
               <p className="mt-2 truncate font-semibold group-hover:text-primary">{caption}</p>
               <p className="editorial-meta">{label}</p>
+              {isSample && <SampleProfileLabel />}
             </Link>
           </li>
         ))}

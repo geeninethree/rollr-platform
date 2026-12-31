@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { DEMO_DATA } from "@/lib/demo";
 import { readVerifiedPhone } from "@/lib/auth-phone";
-import { bandById, fitsBudget } from "@/lib/budget";
-import { isBusy } from "@/lib/busy-dates";
+import { bandById } from "@/lib/budget";
 import { maskContact } from "@/lib/brief-contact";
-import { briefHasExpired, CREATOR_BRIEFS_PER_HOUR } from "@/lib/brief-thread";
+import { briefHasExpired } from "@/lib/brief-thread";
 import { BRIEF_ID, briefActor, briefJson, creatorPhone, demoBriefs, ownedBriefs, publicBrief } from "@/lib/briefs-server";
-import { displayPriceForMode } from "@/lib/format";
 import { getCreatorById } from "@/lib/mock-data";
-import { creatorIsListed, NOT_TAKING_BOOKINGS } from "@/lib/plans";
+import { onboardingDemo } from "@/lib/onboarding-demo";
+import { SAMPLE_ENQUIRY_NOTICE } from "@/lib/sample-profile";
+import { NOT_TAKING_BOOKINGS } from "@/lib/plans";
 import { notifyNewBrief } from "@/lib/notify";
 import { hashRateKey, limit } from "@/lib/rate-limit";
 import { clientIp, getRouteSupabase, getServiceSupabase } from "@/lib/server-supabase";
@@ -94,9 +94,18 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "Choose a budget from the list." }, { status: 400 });
   }
 
+  if (!svc) {
+    const sample = getCreatorById(creatorId) ?? Array.from(onboardingDemo.listings.values()).find(({ id }) => id === creatorId);
+    return briefJson({ ok: false, error: sample?.is_sample ? SAMPLE_ENQUIRY_NOTICE : "This profile isn’t taking enquiries yet." }, 409);
+  }
+
+  const { data: listing, error: lookupError } = await svc.from("creator_profiles")
+    .select("is_sample").eq("id", creatorId).maybeSingle();
+  if (lookupError) return briefJson({ ok: false, error: "Couldn’t check this profile. Try again." }, 503);
+  if (listing?.is_sample) return briefJson({ ok: false, error: SAMPLE_ENQUIRY_NOTICE }, 409);
+
   const ipKey = await hashRateKey(ip);
-  if (!(await limit(`brief:ip:${ipKey}`, 10, 3600)) || !(await limit(`brief:wa:${await hashRateKey(digits)}`, 8, 86400)) ||
-      (demo && !(await limit(`brief:creator:${creatorId}`, CREATOR_BRIEFS_PER_HOUR, 3600)))) {
+  if (!(await limit(`brief:ip:${ipKey}`, 10, 3600)) || !(await limit(`brief:wa:${await hashRateKey(digits)}`, 8, 86400))) {
     return NextResponse.json(
       { ok: false, error: "Too many enquiries from here. Try again in a while." },
       { status: 429 }
@@ -122,25 +131,6 @@ export async function POST(req: Request) {
   if (briefHasExpired(new Date().toISOString(), date)) {
     return briefJson({ ok: false, error: "Choose a date that has not passed." }, 409);
   }
-  if (!svc) {
-    const creator = getCreatorById(creatorId);
-    if (!creator || creator.listing_status !== "published") {
-      return briefJson({ ok: false, error: "This profile isn’t taking enquiries yet." }, 409);
-    }
-    if (!creatorIsListed(creator)) {
-      return briefJson({ ok: false, error: NOT_TAKING_BOOKINGS }, 409);
-    }
-    if (date && isBusy(creator.busy_dates, date)) return briefJson({ ok: false, error: "They’re booked on that date. Pick another date." }, 409);
-    if (band && !fitsBudget(displayPriceForMode(creator, fields.brief_type === "full_package" ? "both" : fields.brief_type,
-      fields.category ? [fields.category] : undefined), band)) {
-      return briefJson({ ok: false, error: "This budget is below their starting price." }, 409);
-    }
-    const id = crypto.randomUUID();
-    const now = new Date().toISOString();
-    demoBriefs.set(id, { brief: { ...fields, id, creator_name: creator.full_name, created_at: now, updated_at: now }, messages: [] });
-    return briefJson({ ok: true, id });
-  }
-
   const route = await getRouteSupabase();
   const userId = route ? (await route.auth.getUser()).data.user?.id ?? null : null;
   const { data, error } = await svc
@@ -161,6 +151,7 @@ export async function POST(req: Request) {
       ["CREATOR_FLOOD_LIMIT", "This profile has received too many enquiries. Try again later.", 429],
       ["RATE_LIMIT", "Too many enquiries from this contact. Try again later.", 429],
       ["BRIEF_EXPIRED", "Choose a date that has not passed.", 409],
+      ["SAMPLE_PROFILE", SAMPLE_ENQUIRY_NOTICE, 409],
       ["CREATOR_NOT_TAKING_BOOKINGS", NOT_TAKING_BOOKINGS, 409],
       ["CREATOR_NOT_PUBLIC", "This profile isn’t taking enquiries yet.", 409],
       ["CREATOR_NOT_FOUND", "This profile isn’t taking enquiries yet.", 409],

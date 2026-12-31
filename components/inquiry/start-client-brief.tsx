@@ -1,5 +1,6 @@
 "use client";
 
+import { SAMPLE_PROFILE_LABEL } from "@/lib/sample-profile";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
@@ -23,7 +24,8 @@ export function StartClientBrief({ creators, initial }: { creators: CreatorCardM
   const craftMatches = filterCreators(creators, EMPTY_FILTERS, category.mode, category.medium);
   const local = filterCreators(craftMatches, filters, category.mode, category.medium);
   const chosen = craftMatches.find(({ id }) => id === destination);
-  const options = chosen && !local.some(({ id }) => id === chosen.id) ? [chosen, ...local] : local;
+  const eligible = local.filter(({ is_sample }) => !is_sample);
+  const options = chosen && !eligible.some(({ id }) => id === chosen.id) ? [chosen, ...eligible] : eligible;
   const selected = options.find(({ id }) => id === destination) ?? options[0];
 
   return (
@@ -72,7 +74,7 @@ export function StartClientBrief({ creators, initial }: { creators: CreatorCardM
             <label className="grid min-w-0 gap-1">
               <span className="editorial-meta">Send to</span>
               <select aria-label="Send to" className={field} value={selected.id} onChange={(event) => setDestination(event.target.value)}>
-                {options.map(({ id, full_name }) => <option key={id} value={id}>{displayCity(full_name)}</option>)}
+                {options.map(({ id, full_name, is_sample }) => <option key={id} value={id}>{displayCity(full_name)}{is_sample && ` — ${SAMPLE_PROFILE_LABEL}`}</option>)}
               </select>
             </label>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

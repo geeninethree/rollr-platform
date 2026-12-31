@@ -20,6 +20,7 @@ import type {
 } from "@/lib/types";
 
 type Row = {
+  is_sample?: boolean;
   id: string;
   profile_id: string;
   bio: string | null;
@@ -159,6 +160,7 @@ export function rowToCreatorCard(row: Row): CreatorCardModel {
 
   const base: CreatorCardModel = {
     id: row.id,
+    is_sample: row.is_sample === true,
     profile_id: row.profile_id,
     full_name: profile?.full_name || "Freelancer",
     avatar_url: profile?.avatar_url || null,
@@ -215,6 +217,7 @@ export function rowToCreatorCard(row: Row): CreatorCardModel {
 
 const CREATOR_FIELDS = `
 id,
+is_sample,
 profile_id,
 bio,
 starting_price,

@@ -1,5 +1,6 @@
 "use client";
 
+import { SampleProfileLabel } from "@/components/creators/sample-profile-label";
 import Link from "next/link";
 import { FramePreview } from "@/components/portfolio/frame-preview";
 import { displayPriceForMode, priceLabelFrom } from "@/lib/format";
@@ -51,13 +52,14 @@ export function CreatorCard({
       <Title className="mt-3 text-[22px] font-bold normal-case leading-tight [overflow-wrap:anywhere] sm:text-2xl">
         <Link href={profileHref} className="hover:text-primary">{creator.full_name}</Link>
       </Title>
+      {creator.is_sample && <div className="mt-1"><SampleProfileLabel /></div>}
       {tagline && <p className="mt-1 text-sm text-muted-foreground">{displayCity(tagline)}</p>}
       <p className="mt-1 editorial-meta">
         {role}{extra}{area && ` · ${area}`}
         {creator.review_count > 0 && ` · ★ ${creator.rating.toFixed(1)}`}
       </p>
       <p className="mt-2 editorial-meta text-primary">{priceLabelFrom(price)}</p>
-      {(!compact || eventDate) && isAvailabilityStale(creator.availability_confirmed_at) && (
+      {!creator.is_sample && (!compact || eventDate) && isAvailabilityStale(creator.availability_confirmed_at) && (
         <p className="mt-1 text-sm text-muted-foreground">{STALE_AVAILABILITY_LABEL}</p>
       )}
       {creator.handle && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { SampleProfileLabel } from "@/components/creators/sample-profile-label";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion, type MotionValue } from "motion/react";
@@ -9,7 +10,7 @@ import { ReelPreview } from "@/components/portfolio/reel-preview";
 import { GradeComparison } from "@/components/portfolio/grade-comparison";
 import { cn } from "@/lib/utils";
 
-export type PreviewFrame = { src: string; caption: string; href?: string };
+export type PreviewFrame = { src: string; caption: string; href?: string; isSample?: boolean };
 
 export function FramePreview({
   frames, aspect, sizes, priority = false, href, linkLabel, showcase = false, imageMotion, reelClips, compare = false,
@@ -160,12 +161,13 @@ export function FramePreview({
         <figcaption className="mt-2 flex min-h-8 flex-wrap items-center gap-x-2 editorial-meta lg:col-start-6 lg:col-span-7 lg:row-start-2" aria-live="polite">
           <span className="text-primary">{String(current + 1).padStart(2, "0")} / {String(frames.length).padStart(2, "0")}</span>
           {frame.href ? <Link href={frame.href} className="underline-offset-4 hover:text-primary hover:underline">{frame.caption}</Link> : frame.caption}
+          {frame.isSample && <SampleProfileLabel />}
         </figcaption>
       )}
       {multiple && (
         <div role="group" aria-label={showcase ? "Showcase frames" : "Portfolio frames"}
           className={showcase ? "no-scrollbar flex snap-x gap-2 overflow-x-auto px-1 py-1 lg:col-start-6 lg:col-span-7 lg:row-start-3" : "flex flex-wrap border-b border-line"}>
-          {frames.map(({ src, caption }, index) => (
+          {frames.map(({ src, caption, isSample }, index) => (
             <button key={src} type="button"
               aria-label={showcase ? `Photo ${index + 1}, ${caption}` : `Photo ${index + 1} of ${frames.length}`}
               aria-pressed={index === current}
@@ -183,6 +185,7 @@ export function FramePreview({
                     <Image src={src} alt="" fill sizes="(min-width: 1024px) 100px, 76px" className="object-cover" />
                   </span>
                   <span className="mt-1 block truncate font-mono text-xs text-paper-dim group-aria-pressed/thumb:text-amber">{caption}</span>
+                  {isSample && <SampleProfileLabel />}
                 </>
               ) : String(index + 1).padStart(2, "0")}
             </button>

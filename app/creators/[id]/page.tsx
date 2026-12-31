@@ -1,3 +1,4 @@
+import { SAMPLE_PROFILE_LABEL, SAMPLE_PROFILE_NOTE } from "@/lib/sample-profile";
 import { notFound, permanentRedirect } from "next/navigation";
 import { CreatorProfile } from "@/components/creators/creator-profile";
 import { DEMO_DATA } from "@/lib/demo";
@@ -30,8 +31,8 @@ export async function generateMetadata({ params }: Pick<PageProps, "params">) {
   const creator = await loadCreator(id);
   if (!creator) return { title: "ROLLR profile" };
   return {
-    title: creator.full_name,
-    description: creator.bio ?? creator.tagline,
+    title: creator.is_sample ? `${creator.full_name} · ${SAMPLE_PROFILE_LABEL}` : creator.full_name,
+    description: creator.is_sample ? SAMPLE_PROFILE_NOTE : creator.bio ?? creator.tagline,
   };
 }
 

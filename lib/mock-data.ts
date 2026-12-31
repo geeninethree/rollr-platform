@@ -184,7 +184,7 @@ const MOCK_CREATORS_RAW: CreatorSeed[] = [
     full_name: "Meher Patel",
     avatar_url: img("photo-1544005313-94ddf0286df2", 200),
     tagline: "Live music & festival docs",
-    bio: "Stage and crowd coverage for gigs and festivals. Fast social galleries when you need posts the same night.",
+    bio: "Stage and crowd coverage for live music and festivals. Fast social galleries when you need posts the same night.",
     starting_price: 14000,
     cities: ["Mumbai"],
     sub_regions: ["Andheri", "Worli", "Bandra"],
@@ -494,6 +494,7 @@ function withPortfolio(c: CreatorSeed): CreatorCardModel {
   );
   const base: CreatorCardModel = {
     ...c,
+    is_sample: true,
     works,
     links: {
       portfolio_url: `https://${slug}.example.studio`,

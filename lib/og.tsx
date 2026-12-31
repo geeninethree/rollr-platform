@@ -1,3 +1,4 @@
+import { SAMPLE_PROFILE_LABEL } from "@/lib/sample-profile";
 import { readFile } from "node:fs/promises";
 import { ImageResponse } from "next/og";
 import type { CreatorCardModel } from "@/lib/types";
@@ -58,7 +59,7 @@ export async function contactSheetOgImage(title: string, subtitle: string, foote
 
 export async function creatorOgImage(c: CreatorCardModel) {
   const f = facts(c);
-  return contactSheetOgImage(c.full_name, `${f.role} / ${f.area}`, f.price);
+  return contactSheetOgImage(c.full_name, `${f.role} / ${f.area}`, c.is_sample ? [SAMPLE_PROFILE_LABEL, f.price] : f.price);
 }
 
 async function storyPhoto(src: string, convertWebp?: (source: Uint8Array) => Promise<string>) {
@@ -127,7 +128,7 @@ export async function creatorStoryImage(c: CreatorCardModel, url: string, option
         ) : <div style={{ display: "flex", padding: 72, fontFamily: "Mono", fontSize: 36, color: AMBER }}>ROLLR</div>}
         <div style={{ display: "flex", flexDirection: "column", padding: 72, flex: 1, justifyContent: "space-between" }}>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", fontFamily: "Mono", fontSize: 32, color: AMBER, textTransform: "uppercase" }}>{f.role} · {f.area}</div>
+            <div style={{ display: "flex", fontFamily: "Mono", fontSize: 32, color: AMBER, textTransform: "uppercase" }}>{c.is_sample ? `${SAMPLE_PROFILE_LABEL} · ` : ""}{f.role} · {f.area}</div>
             <div style={{ display: "flex", fontFamily: "Archivo", fontSize: 120, lineHeight: 0.9, textTransform: "uppercase", marginTop: 16 }}>{c.full_name}</div>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>

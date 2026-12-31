@@ -1,3 +1,4 @@
+import { SAMPLE_PROFILE_LABEL, SAMPLE_PROFILE_NOTE } from "@/lib/sample-profile";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Showcase } from "@/components/showcase/showcase";
@@ -20,8 +21,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const roles = DIRECTORY_CATEGORIES.filter((category) => matchesCategory(creator, category));
   const role = roles.map((category) => category.singular).join(" & ");
   const cities = creator.cities.join(", ");
-  const title = `${creator.full_name}, ${role} in ${cities} | ROLLR`;
-  const description = [
+  const title = creator.is_sample ? `${creator.full_name} · ${SAMPLE_PROFILE_LABEL} | ROLLR`
+    : `${creator.full_name}, ${role} in ${cities} | ROLLR`;
+  const description = creator.is_sample ? SAMPLE_PROFILE_NOTE : [
     creator.tagline,
     creator.sub_regions.slice(0, 2).join(", ") || cities,
     price > 0 ? `Starts from ${formatPriceInr(price)}` : null,
@@ -35,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: { canonical: url },
     ...(creatorIsDiscoverable(creator) ? {} : { robots: { index: false } }),
-    openGraph: { title, description, url, type: "profile", siteName: "ROLLR" },
+    openGraph: { title, description, url, type: creator.is_sample ? "website" : "profile", siteName: "ROLLR" },
     twitter: { card: "summary_large_image", title, description },
   };
 }
@@ -46,13 +48,13 @@ export default async function ShowcasePage({ params, searchParams }: Props) {
   if (!creator) notFound();
   const url = `${siteOrigin()}${showcasePath(creator.handle ?? creator.id)}`;
   const { tab } = await searchParams;
-  const schema = showcaseSchema(creator, isDemo ? [] : reviews, url);
+  const schema = creator.is_sample ? null : showcaseSchema(creator, reviews, url);
   return (
     <>
-      <script
+      {schema && <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
-      />
+      />}
       <Showcase creator={creator} reviews={reviews} url={url} acceptingBriefs={acceptingBriefs} isDemo={isDemo} initialTab={tab === "edit" || tab === "shoot" ? tab : undefined} />
     </>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { SAMPLE_ENQUIRY_NOTICE } from "@/lib/sample-profile";
 import { useState } from "react";
 import { FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,10 @@ export function SendBriefButton({
   variant = "outline",
 }: SendBriefButtonProps) {
   const [open, setOpen] = useState(false);
+
+  if (creator.is_sample) {
+    return <Button type="button" size={size} variant="outline" className={className} disabled>{SAMPLE_ENQUIRY_NOTICE}</Button>;
+  }
 
   return (
     <>

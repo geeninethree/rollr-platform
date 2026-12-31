@@ -43,11 +43,11 @@ export const loadShowcaseCreator = cache(async (handle: string): Promise<{ creat
   const supabase = getSupabasePublicClient();
   if (supabase) {
     const { creator } = await fetchCreatorByHandle(supabase, h);
-    if (creator) return { creator, isDemo: false, acceptingBriefs: creatorIsListed(creator) };
+    if (creator) return { creator, isDemo: false, acceptingBriefs: !creator.is_sample && creatorIsListed(creator) };
   }
   if (DEMO_DATA) {
     const sample = demoOnboardingCreator(h) ?? MOCK_CREATORS.find((c) => c.handle === h || c.id === h);
-    if (sample) return { creator: sample, isDemo: true, acceptingBriefs: creatorIsListed(sample) };
+    if (sample) return { creator: sample, isDemo: true, acceptingBriefs: false };
   }
   return { creator: null, isDemo: false, acceptingBriefs: false };
 });
@@ -57,7 +57,7 @@ export async function loadShowcase(handle: string) {
   let reviews: VerifiedReview[] = [];
   if (creator && isDemo && creator.review_count > 0) {
     reviews = DEMO_REVIEWS.map((review) => ({ ...review, creator_id: creator.id }));
-  } else if (creator && !isDemo) {
+  } else if (creator && !creator.is_sample) {
     const supabase = getSupabasePublicClient();
     if (supabase) {
       const raw = await fetchPublishedReviews(supabase, creator.id, 12);

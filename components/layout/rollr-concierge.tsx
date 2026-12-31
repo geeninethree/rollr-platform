@@ -1,5 +1,6 @@
 "use client";
 
+import { SampleProfileLabel } from "@/components/creators/sample-profile-label";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -147,7 +148,7 @@ function Reply({ reply }: { reply: ConciergeReply }) {
       <p className="text-paper">{reply.text}</p>
       {Boolean(reply.cards?.length) && (
         <ul className="divide-y divide-line border-y border-line" aria-label="Matching profiles">
-          {reply.cards?.map(({ name, photo, craft, city, price, href, briefHref }) => (
+          {reply.cards?.map(({ name, photo, craft, city, price, href, briefHref, isSample }) => (
             <li key={href} className="grid min-w-0 grid-cols-[68px_minmax(0,1fr)] items-start gap-3 py-3 sm:grid-cols-[80px_minmax(0,1fr)]">
               <Link href={href} aria-label={`View ${name}’s profile`}
                 className="relative aspect-square overflow-hidden rounded-xl border border-line bg-ink">
@@ -159,9 +160,10 @@ function Reply({ reply }: { reply: ConciergeReply }) {
                 </Link>
                 <p className="editorial-meta capitalize">{[craft, city].filter(Boolean).join(" · ")}</p>
                 <p className="editorial-meta mt-1 text-primary">{price}</p>
-                <Link href={briefHref} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">
+                {isSample && <SampleProfileLabel />}
+                {briefHref && <Link href={briefHref} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">
                   Send an enquiry to {name}
-                </Link>
+                </Link>}
               </div>
             </li>
           ))}

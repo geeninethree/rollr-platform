@@ -1,5 +1,7 @@
 "use client";
 
+import { SAMPLE_PROFILE_NOTE, SAMPLE_ENQUIRY_NOTICE } from "@/lib/sample-profile";
+import { SampleProfileLabel } from "@/components/creators/sample-profile-label";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -273,11 +275,17 @@ export function Showcase({
         <EditorialReveal mount delay={0.12} className="min-w-0 lg:col-span-5">
           <p className="editorial-meta text-primary">{role}{area && ` · ${area}`}</p>
           <h1 className="profile-title mt-3">{creator.full_name}</h1>
+          {creator.is_sample && (
+            <div className="mt-3 space-y-2">
+              <SampleProfileLabel />
+              <p className="text-paper-dim">{SAMPLE_PROFILE_NOTE}</p>
+            </div>
+          )}
           <p className="mt-4 max-w-[48ch] text-muted-foreground">{mode === "edit" ? creator.edit_tagline ?? creator.tagline : creator.tagline}</p>
           <p className="mt-3 editorial-meta text-primary">
             {price > 0 ? `Starts from ${formatPriceInr(price)}` : "Price on request"}
           </p>
-          {(stale || (acceptingBriefs && nextFree.length > 0)) && (
+          {(!creator.is_sample && (stale || (acceptingBriefs && nextFree.length > 0))) && (
             <p className="mt-2 editorial-meta">{stale ? STALE_AVAILABILITY_LABEL : `Next free: ${nextFree.map(shortDay).join(" · ")}`}</p>
           )}
           <div className="mt-5">
@@ -287,7 +295,7 @@ export function Showcase({
                   {ctaLabel}
                 </button>
               </Magnetic>
-            ) : <p className="text-muted-foreground">{NOT_TAKING_BOOKINGS}</p>}
+            ) : <p className="text-muted-foreground">{creator.is_sample ? SAMPLE_ENQUIRY_NOTICE : NOT_TAKING_BOOKINGS}</p>}
           </div>
         </EditorialReveal>
       </section>
@@ -312,7 +320,7 @@ export function Showcase({
               <div><dt className="frame-no">YEARS</dt><dd className="mt-2 font-mono text-3xl">{years}</dd></div>
             ) : null}
             <div><dt className="frame-no">RATING</dt><dd className="mt-2 font-mono text-3xl">{creator.review_count > 0 ? creator.rating.toFixed(1) : "New"}</dd></div>
-            <div><dt className="frame-no">VERIFIED REVIEWS</dt><dd className="mt-2 font-mono text-3xl">{creator.review_count}</dd></div>
+            <div><dt className="frame-no">{creator.is_sample ? "SAMPLE REVIEWS" : "VERIFIED REVIEWS"}</dt><dd className="mt-2 font-mono text-3xl">{creator.review_count}</dd></div>
             <div><dt className="frame-no">FRAMES HERE</dt><dd className="mt-2 font-mono text-3xl">{chapters.reduce((a, c) => a + c.images.length, 0)}</dd></div>
           </dl>
         </section>
@@ -379,7 +387,7 @@ export function Showcase({
         {/* ── 5. References ─────────────────────── */}
         {reviews.length > 0 && (
           <section>
-            <SectionHead k="03" title="References" />
+            <SectionHead k="03" title={creator.is_sample ? "Sample references" : "References"} />
             <div className="grid gap-6 md:grid-cols-2">
               {reviews.map((r) => (
                 <figure
@@ -390,7 +398,7 @@ export function Showcase({
                   <blockquote className="mt-3 text-xl leading-snug sm:text-2xl">“{r.body}”</blockquote>
                   <figcaption className="mt-4 flex flex-wrap items-center gap-3 font-mono text-sm uppercase tracking-wider text-paper-dim">
                     {r.client_name}
-                    {r.verified && (
+                    {!creator.is_sample && r.verified && (
                       <span className="inline-flex items-center gap-1 border border-primary px-2 py-0.5 text-primary">
                         <BadgeCheck className="h-3.5 w-3.5" /> Booked through ROLLR
                       </span>
@@ -473,7 +481,7 @@ export function Showcase({
         </section>
 
         {/* ── 9. Links ─────────────────────── */}
-        {(ig || site) && (
+        {!creator.is_sample && (ig || site) && (
           <section className="flex flex-wrap gap-4">
             {ig && (
               <a href={instagramUrl(ig)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-3 font-mono text-sm transition-colors hover:border-foreground">
@@ -528,7 +536,7 @@ export function Showcase({
           <SendBriefDialog creator={creator} open={briefOpen} onOpenChange={setBriefOpen} presetEventDate={briefDate} surface={mode} />
         </>
       )}
-      <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} url={url} handle={creator.handle ?? creator.id} name={creator.full_name} line={[role, area].filter(Boolean).join(", ")} />
+      <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} url={url} handle={creator.handle ?? creator.id} name={creator.full_name} line={creator.is_sample ? SAMPLE_ENQUIRY_NOTICE : [role, area].filter(Boolean).join(", ")} />
       <Lightbox state={lb} onClose={() => setLb(null)} onIndex={(i) => setLb((s) => (s ? { ...s, index: i } : s))} />
     </div>
   );

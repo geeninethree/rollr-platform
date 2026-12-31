@@ -1,3 +1,4 @@
+import { SAMPLE_ENQUIRY_NOTICE } from "@/lib/sample-profile";
 import { addDays, isAvailabilityStale, isBusy, isoDay, thisWeekend } from "@/lib/busy-dates";
 import { maskContact } from "@/lib/brief-contact";
 import { briefStartHref, publicCreatorLink, type BriefPrefill } from "@/lib/brief-prefill";
@@ -17,7 +18,8 @@ export type ConciergeCard = {
   city: string;
   price: string;
   href: string;
-  briefHref: string;
+  isSample: boolean;
+  briefHref?: string;
 };
 
 export type ConciergeReply = {
@@ -189,7 +191,7 @@ export function conciergeSearch(prompt: string, pathname: string, creators: Crea
     const price = displayPriceForMode(creator, role.mode, kind(role) ? [kind(role)] : undefined, role.medium);
     const within = !budget || Boolean(price && (min === undefined || price >= min) && (max === undefined || price <= max));
     const availableDate = weekend && isBusy(creator.busy_dates, date) ? isoDay(addDays(new Date(`${date}T12:00:00`), 1)) : date;
-    const free = !availableDate || !isBusy(creator.busy_dates, availableDate);
+    const free = !availableDate || (!creator.is_sample && !isBusy(creator.busy_dates, availableDate));
     const fits = place && local && style && within && free;
     const score = Number(place) * 8 + Number(style) * 4 + Number(within) * 2 + Number(local);
     return [{ creator, role, price, place, availableDate, free, fits, score }];
@@ -197,17 +199,21 @@ export function conciergeSearch(prompt: string, pathname: string, creators: Crea
   const matches = candidates.filter(({ fits }) => fits);
   const nearby = candidates.filter(({ place, free }) => place && free);
   const closest = nearby.length ? nearby : candidates.filter(({ free }) => free);
-  const rows = (matches.length ? matches : closest).slice(0, 3);
+  const samples = candidates.filter(({ creator, place }) => creator.is_sample && place);
+  const rows = (matches.length ? matches : closest.length ? closest : samples).slice(0, 3);
+  const samplesOnly = creators.length > 0 && creators.every(({ is_sample }) => is_sample);
   const recognized = Boolean(craft || city || hint || budget || date || /\b(available|availability|free)\b/i.test(prompt));
-  let text = !rows.length ? "I couldn’t find any matches. You can still start an enquiry and adjust the details." :
+  let text = !rows.length ? (samplesOnly ? "I couldn’t find a matching sample profile." : "I couldn’t find any matches. You can still start an enquiry and adjust the details.") :
     matches.length && recognized ? "These profiles match your search." :
     matches.length ? "Here are a few profiles to start with. Add a category, city, budget or date to narrow it down." :
     "These are the closest matches. Check their location, work and starting price.";
-  if (date && rows.length) {
-    text += rows.some(({ creator }) => isAvailabilityStale(creator.availability_confirmed_at))
+  const bookable = rows.filter(({ creator }) => !creator.is_sample);
+  if (date && bookable.length) {
+    text += bookable.some(({ creator }) => isAvailabilityStale(creator.availability_confirmed_at))
       ? " Some calendars may be out of date. You’ll know they’re free if they accept your enquiry."
       : " These dates look free. You’ll know for sure when they accept your enquiry.";
   }
+  if (rows.length && !bookable.length) text += ` ${SAMPLE_ENQUIRY_NOTICE}.`;
   if (budget && rows.length) text += " Prices are package starting prices.";
 
   return {
@@ -219,9 +225,11 @@ export function conciergeSearch(prompt: string, pathname: string, creators: Crea
       return {
         name, photo: safePhoto(coverForMode(creator, role.mode)), craft: role.singular, city: shownCity,
         price: priceLabelFrom(price), href: publicCreatorLink(creator, role.slug),
-        briefHref: briefStartHref({ ...draft, craft: role.slug, city: city || shownCity, date: availableDate, style: kind(role), creator: creator.id }),
+        isSample: creator.is_sample === true,
+        briefHref: creator.is_sample ? undefined : briefStartHref({ ...draft, craft: role.slug, city: city || shownCity, date: availableDate, style: kind(role), creator: creator.id }),
       };
     }),
-    action: { label: "Start an enquiry", href: briefStartHref(rows.length && !craft ? { ...draft, craft: rows[0].role.slug, style: kind(rows[0].role) } : draft) },
+    action: samplesOnly ? undefined
+      : { label: "Start an enquiry", href: briefStartHref(bookable.length && !craft ? { ...draft, craft: bookable[0].role.slug, style: kind(bookable[0].role) } : draft) },
   };
 }

@@ -61,7 +61,8 @@ export async function briefActor(req: Request, side: BriefSide) {
 export type BriefActor = Exclude<Awaited<ReturnType<typeof briefActor>>, { error: NextResponse }>;
 
 export function ownedBriefs(actor: BriefActor & { svc: NonNullable<BriefActor["svc"]> }, side: BriefSide) {
-  const query = actor.svc.from("inquiries").select(INQUIRY_FIELDS);
+  const query = actor.svc.from("inquiries").select(`${INQUIRY_FIELDS}, creator_profiles!inner(is_sample)`)
+    .eq("creator_profiles.is_sample", false);
   if (side === "creator") return query.in("creator_id", actor.listingIds);
   if (actor.phone && actor.userId) {
     return query.or(`client_user_id.eq.${actor.userId},and(client_whatsapp.eq.${actor.phone},client_verified.eq.true)`);

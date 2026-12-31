@@ -166,7 +166,7 @@ export async function POST(req: Request) {
           const trialDays = onboardingDemo.listings.size < EARLY_TRIAL_CREATORS ? EARLY_TRIAL_DAYS : TRIAL_DAYS;
           next.trialEndsAt = new Date(now + trialDays * 86_400_000).toISOString();
           onboardingDemo.listings.set(handle, {
-            ...creator, id: current.id, profile_id: current.id, handle,
+            ...creator, is_sample: true, id: current.id, profile_id: current.id, handle,
             instagram_handle: presence.instagram, website_url: presence.website,
             cover_url: studio.works.find((work) => work.media_type === "image")?.url ?? "",
             published_at: new Date(now).toISOString(),

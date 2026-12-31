@@ -35,7 +35,7 @@ function homePhotography(creators: CreatorCardModel[]) {
     if (!src) continue;
     selected.add(src);
     authors.add(entry.creator.id);
-    hero.push({ src, caption: entry.creator.full_name, href: entry.href });
+    hero.push({ src, caption: entry.creator.full_name, isSample: entry.creator.is_sample, href: entry.href });
   }
 
   for (const { creator, urls, href } of entries) {
@@ -43,7 +43,7 @@ function homePhotography(creators: CreatorCardModel[]) {
     const src = urls.find((url) => !covers.has(url) && !selected.has(url)) ?? urls.find((url) => !selected.has(url));
     if (!src) continue;
     selected.add(src);
-    hero.push({ src, caption: creator.full_name, href });
+    hero.push({ src, caption: creator.full_name, isSample: creator.is_sample, href });
   }
 
   const heroPhotos = Array.from(selected);
@@ -60,7 +60,7 @@ function homePhotography(creators: CreatorCardModel[]) {
     if (!src) continue;
     selected.add(src);
     freshAuthors.add(creator.id);
-    fresh.push({ src, caption: creator.full_name, label: category.singular, href });
+    fresh.push({ src, caption: creator.full_name, isSample: creator.is_sample, label: category.singular, href });
     if (fresh.length >= 9) break;
   }
   return { hero, reservedPhotos: [...heroPhotos, ...fresh.map(({ src }) => src)], fresh };

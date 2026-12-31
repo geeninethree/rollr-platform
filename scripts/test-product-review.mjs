@@ -48,15 +48,25 @@ test("shortlists include published creators whose former trial ended", async () 
   const html = await mixed.text();
   assert.match(html, /Priya Shah/);
   assert.match(html, /Aarav Mehta/);
+  assert.match(html, /Sample profile/);
+  assert.match(html, /shortlist includes sample profiles/i);
   const expired = await get("/s/missing_profile_task_09");
   assert.match(await expired.text(), /No available profiles on this list\./);
 });
 
-test("a published demo showcase stays in the sitemap and takes enquiries after expiry", async () => {
+test("a published sample stays in the sitemap and discloses that enquiries are unavailable", async () => {
   const [showcase, sitemap] = await Promise.all([get("/c/aaravmehta"), get("/sitemap.xml")]);
   assert.equal(showcase.status, 200);
   const html = await showcase.text();
-  assert.doesNotMatch(html, /Not taking bookings right now/);
+  const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  assert.match(visible, /Sample profile — enquiries not available/);
+  assert.match(visible, /This is a sample profile to show how ROLLR works/);
+  assert.match(visible, /<title>[^<]+Sample profile[^<]+<\/title>/);
+  assert.doesNotMatch(visible, /Check availability|instagram\.com/);
+  for (const path of ["/", "/photographers"]) {
+    const page = (await (await get(path)).text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+    assert.match(page, /Sample profile/, path);
+  }
   assert.doesNotMatch(html, /name="robots" content="noindex/);
   const xml = await sitemap.text();
   assert.match(xml, /@priyashah/);
@@ -77,8 +87,8 @@ for (const image of ["opengraph-image", "story"]) {
   });
 }
 
-test("the demo brief keeps chat text masked and shares the hand-off only after acceptance", async () => {
-  let cookies = new Map();
+test("a verified client cannot submit an enquiry to a sample profile", async () => {
+  const cookies = new Map();
   async function sessionRequest(path, method = "GET", body) {
     const headers = new Headers({ cookie: Array.from(cookies.values()).join("; ") });
     if (body) headers.set("content-type", "application/json");
@@ -100,37 +110,8 @@ test("the demo brief keeps chat text masked and shares the hand-off only after a
   assert.deepEqual(await status.json(), { verified: true });
 
   const brief = { brief_type: "shoot", message: "Event photos. Find me on insta: example.photo", consent: true };
-  const created = await sessionRequest("/api/briefs", "POST", { ...brief, creator_id: "c1" });
-  assert.equal(created.status, 200);
-  const { id } = await created.json();
-  const path = `/api/briefs/${id}`;
-  const reply = await sessionRequest(`${path}?as=creator`, "POST", { body: "Email artist [at] example [dot] invalid" });
-  assert.equal(reply.status, 201);
-
-  const pending = await (await sessionRequest(path)).json();
-  assert.equal(pending.brief.message, "Event photos. Find me on [handle hidden]");
-  assert.equal(pending.messages[0].body, "Email [email hidden]");
-  const pendingCreator = await (await sessionRequest(`${path}?as=creator`)).json();
-  assert.equal(pendingCreator.creatorWhatsAppUrl, undefined);
-  const accept = await sessionRequest(path, "PATCH", { status: "accepted" });
-  assert.equal(accept.status, 200);
-  const accepted = await (await sessionRequest(path)).json();
-  assert.equal(accepted.messages[0].body, "Email [email hidden]");
-  assert.equal(accepted.creatorWhatsAppUrl, undefined);
-  const acceptedCreator = await (await sessionRequest(`${path}?as=creator`)).json();
-  assert.equal(acceptedCreator.creatorWhatsAppUrl, `https://wa.me/${phone}`);
-  assert.equal(accepted.review, "confirm");
-
-  assert.equal((await sessionRequest(path, "PUT", { action: "review", rating: 5 })).status, 409);
-  const unauthenticated = await get(path, {
-    method: "PUT",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ action: "confirm_booking" }),
-  });
-  assert.equal(unauthenticated.status, 401);
-  assert.equal((await sessionRequest(path, "PUT", { action: "confirm_booking" })).status, 200);
-  assert.equal((await (await sessionRequest(path)).json()).review, "write");
-  assert.equal((await sessionRequest(path, "PUT", { action: "review", rating: 5 })).status, 200);
-  assert.equal((await sessionRequest(path, "PUT", { action: "review", rating: 5 })).status, 409);
-  assert.equal((await (await sessionRequest(path)).json()).review, "submitted");
+  const rejected = await sessionRequest("/api/briefs", "POST", { ...brief, creator_id: "c1" });
+  assert.equal(rejected.status, 409);
+  assert.deepEqual(await rejected.json(), { ok: false, error: "Sample profile — enquiries not available" });
+  assert.deepEqual((await (await sessionRequest("/api/briefs")).json()).briefs, []);
 });

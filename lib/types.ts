@@ -67,6 +67,7 @@ export type CreatorProfile = {
 
 /** Public creator fields. Contact details live on the private profile. */
 export type CreatorCardModel = {
+  is_sample?: boolean;
   id: string;
   profile_id: string;
   full_name: string;

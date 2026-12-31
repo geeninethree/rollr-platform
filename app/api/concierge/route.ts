@@ -12,8 +12,6 @@ export async function POST(request: Request) {
 
   const faq = conciergeFaq(prompt);
   if (faq) return NextResponse.json(faq);
-  const { creators, demo } = await loadDirectory().catch(() => ({ creators: [], demo: false }));
-  const reply = conciergeSearch(prompt, pathname, creators);
-  if (demo && reply.cards?.length) reply.text += " These are sample listings in demo mode.";
-  return NextResponse.json(reply);
+  const { creators } = await loadDirectory().catch(() => ({ creators: [] }));
+  return NextResponse.json(conciergeSearch(prompt, pathname, creators));
 }
